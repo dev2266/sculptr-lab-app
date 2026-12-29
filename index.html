@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" class="bg-[#0E0F10]" style="background:#0E0F10;color:#F2F2F0;color-scheme:dark;">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0E0F10" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Sculptr Lab" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png" />
+    <meta name="description" content="Sculptr Lab — strength training logbook, workout planner, and exercise library." />
+    <meta property="og:title" content="Sculptr Lab" />
+    <meta property="og:description" content="Strength training logbook, workout planner, and exercise library." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>Sculptr Lab</title>
+    <style>
+      html,body,#root{background:#0E0F10;color:#F2F2F0;margin:0;min-height:100dvh;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+      @keyframes sl-pulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+      .sl-pulse{animation:sl-pulse 1.6s ease-in-out infinite;}
+      @media (prefers-reduced-motion:reduce){.sl-pulse{animation:none;}}
+    </style>
+  </head>
+  <body class="bg-[#0E0F10] text-[#F2F2F0]" style="background:#0E0F10;color:#F2F2F0;margin:0;min-height:100dvh;">
+    <div id="root">
+      <div id="sl-boot-skeleton" aria-busy="true" aria-label="Loading Sculptr Lab" style="min-height:100dvh;background:#0E0F10;display:flex;flex-direction:column;box-sizing:border-box;">
+        <div style="height:56px;padding:0 16px;border-bottom:1px solid #26282C;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;">
+          <div style="font-size:1.0625rem;font-weight:600;letter-spacing:-0.02em;color:#F2F2F0;white-space:nowrap;">Sculptr Lab</div>
+          <div class="sl-pulse" style="width:40px;height:40px;border-radius:9999px;background:#17181A;border:1px solid #26282C;box-sizing:border-box;"></div>
+        </div>
+        <div style="flex:1;width:100%;max-width:672px;margin:0 auto;padding:12px 16px 24px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;">
+          <div class="sl-pulse" style="height:116px;border-radius:16px;background:#17181A;border:1px solid #26282C;box-sizing:border-box;"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="sl-pulse" style="height:76px;border-radius:16px;background:#17181A;border:1px solid #26282C;box-sizing:border-box;"></div>
+            <div class="sl-pulse" style="height:76px;border-radius:16px;background:#17181A;border:1px solid #26282C;box-sizing:border-box;"></div>
+          </div>
+          <div class="sl-pulse" style="height:168px;border-radius:16px;background:#17181A;border:1px solid #26282C;box-sizing:border-box;"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var shown = false;
+        function showBootFallback() {
+          if (shown) return;
+          var root = document.getElementById('root');
+          if (!root || root.getAttribute('data-app-mounted') === '1') return;
+          shown = true;
+          root.textContent = '';
+          var wrap = document.createElement('div');
+          wrap.style.cssText = 'min-height:100dvh;background:#0E0F10;color:#F2F2F0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:16px;box-sizing:border-box;';
+          var card = document.createElement('div');
+          card.style.cssText = 'width:100%;max-width:340px;background:#17181A;border:1px solid #26282C;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;';
+          var title = document.createElement('h1');
+          title.textContent = 'Unable to load app';
+          title.style.cssText = 'margin:0;font-size:1.375rem;font-weight:600;color:#F2F2F0;letter-spacing:-0.02em;';
+          var body = document.createElement('p');
+          body.textContent = 'Sculptr Lab ran into a problem while starting. Your saved data is safe.';
+          body.style.cssText = 'margin:0;font-size:0.8125rem;line-height:1.45;color:#9A9DA3;';
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = 'Reload';
+          btn.style.cssText = 'height:48px;width:100%;border:none;border-radius:12px;background:#C87533;color:#0E0F10;font-size:0.9375rem;font-weight:600;cursor:pointer;';
+          btn.onclick = function () { window.location.reload(); };
+          card.appendChild(title);
+          card.appendChild(body);
+          card.appendChild(btn);
+          wrap.appendChild(card);
+          root.appendChild(wrap);
+        }
+        window.addEventListener('error', function () {
+          var root = document.getElementById('root');
+          if (root && root.getAttribute('data-app-mounted') !== '1') {
+            window.setTimeout(showBootFallback, 250);
+          }
+        });
+        window.addEventListener('unhandledrejection', function () {
+          var root = document.getElementById('root');
+          if (root && root.getAttribute('data-app-mounted') !== '1') {
+            window.setTimeout(showBootFallback, 250);
+          }
+        });
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        const host = window.location.hostname || '';
+        const isDevHost =
+          host === 'localhost' ||
+          host === '127.0.0.1' ||
+          host.startsWith('ais-dev-');
+
+        window.addEventListener('load', () => {
+          if (isDevHost) {
+            navigator.serviceWorker.getRegistrations().then((registrations) => {
+              registrations.forEach((registration) => {
+                registration.unregister().catch(() => {});
+              });
+            }).catch(() => {});
+            if ('caches' in window) {
+              caches.keys().then((keys) => {
+                keys.forEach((key) => {
+                  caches.delete(key).catch(() => {});
+                });
+              }).catch(() => {});
+            }
+          } else if (window.location.protocol === 'https:') {
+            navigator.serviceWorker.register('/sw.js?v=5').then((registration) => {
+              registration.update().catch(() => {});
+            }).catch(() => {});
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

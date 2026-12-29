@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">ais-dev-dd56eofsk3ke5cxnsreaax-105218684162.asia-southeast1.run.app</domain>
+        <domain includeSubdomains="true">ais-pre-dd56eofsk3ke5cxnsreaax-105218684162.asia-southeast1.run.app</domain>
+        
+        <!-- SSL Pinning for AIS AI Studio domains -->
+        <!-- In a real production app, you would add the actual certificate hashes here -->
+        <!-- <pin-set expiration="2027-01-01">
+            <pin digest="SHA-256">Base64EncodedHash</pin>
+        </pin-set> -->
+    </domain-config>
+
+    <!-- Global cleartext traffic is strictly forbidden -->
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

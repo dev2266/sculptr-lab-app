@@ -1,0 +1,5 @@
+{
+  "name": "Sculptr Lab",
+  "description": "A native Android application for the Elite Growth Protocol, featuring local IndexedDB storage and advanced biomechanical tracking.",
+  "requestFramePermissions": ["camera"]
+}

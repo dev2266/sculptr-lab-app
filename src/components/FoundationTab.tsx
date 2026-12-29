@@ -1,0 +1,794 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { Activity, Moon, Beef, Weight, Camera, Cloud, Shield, FileText, ChevronRight, Trash2, X, Upload, Info } from 'lucide-react';
+import { cn } from '../lib/utils';
+import { dbService } from '../lib/db';
+import { WorkoutLog } from '../types';
+import { Reorder } from 'motion/react';
+import { jsPDF } from 'jspdf';
+import { PumpMode } from './PumpMode';
+import { haptics } from '../lib/haptics';
+import { resolveExerciseName } from '../lib/customExercises';
+import { Share } from '@capacitor/share';
+import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
+import { useToast } from '../contexts/ToastContext';
+import { toLocalDateKey } from '../lib/splitTemplates';
+import { BodyMeasurementsSection } from './BodyMeasurementsSection';
+import { UI_TOKENS } from '../lib/uiTokens';
+import { Reveal } from './Reveal';
+import { useSettings } from '../contexts/SettingsContext';
+import { computeBodyRecoveryScore } from '../lib/calculations';
+import { MetricSourceData, buildRecoveryScoreSource } from '../lib/metricSources';
+import { MetricSourceSheet } from './MetricSourceSheet';
+import {
+  BACKUP_STORE_LABELS,
+  BACKUP_STORE_NAMES,
+  BackupStoreCounts,
+  DELETE_CONFIRM_TEXT,
+  formatBackupCountsSummary,
+  getBackupFilename,
+  isDeleteConfirmationValid,
+} from '../lib/dataManagement';
+import { useAuth } from '../contexts/AuthContext';
+import { useTimer } from '../contexts/TimerContext';
+
+interface RecoveryData {
+  weight: number | null;
+  sleepHours: number | null;
+  proteinGrams: number | null;
+  date: string;
+}
+
+export const FoundationTab: React.FC = () => {
+  const { showToast } = useToast();
+  const { settings } = useSettings();
+  const [recoveryData, setRecoveryData] = useState<RecoveryData>({
+    weight: null,
+    sleepHours: null,
+    proteinGrams: null,
+    date: toLocalDateKey(new Date()),
+  });
+  const [activeOverlay, setActiveOverlay] = useState<'vault' | null>(null);
+  const [showPumpMode, setShowPumpMode] = useState(false);
+  const [recoveryScore, setRecoveryScore] = useState<number | null>(null);
+  const [latestWorkout, setLatestWorkout] = useState<WorkoutLog | null>(null);
+  const [hoursSinceLastWorkout, setHoursSinceLastWorkout] = useState<number | null>(null);
+  const [activeSource, setActiveSource] = useState<MetricSourceData | null>(null);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const { user, isGuest } = useAuth();
+  const { stopTimer, stopWorkoutTimer } = useTimer();
+  const { refreshSettings, resetSettingsLocal } = useSettings();
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [pendingImport, setPendingImport] = useState<{
+    raw: unknown;
+    fileName: string;
+    counts: BackupStoreCounts;
+  } | null>(null);
+  const importFileRef = useRef<HTMLInputElement>(null);
+  const [localWeight, setLocalWeight] = useState('');
+  const [localSleep, setLocalSleep] = useState('');
+  const [localProtein, setLocalProtein] = useState('');
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [vaultItems, setVaultItems] = useState(['backup', 'import', 'report', 'reset']);
+
+  const handleReset = async () => {
+    if (!isDeleteConfirmationValid(deleteConfirmText)) return;
+    try {
+      haptics.warning();
+      await dbService.clearAllData();
+      stopTimer();
+      stopWorkoutTimer();
+      resetSettingsLocal();
+      setDeleteConfirmText('');
+      setShowResetConfirm(false);
+      await loadData();
+      showToast(
+        user && !isGuest
+          ? 'Local data deleted. Cloud copies in your Google account were not deleted.'
+          : 'All local data deleted.',
+        'success',
+        5000
+      );
+    } catch {
+      showToast('Failed to clear local data', 'error');
+    }
+  };
+
+  const loadData = async () => {
+    const today = toLocalDateKey(new Date());
+    const data = await dbService.getRecovery(today);
+
+    const entries = await dbService.getNutrientEntries();
+    const todayEntries = entries.filter((e) => {
+      const entryDate = e.date || toLocalDateKey(new Date(e.timestamp));
+      return entryDate === today;
+    });
+    const totalNutrientProtein = todayEntries.reduce((sum, e) => sum + e.protein, 0);
+
+    const realWeight =
+      data && Number.isFinite(data.bodyWeightKg) && data.bodyWeightKg > 0 ? data.bodyWeightKg : null;
+    const realSleep =
+      data && Number.isFinite(data.sleepHours) && data.sleepHours > 0 ? data.sleepHours : null;
+    const rawProtein =
+      totalNutrientProtein > 0
+        ? totalNutrientProtein
+        : data && Number.isFinite(data.proteinGrams) && data.proteinGrams > 0
+        ? data.proteinGrams
+        : null;
+
+    setRecoveryData({
+      weight: realWeight,
+      sleepHours: realSleep,
+      proteinGrams: rawProtein,
+      date: data?.date || today,
+    });
+
+    const workouts = await dbService.getWorkouts();
+    const sortedWorkouts = [...workouts].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+    );
+    const hoursSince =
+      sortedWorkouts.length > 0
+        ? Math.max(0, (Date.now() - new Date(sortedWorkouts[0].date).getTime()) / (1000 * 60 * 60))
+        : null;
+    setLatestWorkout(sortedWorkouts[0] || null);
+    setHoursSinceLastWorkout(hoursSince);
+
+    const loggedSignalsCount = [realWeight, realSleep, rawProtein].filter((v) => v !== null).length;
+
+    setRecoveryScore(
+      computeBodyRecoveryScore({
+        sleepHours: realSleep,
+        proteinGrams: rawProtein,
+        bodyWeightKg: realWeight,
+        proteinPerKg: settings?.targetProteinPerKg,
+        hoursSinceLastWorkout: hoursSince,
+        loggedSignalsCount,
+      })
+    );
+    setIsLoading(false);
+  };
+
+  useEffect(() => {
+    loadData();
+    const handleSync = () => {
+      loadData();
+    };
+    window.addEventListener('sculptr-data-changed', handleSync);
+    return () => window.removeEventListener('sculptr-data-changed', handleSync);
+  }, [settings?.targetProteinPerKg]);
+
+  useEffect(() => {
+    setLocalWeight(recoveryData.weight !== null ? recoveryData.weight.toString() : '');
+  }, [recoveryData.weight]);
+
+  useEffect(() => {
+    setLocalSleep(recoveryData.sleepHours !== null ? recoveryData.sleepHours.toString() : '');
+  }, [recoveryData.sleepHours]);
+
+  useEffect(() => {
+    setLocalProtein(recoveryData.proteinGrams !== null ? recoveryData.proteinGrams.toString() : '');
+  }, [recoveryData.proteinGrams]);
+
+  const blockInvalidNumericKeys = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === '-' || e.key === '+' || e.key === 'e' || e.key === 'E') {
+      e.preventDefault();
+    }
+  };
+
+  const handleWeightSubmit = () => {
+    const trimmed = localWeight.trim();
+    if (trimmed === '') {
+      setValidationError(null);
+      setLocalWeight(recoveryData.weight !== null ? recoveryData.weight.toString() : '');
+      return;
+    }
+    const num = parseFloat(trimmed);
+    if (isNaN(num) || num < 30 || num > 300) {
+      setValidationError('Weight must be between 30 and 300 kg.');
+      setLocalWeight(recoveryData.weight !== null ? recoveryData.weight.toString() : '');
+      return;
+    }
+    setValidationError(null);
+    handleManualUpdate('weight', Math.round(num * 10) / 10);
+  };
+
+  const handleSleepSubmit = () => {
+    const trimmed = localSleep.trim();
+    if (trimmed === '') {
+      setValidationError(null);
+      setLocalSleep(recoveryData.sleepHours !== null ? recoveryData.sleepHours.toString() : '');
+      return;
+    }
+    const num = parseFloat(trimmed);
+    if (isNaN(num) || num < 0 || num > 16) {
+      setValidationError('Sleep must be between 0 and 16 hours.');
+      setLocalSleep(recoveryData.sleepHours !== null ? recoveryData.sleepHours.toString() : '');
+      return;
+    }
+    setValidationError(null);
+    handleManualUpdate('sleepHours', Math.round(num * 10) / 10);
+  };
+
+  const handleProteinSubmit = () => {
+    const trimmed = localProtein.trim();
+    if (trimmed === '') {
+      setValidationError(null);
+      setLocalProtein(recoveryData.proteinGrams !== null ? recoveryData.proteinGrams.toString() : '');
+      return;
+    }
+    const num = parseInt(trimmed, 10);
+    if (isNaN(num) || num < 0 || num > 500) {
+      setValidationError('Protein must be between 0 and 500 g.');
+      setLocalProtein(recoveryData.proteinGrams !== null ? recoveryData.proteinGrams.toString() : '');
+      return;
+    }
+    setValidationError(null);
+    handleManualUpdate('proteinGrams', num);
+  };
+
+  const handleManualUpdate = async (field: keyof RecoveryData, val: number) => {
+    const roundedVal = field === 'weight' ? Math.round(val) : Math.round(val * 10) / 10;
+    const newData = { ...recoveryData, [field]: roundedVal };
+    setRecoveryData(newData);
+
+    await dbService.saveRecovery({
+      date: newData.date,
+      proteinGrams: newData.proteinGrams ?? 0,
+      sleepHours: newData.sleepHours ?? 0,
+      bodyWeightKg: newData.weight ?? 0,
+    });
+    haptics.light();
+    loadData();
+  };
+
+  const generateReport = async () => {
+    haptics.medium();
+    const doc = new jsPDF();
+    const workouts = await dbService.getWorkouts();
+
+    doc.setFillColor(200, 117, 51);
+    doc.rect(0, 0, 210, 30, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(22);
+    doc.setFont('helvetica', 'bold');
+    doc.text('SCULPTR LAB', 20, 20);
+
+    doc.setTextColor(100);
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`Generated: ${new Date().toLocaleString()}`, 20, 38);
+
+    doc.setFillColor(240, 240, 240);
+    doc.rect(20, 45, 170, 40, 'F');
+    doc.setTextColor(0);
+    doc.setFontSize(14);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Body & Recovery Summary', 25, 55);
+
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`Body weight: ${recoveryData.weight !== null ? `${recoveryData.weight} kg` : '—'}`, 25, 65);
+    doc.text(`Sleep: ${recoveryData.sleepHours !== null ? `${recoveryData.sleepHours} hrs` : '—'}`, 25, 72);
+    doc.text(`Protein: ${recoveryData.proteinGrams !== null ? `${recoveryData.proteinGrams} g` : '—'}`, 110, 65);
+    doc.text(`Recovery score: ${recoveryScore !== null ? `${recoveryScore}%` : 'No data'}`, 110, 72);
+
+    doc.setFontSize(14);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Recent Workouts (Last 5)', 20, 100);
+
+    let y = 110;
+    workouts.slice(-5).forEach((workout) => {
+      if (y > 250) {
+        doc.addPage();
+        y = 20;
+      }
+
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(200, 117, 51);
+      doc.text(`${workout.type} | ${new Date(workout.date).toLocaleDateString()}`, 20, y);
+      y += 8;
+
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(0);
+      workout.exercises.forEach((exLog) => {
+        const exName = resolveExerciseName(exLog.exerciseId, exLog.exerciseName);
+        exLog.sets.forEach((set, idx) => {
+          doc.text(`• ${exName} - Set ${idx + 1}: ${set.weight} kg × ${set.reps} reps`, 30, y);
+          y += 6;
+          if (y > 280) {
+            doc.addPage();
+            y = 20;
+          }
+        });
+      });
+      y += 4;
+    });
+
+    const pdfBase64 = doc.output('datauristring').split(',')[1];
+    const fileName = `sculptr-lab-report-${new Date().getTime()}.pdf`;
+
+    try {
+      const result = await Filesystem.writeFile({
+        path: fileName,
+        data: pdfBase64,
+        directory: Directory.Documents,
+        encoding: Encoding.UTF8,
+      });
+
+      await Share.share({
+        title: 'Sculptr Lab Report',
+        text: 'My training summary report.',
+        url: result.uri,
+        dialogTitle: 'Share report',
+      });
+      haptics.success();
+    } catch {
+      doc.save(fileName);
+      haptics.success();
+    }
+  };
+
+  const handleBackup = async () => {
+    haptics.medium();
+    try {
+      const backupData = await dbService.exportAllData();
+      const jsonString = JSON.stringify(backupData, null, 2);
+      const fileName = getBackupFilename();
+      const summary = formatBackupCountsSummary(backupData.counts);
+
+      try {
+        const result = await Filesystem.writeFile({
+          path: fileName,
+          data: jsonString,
+          directory: Directory.Documents,
+          encoding: Encoding.UTF8,
+        });
+
+        await Share.share({
+          title: 'Sculptr Lab Backup',
+          text: 'My local training data backup.',
+          url: result.uri,
+          dialogTitle: 'Share backup',
+        });
+        haptics.success();
+        showToast(`Exported backup (${summary})`, 'success', 6000);
+      } catch {
+        const blob = new Blob([jsonString], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        haptics.success();
+        showToast(`Exported backup (${summary})`, 'success', 6000);
+      }
+    } catch (err: any) {
+      showToast(err?.message || 'Backup export failed.', 'error');
+    }
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const check = dbService.validateBackupPayload(parsed);
+      if (!check.valid || !check.counts) {
+        showToast(check.error || 'Invalid backup file.', 'error');
+        return;
+      }
+      setPendingImport({
+        raw: parsed,
+        fileName: file.name,
+        counts: check.counts,
+      });
+    } catch {
+      showToast('Could not parse JSON backup file.', 'error');
+    }
+  };
+
+  const confirmImport = async () => {
+    if (!pendingImport) return;
+    try {
+      const res = await dbService.importAllData(pendingImport.raw);
+      haptics.success();
+      setPendingImport(null);
+      await refreshSettings();
+      await loadData();
+      showToast(`Imported backup (${formatBackupCountsSummary(res.counts)})`, 'success', 6000);
+    } catch (err: any) {
+      showToast(err?.message || 'Import failed', 'error');
+    }
+  };
+
+  const scoreStatusColor =
+    recoveryScore === null
+      ? 'text-[#B5B5B5]'
+      : recoveryScore > 80
+      ? 'text-[#C87533]'
+      : recoveryScore > 60
+      ? 'text-[#F2F2F0]'
+      : 'text-[#B5B5B5]';
+
+  return (
+    <div className={UI_TOKENS.pageShell}>
+      <div className="w-full flex items-center justify-between gap-2">
+        <p className="text-[0.75rem] font-normal text-[#B5B5B5]">Recovery score &amp; daily check-in</p>
+      </div>
+
+      <Reveal as="section" delay={0} className="w-full rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
+        {isLoading ? (
+          <div className="p-4 flex flex-col gap-2" aria-busy="true" aria-label="Loading recovery score">
+            <div className="flex items-baseline justify-between gap-3">
+              <div className="space-y-1.5">
+                <div className="h-3 w-24 rounded bg-[#26282C] animate-pulse" />
+                <div className="h-5 w-28 rounded bg-[#26282C] animate-pulse" />
+              </div>
+              <div className="h-6 w-12 rounded bg-[#26282C] animate-pulse" />
+            </div>
+            <div className="h-3.5 w-4/5 rounded bg-[#26282C] animate-pulse" />
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              haptics.light();
+              setActiveSource(
+                buildRecoveryScoreSource({
+                  recoveryScore,
+                  sleepHours: recoveryData.sleepHours,
+                  proteinGrams: recoveryData.proteinGrams,
+                  bodyWeightKg: recoveryData.weight,
+                  proteinPerKg: settings?.targetProteinPerKg,
+                  hoursSinceLastWorkout,
+                  latestWorkout,
+                  recoveryDate: recoveryData.date,
+                })
+              );
+            }}
+            aria-label="View recovery score formula and source"
+            className="w-full p-4 flex flex-col gap-1.5 text-left hover:bg-[#0E0F10]/40 transition-colors"
+          >
+            <div className="flex items-baseline justify-between gap-3 w-full">
+              <div>
+                <span className="text-[0.75rem] text-[#B5B5B5] inline-flex items-center gap-1">
+                  Recovery score
+                  <Info size={12} className="text-[#C87533] shrink-0" aria-hidden="true" />
+                </span>
+                <h2 className={cn('text-[1.0625rem] font-semibold tracking-[-0.02em] mt-0.5', scoreStatusColor)}>
+                  {recoveryScore === null
+                    ? 'No data'
+                    : recoveryScore > 80
+                    ? 'Recovered'
+                    : recoveryScore > 60
+                    ? 'Recovering'
+                    : 'Fatigued'}
+                </h2>
+              </div>
+              <span
+                className={cn(
+                  'text-[1.375rem] font-semibold tracking-[-0.02em] tabular-nums leading-none',
+                  recoveryScore !== null ? 'text-[#F2F2F0]' : 'text-[#B5B5B5]'
+                )}
+              >
+                {recoveryScore !== null ? `${recoveryScore}%` : '—'}
+              </span>
+            </div>
+
+            <p className="text-[0.75rem] text-[#B5B5B5]">
+              {recoveryScore === null
+                ? 'Log at least 2 of weight, sleep, and protein to see your recovery score.'
+                : recoveryScore > 80
+                ? 'Well rested and ready for hard training.'
+                : recoveryScore > 60
+                ? 'Recovery is underway. Keep sleep and protein steady.'
+                : 'High recent workload. Consider extra rest or lighter sets.'}
+            </p>
+          </button>
+        )}
+      </Reveal>
+
+      <div className="space-y-2 w-full">
+        <div className="w-full rounded-[16px] bg-[#17181A] border border-[#26282C] grid grid-cols-3 divide-x divide-[#26282C]">
+          <div className="p-4 flex flex-col gap-1">
+            <div className="flex items-center gap-1.5">
+              <Weight size={13} className="text-[#C87533] shrink-0" />
+              <span className="text-[0.75rem] font-medium text-[#B5B5B5]">Weight</span>
+            </div>
+            <input
+              type="number"
+              inputMode="decimal"
+              min={30}
+              max={300}
+              step="0.5"
+              placeholder="— kg"
+              value={localWeight}
+              onKeyDown={blockInvalidNumericKeys}
+              onChange={(e) => setLocalWeight(e.target.value.replace('-', ''))}
+              onBlur={handleWeightSubmit}
+              className="w-full h-[48px] px-1 bg-transparent border-b border-[#26282C] focus:border-[#C87533] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#B5B5B5]"
+            />
+          </div>
+
+          <div className="p-4 flex flex-col gap-1">
+            <div className="flex items-center gap-1.5">
+              <Moon size={13} className="text-[#C87533] shrink-0" />
+              <span className="text-[0.75rem] font-medium text-[#B5B5B5]">Sleep</span>
+            </div>
+            <input
+              type="number"
+              inputMode="decimal"
+              min={0}
+              max={16}
+              step="0.5"
+              placeholder="— hrs"
+              value={localSleep}
+              onKeyDown={blockInvalidNumericKeys}
+              onChange={(e) => setLocalSleep(e.target.value.replace('-', ''))}
+              onBlur={handleSleepSubmit}
+              className="w-full h-[48px] px-1 bg-transparent border-b border-[#26282C] focus:border-[#C87533] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#B5B5B5]"
+            />
+          </div>
+
+          <div className="p-4 flex flex-col gap-1">
+            <div className="flex items-center gap-1.5">
+              <Beef size={13} className="text-[#C87533] shrink-0" />
+              <span className="text-[0.75rem] font-medium text-[#B5B5B5]">Protein</span>
+            </div>
+            <input
+              type="number"
+              inputMode="decimal"
+              min={0}
+              max={500}
+              placeholder="— g"
+              value={localProtein}
+              onKeyDown={blockInvalidNumericKeys}
+              onChange={(e) => setLocalProtein(e.target.value.replace('-', ''))}
+              onBlur={handleProteinSubmit}
+              className="w-full h-[48px] px-1 bg-transparent border-b border-[#26282C] focus:border-[#C87533] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#B5B5B5]"
+            />
+          </div>
+        </div>
+        {validationError && (
+          <p className="text-[0.75rem] text-[#C87533] px-1">{validationError}</p>
+        )}
+      </div>
+
+      <Reveal delay={40} className="grid grid-cols-2 gap-3 w-full">
+        <button
+          type="button"
+          onClick={() => {
+            haptics.light();
+            setActiveOverlay('vault');
+          }}
+          className="h-[48px] w-full px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] flex flex-row items-center justify-center gap-2 overflow-hidden transition-colors"
+        >
+          <Shield size={20} className="text-[#C87533] shrink-0" />
+          <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] whitespace-nowrap leading-none">
+            Backup &amp; export
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            haptics.light();
+            setShowPumpMode(true);
+          }}
+          className="h-[48px] w-full px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] flex flex-row items-center justify-center gap-2 overflow-hidden transition-colors"
+        >
+          <Camera size={20} className="text-[#C87533] shrink-0" />
+          <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] whitespace-nowrap leading-none">
+            Progress photo
+          </span>
+        </button>
+      </Reveal>
+
+      <BodyMeasurementsSection />
+
+      {activeOverlay === 'vault' && (
+        <div className="fixed inset-0 z-[200] bg-[#0E0F10] flex flex-col animate-sheet-slide-up">
+          <div className="w-full max-w-2xl mx-auto flex flex-col flex-1 min-h-0">
+            <div className="flex justify-between items-center px-4 h-[56px] pt-[env(safe-area-inset-top)] bg-[#0E0F10] border-b border-[#26282C]">
+              <div>
+                <p className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-[#B5B5B5] leading-none">Local data</p>
+                <h3 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight mt-0.5">Backup &amp; export</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveOverlay(null)}
+                aria-label="Close"
+                className="w-[44px] h-[44px] flex items-center justify-center bg-[#17181A] border border-[#26282C] rounded-full text-[#F2F2F0]"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto space-y-3 no-scrollbar p-4 pb-[max(env(safe-area-inset-bottom),16px)]">
+              <input
+                ref={importFileRef}
+                type="file"
+                accept="application/json,.json"
+                onChange={handleImportFile}
+                className="text-[16px] hidden"
+              />
+              <p className="text-[0.8125rem] text-[#B5B5B5]">
+                Export or restore all workouts, nutrition, and recovery logs as JSON, download a PDF training summary, or clear local storage.
+              </p>
+
+              <Reorder.Group axis="y" values={vaultItems} onReorder={setVaultItems} className="space-y-3" as="ul">
+                <Reorder.Item value="backup" as="li">
+                  <button
+                    type="button"
+                    onClick={handleBackup}
+                    className="w-full min-h-[56px] max-h-[64px] px-4 py-2 flex items-center justify-between gap-2 bg-[#17181A] border border-[#26282C] rounded-[16px] hover:bg-[#17181A]/80 transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="w-[40px] h-[40px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[#C87533] flex items-center justify-center shrink-0">
+                        <Cloud size={20} />
+                      </div>
+                      <div className="text-left min-w-0 flex-1">
+                        <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] block leading-tight truncate">Export backup</span>
+                        <span className="text-[0.8125rem] text-[#B5B5B5] block leading-tight mt-0.5 truncate">Download full JSON file</span>
+                      </div>
+                    </div>
+                    <ChevronRight size={18} className="text-[#B5B5B5] shrink-0" />
+                  </button>
+                </Reorder.Item>
+                <Reorder.Item value="import" as="li">
+                  <button
+                    type="button"
+                    onClick={() => importFileRef.current?.click()}
+                    className="w-full min-h-[56px] max-h-[64px] px-4 py-2 flex items-center justify-between gap-2 bg-[#17181A] border border-[#26282C] rounded-[16px] hover:bg-[#17181A]/80 transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="w-[40px] h-[40px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[#C87533] flex items-center justify-center shrink-0">
+                        <Upload size={20} />
+                      </div>
+                      <div className="text-left min-w-0 flex-1">
+                        <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] block leading-tight truncate">Import backup</span>
+                        <span className="text-[0.8125rem] text-[#B5B5B5] block leading-tight mt-0.5 truncate">Restore from JSON file</span>
+                      </div>
+                    </div>
+                    <ChevronRight size={18} className="text-[#B5B5B5] shrink-0" />
+                  </button>
+                </Reorder.Item>
+                <Reorder.Item value="report" as="li">
+                  <button
+                    type="button"
+                    onClick={generateReport}
+                    className="w-full min-h-[56px] max-h-[64px] px-4 py-2 flex items-center justify-between gap-2 bg-[#17181A] border border-[#26282C] rounded-[16px] hover:bg-[#17181A]/80 transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="w-[40px] h-[40px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[#C87533] flex items-center justify-center shrink-0">
+                        <FileText size={20} />
+                      </div>
+                      <div className="text-left min-w-0 flex-1">
+                        <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] block leading-tight truncate">Create PDF report</span>
+                        <span className="text-[0.8125rem] text-[#B5B5B5] block leading-tight mt-0.5 truncate">Export workout summary</span>
+                      </div>
+                    </div>
+                    <ChevronRight size={18} className="text-[#B5B5B5] shrink-0" />
+                  </button>
+                </Reorder.Item>
+                <Reorder.Item value="reset" as="li">
+                  <button
+                    type="button"
+                    onClick={() => setShowResetConfirm(true)}
+                    className="w-full min-h-[56px] max-h-[64px] px-4 py-2 flex items-center justify-between gap-2 bg-[#17181A] border border-[#C87533]/60 rounded-[16px]"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="w-[40px] h-[40px] rounded-[12px] bg-[#0E0F10] border border-[#C87533]/40 text-[#C87533] flex items-center justify-center shrink-0">
+                        <Trash2 size={20} />
+                      </div>
+                      <div className="text-left min-w-0 flex-1">
+                        <span className="text-[0.9375rem] font-semibold text-[#C87533] block leading-tight truncate">Clear local data</span>
+                        <span className="text-[0.8125rem] text-[#B5B5B5] block leading-tight mt-0.5 truncate">Remove all saved workouts</span>
+                      </div>
+                    </div>
+                    <ChevronRight size={18} className="text-[#C87533] shrink-0" />
+                  </button>
+                </Reorder.Item>
+              </Reorder.Group>
+
+              {pendingImport && (
+                <div className="p-4 bg-[#17181A] border border-[#C87533] rounded-[16px] space-y-3">
+                  <div className="space-y-1 text-left">
+                    <p className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Restore backup?</p>
+                    <p className="text-[0.8125rem] text-[#B5B5B5] break-words">
+                      File: <span className="text-[#F2F2F0]">{pendingImport.fileName}</span>
+                    </p>
+                    <div className="rounded-[12px] bg-[#0E0F10] border border-[#26282C] divide-y divide-[#26282C] mt-2">
+                      {BACKUP_STORE_NAMES.map((store) => (
+                        <div key={store} className="px-3 py-1.5 flex items-center justify-between text-[0.75rem]">
+                          <span className="text-[#B5B5B5]">{BACKUP_STORE_LABELS[store]}</span>
+                          <span className="text-[#F2F2F0] font-semibold tabular-nums">{pendingImport.counts[store]}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setPendingImport(null)}
+                      className="flex-1 h-[48px] bg-[#0E0F10] border border-[#26282C] rounded-[12px] text-[0.9375rem] font-medium text-[#F2F2F0]"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={confirmImport}
+                      className="flex-1 h-[48px] bg-[#C87533] text-white rounded-[12px] text-[0.9375rem] font-semibold"
+                    >
+                      Restore
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {showResetConfirm && (
+                <div className="p-4 bg-[#17181A] border border-[#C87533] rounded-[16px] space-y-3">
+                  <div className="flex flex-col items-center gap-2 text-center">
+                    <div className="w-10 h-10 bg-[#0E0F10] border border-[#C87533]/50 rounded-full flex items-center justify-center">
+                      <Activity size={20} className="text-[#C87533]" />
+                    </div>
+                    <p className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Delete all local data?</p>
+                  </div>
+                  <p className="text-[0.8125rem] text-[#B5B5B5] leading-relaxed">
+                    This erases all local workouts, nutrition, recovery, photos, settings, and app caches from this device.
+                    {user && !isGuest ? ' Cloud copies in your Google account are not deleted.' : ''}
+                  </p>
+                  <div className="space-y-1.5 text-left">
+                    <label htmlFor="foundation-delete-confirm" className="text-[0.75rem] text-[#B5B5B5] block">
+                      Type <span className="text-[#F2F2F0] font-semibold">{DELETE_CONFIRM_TEXT}</span> to confirm
+                    </label>
+                    <input
+                      id="foundation-delete-confirm"
+                      type="text"
+                      value={deleteConfirmText}
+                      onChange={(e) => setDeleteConfirmText(e.target.value)}
+                      autoComplete="off"
+                      autoCapitalize="characters"
+                      spellCheck={false}
+                      placeholder={DELETE_CONFIRM_TEXT}
+                      className="w-full h-[48px] px-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.9375rem] text-[#F2F2F0]"
+                    />
+                  </div>
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteConfirmText('');
+                        setShowResetConfirm(false);
+                      }}
+                      className="flex-1 h-[48px] bg-[#0E0F10] border border-[#26282C] rounded-[12px] text-[0.9375rem] font-medium text-[#F2F2F0]"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      disabled={!isDeleteConfirmationValid(deleteConfirmText)}
+                      className="flex-1 h-[48px] bg-[#C87533] text-white rounded-[12px] text-[0.9375rem] font-semibold disabled:opacity-40"
+                    >
+                      Delete data
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showPumpMode && <PumpMode onClose={() => setShowPumpMode(false)} />}
+      <MetricSourceSheet source={activeSource} onClose={() => setActiveSource(null)} />
+    </div>
+  );
+};

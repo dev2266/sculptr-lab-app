@@ -1,0 +1,146 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+    function isValidWorkout(data) {
+      return data.id is string && data.id.size() < 100 &&
+             data.date is string && data.date.size() < 50 &&
+             data.type in ["Mechanical Tension", "Metabolic Stress"] &&
+             data.exercises is list && data.exercises.size() < 50 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+             data.uid == request.auth.uid;
+    }
+
+    function isValidNutrition(data) {
+      return data.id is string && data.id.size() < 100 &&
+             data.foodName is string && data.foodName.size() < 200 &&
+             data.protein is number &&
+             data.calories is number &&
+             data.timestamp is number &&
+             (!('quantity' in data) || (data.quantity is string && data.quantity.size() < 100)) &&
+             (!('carbs' in data) || (data.carbs is number && data.carbs >= 0 && data.carbs <= 2000)) &&
+             (!('fat' in data) || (data.fat is number && data.fat >= 0 && data.fat <= 2000)) &&
+             (!('fibre' in data) || (data.fibre is number && data.fibre >= 0 && data.fibre <= 500)) &&
+             data.uid == request.auth.uid;
+    }
+
+    function isValidRecovery(data) {
+      return data.date is string && data.date.size() < 50 &&
+             data.proteinGrams is number &&
+             data.sleepHours is number &&
+             data.bodyWeightKg is number &&
+             data.uid == request.auth.uid;
+    }
+
+    function isValidSettings(data) {
+      return data.uid == request.auth.uid &&
+             (!('targetProteinPerKg' in data) || data.targetProteinPerKg is number) &&
+             (!('targetSleepHours' in data) || data.targetSleepHours is number) &&
+             (!('targetCalories' in data) || data.targetCalories is number) &&
+             (!('targetCarbsGrams' in data) || data.targetCarbsGrams is number) &&
+             (!('targetFatGrams' in data) || data.targetFatGrams is number) &&
+             (!('targetFibreGrams' in data) || data.targetFibreGrams is number);
+    }
+
+    function isValidCustomFood(data) {
+      return data.id is string && data.id.size() < 100 &&
+             data.name is string && data.name.size() < 200 &&
+             data.protein is number &&
+             data.calories is number &&
+             (!('carbs' in data) || (data.carbs is number && data.carbs >= 0 && data.carbs <= 2000)) &&
+             (!('fat' in data) || (data.fat is number && data.fat >= 0 && data.fat <= 2000)) &&
+             (!('fibre' in data) || (data.fibre is number && data.fibre >= 0 && data.fibre <= 500)) &&
+             data.uid == request.auth.uid;
+    }
+
+    function isValidCustomExercise(data) {
+      return data.id is string && data.id.size() < 100 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+             data.category is string && data.category.size() <= 40 &&
+             data.equipment is string && data.equipment.size() <= 60 &&
+             data.primaryMuscles is list && data.primaryMuscles.size() >= 1 && data.primaryMuscles.size() <= 5 &&
+             data.uid == request.auth.uid;
+    }
+
+    function isValidBodyMeasurement(data) {
+      return data.id is string && data.id.size() < 100 &&
+             data.date is string && data.date.matches("^\\d{4}-\\d{2}-\\d{2}$") &&
+             data.timestamp is number &&
+             (!('waist' in data) || (data.waist is number && data.waist >= 10 && data.waist <= 300)) &&
+             (!('chest' in data) || (data.chest is number && data.chest >= 10 && data.chest <= 300)) &&
+             (!('arms' in data) || (data.arms is number && data.arms >= 10 && data.arms <= 300)) &&
+             (!('thighs' in data) || (data.thighs is number && data.thighs >= 10 && data.thighs <= 300)) &&
+             (!('neck' in data) || (data.neck is number && data.neck >= 10 && data.neck <= 300)) &&
+             data.uid == request.auth.uid;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      
+      match /workouts/{workoutId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(workoutId) && isValidWorkout(request.resource.data);
+        allow delete: if isOwner(userId) && isValidId(workoutId);
+      }
+
+      match /nutrition/{entryId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(entryId) && isValidNutrition(request.resource.data);
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+
+      match /recovery/{date} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(date) && isValidRecovery(request.resource.data);
+        allow delete: if isOwner(userId) && isValidId(date);
+      }
+
+      match /settings/{docId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(docId) && isValidSettings(request.resource.data);
+      }
+
+      match /custom_foods/{foodId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(foodId) && isValidCustomFood(request.resource.data);
+        allow delete: if isOwner(userId) && isValidId(foodId);
+      }
+
+      match /custom_exercises/{exerciseId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(exerciseId) && isValidCustomExercise(request.resource.data);
+        allow delete: if isOwner(userId) && isValidId(exerciseId);
+      }
+
+      match /body_measurements/{measurementId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(measurementId) && isValidBodyMeasurement(request.resource.data);
+        allow delete: if isOwner(userId) && isValidId(measurementId);
+      }
+    }
+
+    match /test/connection {
+      allow read: if true;
+    }
+  }
+}

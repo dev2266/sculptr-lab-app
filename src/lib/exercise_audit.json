@@ -1,0 +1,162 @@
+[
+  {
+    "exercise_id": "bench-press",
+    "primary_muscle_id": "pectoralis_major",
+    "secondary_muscle_ids": ["anterior_deltoid", "triceps_brachii"]
+  },
+  {
+    "exercise_id": "incline-db-press",
+    "primary_muscle_id": "pectoralis_major",
+    "secondary_muscle_ids": ["anterior_deltoid", "triceps_brachii"]
+  },
+  {
+    "exercise_id": "weighted-pullups",
+    "primary_muscle_id": "latissimus_dorsi",
+    "secondary_muscle_ids": ["biceps_brachii", "rectus_abdominis"]
+  },
+  {
+    "exercise_id": "rdl",
+    "primary_muscle_id": "hamstrings",
+    "secondary_muscle_ids": ["gluteus_maximus", "rectus_abdominis"]
+  },
+  {
+    "exercise_id": "leg-extensions",
+    "primary_muscle_id": "quadriceps",
+    "secondary_muscle_ids": []
+  },
+  {
+    "exercise_id": "overhead-press",
+    "primary_muscle_id": "anterior_deltoid",
+    "secondary_muscle_ids": ["triceps_brachii", "rectus_abdominis"]
+  },
+  {
+    "exercise_id": "barbell-rows",
+    "primary_muscle_id": "latissimus_dorsi",
+    "secondary_muscle_ids": ["biceps_brachii", "rectus_abdominis"]
+  },
+  {
+    "exercise_id": "heavy-barbell-curls",
+    "primary_muscle_id": "biceps_brachii",
+    "secondary_muscle_ids": ["rectus_abdominis"]
+  },
+  {
+    "exercise_id": "skullcrushers",
+    "primary_muscle_id": "triceps_brachii",
+    "secondary_muscle_ids": ["rectus_abdominis"]
+  },
+  {
+    "exercise_id": "squat",
+    "primary_muscle_id": "quadriceps",
+    "secondary_muscle_ids": ["gluteus_maximus", "rectus_abdominis"]
+  },
+  {
+    "exercise_id": "standing-calf-raise",
+    "primary_muscle_id": "gastrocnemius",
+    "secondary_muscle_ids": []
+  },
+  {
+    "exercise_id": "weighted-plank",
+    "primary_muscle_id": "rectus_abdominis",
+    "secondary_muscle_ids": ["gluteus_maximus"]
+  },
+  {
+    "exercise_id": "lateral-raise",
+    "primary_muscle_id": "lateral_deltoid",
+    "secondary_muscle_ids": ["anterior_deltoid"]
+  },
+  {
+    "exercise_id": "cable-rows",
+    "primary_muscle_id": "latissimus_dorsi",
+    "secondary_muscle_ids": ["biceps_brachii"]
+  },
+  {
+    "exercise_id": "leg-curls",
+    "primary_muscle_id": "hamstrings",
+    "secondary_muscle_ids": []
+  },
+  {
+    "exercise_id": "seated-calf-raise",
+    "primary_muscle_id": "soleus",
+    "secondary_muscle_ids": []
+  },
+  {
+    "exercise_id": "hanging-leg-raises",
+    "primary_muscle_id": "rectus_abdominis",
+    "secondary_muscle_ids": []
+  },
+  {
+    "exercise_id": "deadlift",
+    "primary_muscle_id": "hamstrings",
+    "secondary_muscle_ids": ["gluteus_maximus", "rectus_abdominis"]
+  },
+  {
+    "exercise_id": "dips",
+    "primary_muscle_id": "pectoralis_major",
+    "secondary_muscle_ids": ["triceps_brachii", "anterior_deltoid"]
+  },
+  {
+    "exercise_id": "lat-pulldown",
+    "primary_muscle_id": "latissimus_dorsi",
+    "secondary_muscle_ids": ["biceps_brachii"]
+  },
+  {
+    "exercise_id": "face-pulls",
+    "primary_muscle_id": "posterior_deltoid",
+    "secondary_muscle_ids": ["trapezius"]
+  },
+  {
+    "exercise_id": "hack-squat",
+    "primary_muscle_id": "quadriceps",
+    "secondary_muscle_ids": ["gluteus_maximus"]
+  },
+  {
+    "exercise_id": "cable-flyes-low-to-high",
+    "primary_muscle_id": "pectoralis_major",
+    "secondary_muscle_ids": ["anterior_deltoid"]
+  },
+  {
+    "exercise_id": "db-shrugs",
+    "primary_muscle_id": "trapezius",
+    "secondary_muscle_ids": ["deltoids"]
+  },
+  {
+    "exercise_id": "preacher-curl",
+    "primary_muscle_id": "biceps_brachii",
+    "secondary_muscle_ids": []
+  },
+  {
+    "exercise_id": "rope-pushdowns",
+    "primary_muscle_id": "triceps_brachii",
+    "secondary_muscle_ids": []
+  },
+  {
+    "exercise_id": "hammer-curl",
+    "primary_muscle_id": "biceps_brachii",
+    "secondary_muscle_ids": ["brachioradialis"]
+  },
+  {
+    "exercise_id": "close-grip-bench",
+    "primary_muscle_id": "triceps_brachii",
+    "secondary_muscle_ids": ["pectoralis_major", "anterior_deltoid"]
+  },
+  {
+    "exercise_id": "overhead-cable-extension",
+    "primary_muscle_id": "triceps_brachii",
+    "secondary_muscle_ids": []
+  },
+  {
+    "exercise_id": "bulgarian-split-squat",
+    "primary_muscle_id": "quadriceps",
+    "secondary_muscle_ids": ["gluteus_maximus", "rectus_abdominis"]
+  },
+  {
+    "exercise_id": "cable-crunch",
+    "primary_muscle_id": "rectus_abdominis",
+    "secondary_muscle_ids": []
+  },
+  {
+    "exercise_id": "single-arm-db-row",
+    "primary_muscle_id": "latissimus_dorsi",
+    "secondary_muscle_ids": ["biceps_brachii", "posterior_deltoid"]
+  }
+]

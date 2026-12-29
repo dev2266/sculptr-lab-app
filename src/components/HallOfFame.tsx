@@ -1,0 +1,530 @@
+import React, { useState, useEffect } from 'react';
+import { Trophy, Star, Zap, Award, TrendingUp, ShieldCheck, Info } from 'lucide-react';
+import { dbService, initDB } from '../lib/db';
+import { getExerciseById } from '../lib/customExercises';
+import { cn } from '../lib/utils';
+import { WorkoutLog } from '../types';
+import {
+  getLoggedRestDays,
+  getStoredActivePlan,
+  toLocalDateKey,
+} from '../lib/splitTemplates';
+import {
+  computeTrainingStreak,
+  deriveGlobalVaultStats,
+  VaultTier,
+} from '../services/analyticsService';
+import { UI_TOKENS } from '../lib/uiTokens';
+import { Reveal } from './Reveal';
+import { filterValidLoggedSets, parseValidSetWeight } from '../lib/calculations';
+import {
+  MetricSourceData,
+  buildVaultPointsSource,
+  findBestPBSource,
+} from '../lib/metricSources';
+import { MetricSourceSheet } from './MetricSourceSheet';
+import { haptics } from '../lib/haptics';
+
+interface Milestone {
+  id: string;
+  title: string;
+  description: string;
+  icon: React.ReactNode;
+  achieved: boolean;
+  progress: number;
+}
+
+export const HallOfFame: React.FC = () => {
+  const [isLoading, setIsLoading] = useState(true);
+  const [pbs, setPbs] = useState<Record<string, { weight: number; reps: number }>>({});
+  const [milestones, setMilestones] = useState<Milestone[]>([]);
+  const [stats, setStats] = useState<{
+    workoutCount: number;
+    growthScore: number;
+    vaultTier: VaultTier;
+    progressPct: number;
+    streak: number;
+    totalVolume: number;
+    bodyWeight: number | null;
+  }>({
+    workoutCount: 0,
+    growthScore: 0,
+    vaultTier: 'No data',
+    progressPct: 0,
+    streak: 0,
+    totalVolume: 0,
+    bodyWeight: null,
+  });
+  const [evolutionData, setEvolutionData] = useState<{ date: string; weight: number }[]>([]);
+  const [latestPumpImage, setLatestPumpImage] = useState<string | null>(null);
+  const [allWorkouts, setAllWorkouts] = useState<WorkoutLog[]>([]);
+  const [activeSource, setActiveSource] = useState<MetricSourceData | null>(null);
+
+  useEffect(() => {
+    const loadData = async () => {
+      const workouts = await dbService.getWorkouts();
+      setAllWorkouts(workouts);
+      const sortedWorkouts = [...workouts].sort(
+        (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
+      );
+
+      const vaultStats = deriveGlobalVaultStats(workouts);
+      const pbMap = vaultStats.pbByExercise;
+      setPbs(pbMap);
+
+      const today = new Date();
+      for (let i = 0; i < 7; i++) {
+        const checkDate = new Date(today);
+        checkDate.setDate(today.getDate() - i);
+        const dateStr = toLocalDateKey(checkDate);
+        const img = await dbService.getPumpImage(dateStr);
+        if (img) {
+          setLatestPumpImage(img);
+          break;
+        }
+      }
+
+      const currentStreak = computeTrainingStreak(
+        workouts,
+        getLoggedRestDays(),
+        getStoredActivePlan()
+      );
+
+      const allRecoveryRaw = await (await initDB()).getAll('recovery');
+      const sortedDates = allRecoveryRaw
+        .map((r: any) => String(r?.date || ''))
+        .filter(Boolean)
+        .sort((a: string, b: string) => b.localeCompare(a));
+
+      let bw: number | null = null;
+      for (const dateKey of sortedDates) {
+        const rec = await dbService.getRecovery(dateKey);
+        if (rec && Number.isFinite(rec.bodyWeightKg) && rec.bodyWeightKg > 0) {
+          bw = rec.bodyWeightKg;
+          break;
+        }
+      }
+
+      setStats({
+        workoutCount: vaultStats.workoutCount,
+        growthScore: vaultStats.vaultPoints,
+        vaultTier: vaultStats.vaultTier,
+        progressPct: vaultStats.progressPct,
+        streak: currentStreak,
+        totalVolume: vaultStats.totalVolume,
+        bodyWeight: bw,
+      });
+
+      const benchByDate = new Map<string, { date: string; weight: number }>();
+      sortedWorkouts.forEach((w) => {
+        const ex = w.exercises.find((e) => e.exerciseId === 'bench-press');
+        const validSets = ex ? filterValidLoggedSets(ex.sets) : [];
+        if (validSets.length === 0) return;
+        const maxWeight = Math.max(...validSets.map((s) => parseValidSetWeight(s.weight)));
+        const d = new Date(w.date);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const existing = benchByDate.get(key);
+        if (!existing || maxWeight > existing.weight) {
+          benchByDate.set(key, { date: label, weight: maxWeight });
+        }
+      });
+
+      setEvolutionData(Array.from(benchByDate.values()).slice(-6));
+
+      const totalWeight = Object.values(pbMap).reduce((sum, pb) => sum + pb.weight, 0);
+
+      setMilestones([
+        {
+          id: 'first-step',
+          title: 'First workout',
+          description: 'Complete your first logged workout.',
+          icon: <Zap size={16} />,
+          achieved: workouts.length >= 1,
+          progress: Math.min(100, (workouts.length / 1) * 100),
+        },
+        {
+          id: 'consistency',
+          title: '10 workouts',
+          description: 'Complete 10 logged workouts.',
+          icon: <TrendingUp size={16} />,
+          achieved: workouts.length >= 10,
+          progress: Math.min(100, (workouts.length / 10) * 100),
+        },
+        {
+          id: 'strength',
+          title: '500 kg PB total',
+          description: 'Reach 500 kg combined across all personal bests.',
+          icon: <Trophy size={16} />,
+          achieved: totalWeight >= 500,
+          progress: Math.min(100, (totalWeight / 500) * 100),
+        },
+        {
+          id: 'streak-master',
+          title: '5-day streak',
+          description: 'Stay active for 5 consecutive training windows.',
+          icon: <Zap size={16} />,
+          achieved: currentStreak >= 5,
+          progress: Math.min(100, (currentStreak / 5) * 100),
+        },
+      ]);
+      setIsLoading(false);
+    };
+    loadData();
+    const onDataChanged = () => {
+      loadData();
+    };
+    window.addEventListener('sculptr-data-changed', onDataChanged);
+    return () => window.removeEventListener('sculptr-data-changed', onDataChanged);
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className={UI_TOKENS.pageShell}>
+        <div className="flex justify-between items-center gap-2">
+          <div className="h-3 w-40 rounded-full bg-[#17181A] border border-[#26282C] animate-pulse" />
+          <div className="h-[28px] w-20 rounded-full bg-[#17181A] border border-[#26282C] animate-pulse shrink-0" />
+        </div>
+        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+          <div className="p-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="space-y-1.5">
+                <div className="h-3 w-20 rounded bg-[#26282C] animate-pulse" />
+                <div className="h-4 w-28 rounded bg-[#26282C] animate-pulse" />
+              </div>
+              <div className="h-6 w-16 rounded bg-[#26282C] animate-pulse" />
+            </div>
+            <div className="h-2 w-full rounded-full bg-[#26282C] animate-pulse" />
+          </div>
+          <div className="grid grid-cols-2 divide-x divide-[#26282C]">
+            <div className="h-[56px] px-3 flex flex-col justify-center gap-1.5">
+              <div className="h-2.5 w-16 rounded bg-[#26282C] animate-pulse" />
+              <div className="h-4 w-12 rounded bg-[#26282C] animate-pulse" />
+            </div>
+            <div className="h-[56px] px-3 flex flex-col justify-center gap-1.5">
+              <div className="h-2.5 w-16 rounded bg-[#26282C] animate-pulse" />
+              <div className="h-4 w-12 rounded bg-[#26282C] animate-pulse" />
+            </div>
+          </div>
+        </div>
+        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+          {[1, 2, 3, 4, 5].map((idx) => (
+            <div key={idx} className="h-[60px] px-3 flex items-center gap-3">
+              <div className="w-[40px] h-[40px] rounded-[12px] bg-[#26282C] animate-pulse shrink-0" />
+              <div className="flex-1 space-y-1.5 min-w-0">
+                <div className="h-3.5 w-28 rounded bg-[#26282C] animate-pulse" />
+                <div className="h-2.5 w-44 rounded bg-[#26282C] animate-pulse" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={UI_TOKENS.pageShell}>
+      <div className="flex justify-between items-center gap-2">
+        <p className="text-[0.75rem] font-normal text-[#B5B5B5] truncate">Achievements &amp; personal bests</p>
+        <div className="h-[32px] px-3 rounded-full bg-[#17181A] border border-[#26282C] flex items-center shrink-0">
+          <span
+            className={cn(
+              'text-[0.8125rem] font-medium',
+              stats.workoutCount === 0 ? 'text-[#B5B5B5]' : 'text-[#C87533]'
+            )}
+          >
+            {stats.vaultTier}
+          </span>
+        </div>
+      </div>
+
+      <Reveal index={0} className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+        <button
+          type="button"
+          onClick={() => {
+            haptics.light();
+            setActiveSource(
+              buildVaultPointsSource({
+                vaultPoints: stats.growthScore,
+                vaultTier: stats.vaultTier,
+                totalVolume: stats.totalVolume,
+                workoutCount: stats.workoutCount,
+                workouts: allWorkouts,
+              })
+            );
+          }}
+          aria-label="View Vault points formula and source"
+          className="w-full p-4 flex flex-col gap-2 text-left hover:bg-[#0E0F10]/40 transition-colors"
+        >
+          <div className="flex items-baseline justify-between gap-2 w-full">
+            <div className="min-w-0">
+              <span className="text-[0.75rem] text-[#B5B5B5] inline-flex items-center gap-1">
+                Training index · Vault points
+                <Info size={12} className="text-[#C87533] shrink-0" aria-hidden="true" />
+              </span>
+              <h4 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight">Progress score</h4>
+            </div>
+            <div className="flex items-baseline gap-1 tabular-nums shrink-0">
+              <span
+                className={cn(
+                  'text-[1.375rem] font-semibold tracking-[-0.02em] leading-none',
+                  stats.workoutCount === 0 ? 'text-[#B5B5B5]' : 'text-[#C87533]'
+                )}
+              >
+                {stats.growthScore}
+              </span>
+              <span className="text-[0.75rem] text-[#B5B5B5]">pts</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 w-full">
+            <div className="h-2 flex-1 bg-[#26282C] rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#C87533] rounded-full"
+                style={{ width: `${stats.progressPct}%` }}
+              />
+            </div>
+            <span className="text-[0.75rem] text-[#B5B5B5] tabular-nums shrink-0">
+              {stats.workoutCount === 0 ? 'No data' : `${stats.progressPct}%`}
+            </span>
+          </div>
+        </button>
+
+        <div className="grid grid-cols-2 divide-x divide-[#26282C]">
+          <div className="p-4 flex flex-col gap-1">
+            <div className="flex items-center justify-between">
+              <span className="text-[0.75rem] font-medium text-[#B5B5B5]">Streak</span>
+              <Zap size={13} className="text-[#C87533]" />
+            </div>
+            <div className="flex items-baseline gap-1.5 tabular-nums">
+              <span className="text-[1.375rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-none">
+                {stats.streak}
+              </span>
+              <span className="text-[0.75rem] text-[#B5B5B5]">
+                {stats.workoutCount === 0 ? 'No data' : 'days'}
+              </span>
+            </div>
+          </div>
+
+          <div className="p-4 flex flex-col gap-1">
+            <div className="flex items-center justify-between">
+              <span className="text-[0.75rem] font-medium text-[#B5B5B5]">Total volume</span>
+              <TrendingUp size={13} className="text-[#B5B5B5]" />
+            </div>
+            <div className="flex items-baseline gap-1.5 tabular-nums">
+              <span className="text-[1.375rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-none">
+                {stats.workoutCount === 0 ? '0' : (stats.totalVolume / 1000).toFixed(1)}
+              </span>
+              <span className="text-[0.75rem] text-[#B5B5B5]">
+                {stats.workoutCount === 0 ? 'No data' : 'tons'}
+              </span>
+            </div>
+          </div>
+        </div>
+      </Reveal>
+
+      {latestPumpImage && (
+        <Reveal index={1} className="rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden relative aspect-[16/9]">
+          <img
+            src={latestPumpImage}
+            alt="Latest check-in"
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover"
+            referrerPolicy="no-referrer"
+          />
+          <div className={cn('absolute bottom-3 left-3', UI_TOKENS.glassBadge)}>
+            <span className="text-[#F2F2F0]">Latest check-in</span>
+          </div>
+        </Reveal>
+      )}
+
+      <Reveal index={2} className="rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
+        <div className="px-4 pt-4 pb-2 flex items-center justify-between">
+          <span className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Bench press history</span>
+          <span className="text-[0.75rem] text-[#B5B5B5]">Last 6 sessions</span>
+        </div>
+        <div className="border-t border-[#26282C]">
+          {evolutionData.length === 0 ? (
+            <div className="px-4 py-3 text-[0.8125rem] text-[#B5B5B5]">
+              Log Bench Press sessions to view progression.
+            </div>
+          ) : (
+            <div className="divide-y divide-[#26282C]">
+              {evolutionData.map((d, i) => (
+                <div key={i} className="min-h-[56px] max-h-[64px] px-4 py-2 flex items-center justify-between">
+                  <span className="text-[0.8125rem] text-[#B5B5B5]">{d.date}</span>
+                  <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] tabular-nums">{d.weight} kg</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </Reveal>
+
+      <Reveal index={3} className="rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
+        <div className="px-4 pt-4 pb-2 flex items-center justify-between">
+          <span className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Strength benchmarks</span>
+          <ShieldCheck size={16} className="text-[#B5B5B5]" />
+        </div>
+        <div className="divide-y divide-[#26282C] border-t border-[#26282C]">
+          {[
+            { id: 'bench-press', label: 'Bench Press', pb: pbs['bench-press']?.weight || 0, targets: [1.0, 1.25, 1.5] },
+            { id: 'squat', label: 'Squat', pb: pbs['squat']?.weight || 0, targets: [1.25, 1.5, 1.75] },
+            { id: 'deadlift', label: 'Deadlift', pb: pbs['deadlift']?.weight || 0, targets: [1.5, 1.75, 2.0] },
+          ].map((std) => {
+            const hasBW = stats.bodyWeight !== null && stats.bodyWeight > 0;
+            const currentRatio = hasBW ? std.pb / (stats.bodyWeight as number) : null;
+            const progress = currentRatio !== null ? (currentRatio / std.targets[2]) * 100 : 0;
+            const reachedTop = currentRatio !== null && currentRatio >= std.targets[2];
+
+            return (
+              <button
+                key={std.id}
+                type="button"
+                onClick={() => {
+                  haptics.light();
+                  setActiveSource(findBestPBSource(allWorkouts, std.id, std.label));
+                }}
+                aria-label={`View source for ${std.label} PB`}
+                className="w-full p-4 text-left hover:bg-[#0E0F10]/40 transition-colors"
+              >
+                <div className="flex justify-between items-center mb-2">
+                  <div>
+                    <h5 className="text-[0.9375rem] font-semibold text-[#F2F2F0] leading-tight inline-flex items-center gap-1.5">
+                      {std.label}
+                      <Info size={13} className="text-[#B5B5B5] shrink-0" aria-hidden="true" />
+                    </h5>
+                    <span className="text-[0.75rem] text-[#B5B5B5] block">
+                      {reachedTop
+                        ? 'Top benchmark reached'
+                        : !hasBW
+                        ? 'Log body weight on Body tab for ratio'
+                        : 'Bodyweight ratio'}
+                    </span>
+                  </div>
+                  <div className="flex flex-col items-end tabular-nums">
+                    <span
+                      className={cn(
+                        'text-[0.9375rem] font-semibold leading-tight',
+                        reachedTop ? 'text-[#C87533]' : 'text-[#F2F2F0]'
+                      )}
+                    >
+                      {std.pb > 0 ? `${std.pb.toFixed(0)} kg` : 'No PB'}
+                    </span>
+                    <span className="text-[0.75rem] text-[#B5B5B5]">
+                      {currentRatio !== null ? `${currentRatio.toFixed(2)}× BW` : '—'}
+                    </span>
+                  </div>
+                </div>
+                <div className="h-1.5 w-full bg-[#26282C] rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-[#C87533] rounded-full"
+                    style={{ width: `${Math.min(100, progress)}%` }}
+                  />
+                </div>
+                <div className="flex justify-between mt-1.5">
+                  {std.targets.map((t, idx) => (
+                    <div key={idx} className="flex items-center gap-1">
+                      <div
+                        className={cn(
+                          'w-2 h-2 rounded-[2px]',
+                          currentRatio !== null && currentRatio >= t ? 'bg-[#C87533]' : 'bg-[#26282C]'
+                        )}
+                      />
+                      <span className="text-[0.75rem] text-[#B5B5B5] tabular-nums">{t}×</span>
+                    </div>
+                  ))}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </Reveal>
+
+      <Reveal index={4} className="rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
+        <div className="px-4 pt-4 pb-2 flex items-center justify-between">
+          <span className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Personal bests</span>
+          <Trophy size={16} className="text-[#B5B5B5]" />
+        </div>
+        <div className="border-t border-[#26282C]">
+          {Object.keys(pbs).length === 0 ? (
+            <div className="px-4 py-3 text-[0.8125rem] text-[#B5B5B5]">
+              Complete workouts to record personal bests.
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 divide-x divide-y divide-[#26282C]">
+              {Object.entries(pbs)
+                .slice(0, 4)
+                .map(([exId, pb]) => {
+                  const exercise = getExerciseById(exId);
+                  if (!exercise) return null;
+                  return (
+                    <button
+                      key={exId}
+                      type="button"
+                      onClick={() => {
+                        haptics.light();
+                        setActiveSource(findBestPBSource(allWorkouts, exId, exercise.name));
+                      }}
+                      aria-label={`View source for ${exercise.name} personal best`}
+                      className="p-4 flex flex-col gap-1 text-left hover:bg-[#0E0F10]/40 transition-colors"
+                    >
+                      <div className="flex justify-between items-start gap-1 w-full">
+                        <span className="text-[0.75rem] font-medium text-[#B5B5B5] leading-tight break-words">{exercise.name}</span>
+                        <Award size={13} className="text-[#C87533] shrink-0 mt-0.5" aria-hidden="true" />
+                      </div>
+                      <div className="flex items-baseline gap-1 tabular-nums">
+                        <span className="text-[1.0625rem] font-semibold text-[#F2F2F0]">{pb.weight}</span>
+                        <span className="text-[0.75rem] text-[#B5B5B5]">kg</span>
+                      </div>
+                      <div className="text-[0.75rem] text-[#B5B5B5] tabular-nums">{pb.reps} reps · Tap for source</div>
+                    </button>
+                  );
+                })}
+            </div>
+          )}
+        </div>
+      </Reveal>
+
+      <Reveal index={5} className="rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
+        <div className="px-4 pt-4 pb-2 flex items-center justify-between">
+          <span className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Milestones</span>
+          <Star size={16} className="text-[#B5B5B5]" />
+        </div>
+        <div className="divide-y divide-[#26282C] border-t border-[#26282C]">
+          {milestones.map((m) => (
+            <div key={m.id} className="p-4 flex items-center gap-3">
+              <div
+                className={cn(
+                  'w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0',
+                  m.achieved
+                    ? 'bg-[#C87533] text-white'
+                    : 'bg-[#0E0F10] border border-[#26282C] text-[#B5B5B5]'
+                )}
+              >
+                {m.icon}
+              </div>
+              <div className="flex-1 min-w-0 space-y-1.5">
+                <div className="flex justify-between items-center gap-2">
+                  <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] leading-tight break-words">{m.title}</span>
+                  <span className="text-[0.75rem] font-medium text-[#B5B5B5] tabular-nums shrink-0">
+                    {Math.round(m.progress)}%
+                  </span>
+                </div>
+                <p className="text-[0.75rem] text-[#B5B5B5] leading-snug break-words">{m.description}</p>
+                <div className="h-1.5 w-full bg-[#26282C] rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-[#C87533] rounded-full"
+                    style={{ width: `${m.progress}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Reveal>
+
+      <MetricSourceSheet source={activeSource} onClose={() => setActiveSource(null)} />
+    </div>
+  );
+};

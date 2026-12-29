@@ -1,0 +1,155 @@
+{
+  "entities": {
+    "WorkoutLog": {
+      "title": "WorkoutLog",
+      "description": "A log of a completed workout session.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "type": { "type": "string", "enum": ["Mechanical Tension", "Metabolic Stress"] },
+        "name": { "type": "string" },
+        "notes": { "type": "string" },
+        "exercises": { "type": "array" },
+        "readinessScore": { "type": "number" },
+        "duration": { "type": "number" },
+        "calories": { "type": "number" },
+        "activeMinutes": { "type": "number" },
+        "sessionRPE": { "type": "number" },
+        "predictedSoreness": { "type": "number" },
+        "recoveryTimeHours": { "type": "number" },
+        "uid": { "type": "string", "description": "Owner's user ID" }
+      },
+      "required": ["id", "date", "type", "exercises", "uid"]
+    },
+    "NutrientEntry": {
+      "title": "NutrientEntry",
+      "description": "A single food item logged for nutrition tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string" },
+        "foodName": { "type": "string" },
+        "quantity": { "type": "string" },
+        "protein": { "type": "number" },
+        "calories": { "type": "number" },
+        "carbs": { "type": "number" },
+        "fat": { "type": "number" },
+        "fibre": { "type": "number" },
+        "timestamp": { "type": "number" },
+        "uid": { "type": "string" }
+      },
+      "required": ["id", "foodName", "protein", "calories", "timestamp", "uid"]
+    },
+    "RecoveryLog": {
+      "title": "RecoveryLog",
+      "description": "Daily recovery metrics like sleep and weight.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "proteinGrams": { "type": "number" },
+        "sleepHours": { "type": "number" },
+        "bodyWeightKg": { "type": "number" },
+        "uid": { "type": "string" }
+      },
+      "required": ["date", "uid"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "User preferences and targets.",
+      "type": "object",
+      "properties": {
+        "targetProteinPerKg": { "type": "number" },
+        "targetSleepHours": { "type": "number" },
+        "targetCalories": { "type": "number" },
+        "targetCarbsGrams": { "type": "number" },
+        "targetFatGrams": { "type": "number" },
+        "targetFibreGrams": { "type": "number" },
+        "activeSplit": { "type": "array" },
+        "uid": { "type": "string" }
+      },
+      "required": ["uid"]
+    },
+    "CustomFood": {
+      "title": "CustomFood",
+      "description": "User-defined food items for the library.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "unit": { "type": "string" },
+        "protein": { "type": "number" },
+        "calories": { "type": "number" },
+        "carbs": { "type": "number" },
+        "fat": { "type": "number" },
+        "fibre": { "type": "number" },
+        "uid": { "type": "string" }
+      },
+      "required": ["id", "name", "protein", "calories", "uid"]
+    },
+    "CustomExercise": {
+      "title": "CustomExercise",
+      "description": "User-defined custom exercises.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "equipment": { "type": "string" },
+        "primaryMuscles": { "type": "array" },
+        "secondaryMuscles": { "type": "array" },
+        "instructions": { "type": "array" },
+        "isCustom": { "type": "boolean" },
+        "uid": { "type": "string" }
+      },
+      "required": ["id", "name", "category", "equipment", "primaryMuscles", "uid"]
+    },
+    "BodyMeasurement": {
+      "title": "BodyMeasurement",
+      "description": "Body circumference measurements in centimetres.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "waist": { "type": "number" },
+        "chest": { "type": "number" },
+        "arms": { "type": "number" },
+        "thighs": { "type": "number" },
+        "neck": { "type": "number" },
+        "timestamp": { "type": "number" },
+        "uid": { "type": "string" }
+      },
+      "required": ["id", "date", "timestamp", "uid"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/workouts/{workoutId}": {
+      "schema": "WorkoutLog",
+      "description": "User's workout history."
+    },
+    "/users/{userId}/nutrition/{entryId}": {
+      "schema": "NutrientEntry",
+      "description": "User's daily nutrition logs."
+    },
+    "/users/{userId}/recovery/{date}": {
+      "schema": "RecoveryLog",
+      "description": "User's daily recovery metrics."
+    },
+    "/users/{userId}/settings/current": {
+      "schema": "UserSettings",
+      "description": "User's application settings."
+    },
+    "/users/{userId}/custom_foods/{foodId}": {
+      "schema": "CustomFood",
+      "description": "User's custom food library."
+    },
+    "/users/{userId}/custom_exercises/{exerciseId}": {
+      "schema": "CustomExercise",
+      "description": "User's custom exercise definitions."
+    },
+    "/users/{userId}/body_measurements/{measurementId}": {
+      "schema": "BodyMeasurement",
+      "description": "User's body circumference measurement history."
+    }
+  }
+}

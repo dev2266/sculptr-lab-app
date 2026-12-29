@@ -1,0 +1,55 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+
+buildscript {
+    
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.13.0'
+        classpath 'com.google.gms:google-services:4.4.4'
+        // Use the version number directly here to avoid "unknown property" errors during buildscript evaluation
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.0"
+
+        // NOTE: Do not place your application dependencies here; they belong
+        // in the individual module build.gradle files
+    }
+}
+
+apply from: "variables.gradle"
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    
+    // Force Kotlin version across all dependencies to avoid "Incompatible classes" errors
+    configurations.all {
+        resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == 'org.jetbrains.kotlin') {
+                details.useVersion "2.1.0"
+            }
+        }
+    }
+
+    // Ensure both Java and Kotlin tasks use JVM Target 21 consistently
+    tasks.withType(JavaCompile).configureEach {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+    
+    // Use a more robust way to configure Kotlin tasks
+    project.plugins.withId('org.jetbrains.kotlin.android') {
+        project.android {
+            kotlinOptions {
+                jvmTarget = "21"
+            }
+        }
+    }
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}

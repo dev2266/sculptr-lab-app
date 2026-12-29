@@ -1,0 +1,45 @@
+import React from 'react';
+import { Lock, Sun, Moon } from 'lucide-react';
+import { cn } from '../../lib/utils';
+import { useTheme } from '../../contexts/ThemeContext';
+
+interface PrivacySecurityProps {
+  onClose: () => void;
+}
+
+export const PrivacySecurity: React.FC<PrivacySecurityProps> = () => {
+  const { theme, setTheme } = useTheme();
+
+  return (
+    <div className="px-4 pt-2 pb-3 flex flex-col max-w-[640px] mx-auto w-full">
+      <div className="rounded-[16px] border border-[#26282C] bg-[#17181A] p-4 flex flex-col gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-center justify-center text-[#C87533] shrink-0">
+            {theme === 'dark' ? <Moon size={20} /> : theme === 'light' ? <Sun size={20} /> : <Lock size={20} />}
+          </div>
+          <div>
+            <h3 className="text-[0.9375rem] font-semibold text-[#F2F2F0]">Interface theme</h3>
+            <p className="text-[0.8125rem] text-[#B5B5B5] mt-0.5 capitalize">Current: {theme}</p>
+          </div>
+        </div>
+        <div className="flex gap-1.5 p-1 rounded-full bg-[#0E0F10] border border-[#26282C]">
+          {(['system', 'light', 'dark'] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTheme(t)}
+              className={cn(
+                'flex-1 min-h-[44px] min-w-[44px] rounded-full text-[0.8125rem] font-semibold capitalize transition-colors',
+                theme === t
+                  ? 'bg-[#C87533] text-white'
+                  : 'text-[#B5B5B5] hover:text-[#F2F2F0]'
+              )}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};

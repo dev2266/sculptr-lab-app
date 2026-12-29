@@ -1,0 +1,96 @@
+import React, { useState } from 'react';
+import { motion } from 'motion/react';
+import { ArrowLeft, X } from 'lucide-react';
+import { SHEET_MOTION_PROPS } from '../lib/motion';
+import { ProfileEditor } from './settings/ProfileEditor';
+import { PrivacySecurity } from './settings/PrivacySecurity';
+import { Notifications } from './settings/Notifications';
+import { VaultDetails } from './settings/VaultDetails';
+import { SettingsDashboard } from './settings/SettingsDashboard';
+
+import { PrivacyPage } from './settings/PrivacyPage';
+import { TermsPage } from './settings/TermsPage';
+
+type SettingsView = 'main' | 'profile' | 'privacy' | 'notifications' | 'vault' | 'privacy-policy' | 'terms';
+
+interface SettingsOverlayProps {
+  onClose: () => void;
+  onReplaySetup?: () => void;
+  onLocalDataCleared?: () => void;
+}
+
+const VIEW_TITLES: Record<SettingsView, string> = {
+  main: 'Settings',
+  profile: 'Edit profile',
+  privacy: 'Appearance',
+  notifications: 'Notifications',
+  vault: 'Storage details',
+  'privacy-policy': 'Privacy',
+  terms: 'Terms',
+};
+
+export const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
+  onClose,
+  onReplaySetup,
+  onLocalDataCleared,
+}) => {
+  const [activeView, setActiveView] = useState<SettingsView>('main');
+
+  return (
+    <motion.div
+      {...SHEET_MOTION_PROPS}
+      className="fixed inset-0 z-[500] bg-[#0E0F10] flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] overflow-x-hidden"
+    >
+      <div className="flex items-center justify-between gap-2 px-4 h-[56px] border-b border-[#26282C] bg-[#0E0F10] shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          {activeView !== 'main' && (
+            <button
+              type="button"
+              onClick={() => setActiveView('main')}
+              aria-label="Back to settings"
+              className="w-[44px] h-[44px] rounded-full bg-[#17181A] border border-[#26282C] flex items-center justify-center text-[#F2F2F0] hover:border-[#C87533] transition-colors shrink-0"
+            >
+              <ArrowLeft size={20} />
+            </button>
+          )}
+          <div className="min-w-0 flex-1">
+            <div className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-[#B5B5B5] leading-none">
+              Sculptr Lab
+            </div>
+            <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-[#F2F2F0] leading-tight truncate mt-0.5">
+              {VIEW_TITLES[activeView]}
+            </h2>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close settings"
+          className="w-[44px] h-[44px] rounded-full bg-[#17181A] border border-[#26282C] flex items-center justify-center text-[#F2F2F0] hover:border-[#C87533] transition-colors shrink-0"
+        >
+          <X size={20} />
+        </button>
+      </div>
+
+      {activeView === 'main' ? (
+        <SettingsDashboard
+          onNavigate={setActiveView}
+          onReplaySetup={onReplaySetup}
+          onLocalDataCleared={() => {
+            onClose();
+            onLocalDataCleared?.();
+          }}
+        />
+      ) : (
+        <div className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar">
+          {activeView === 'profile' && <ProfileEditor onClose={() => setActiveView('main')} />}
+          {activeView === 'privacy' && <PrivacySecurity onClose={() => setActiveView('main')} />}
+          {activeView === 'notifications' && <Notifications onClose={() => setActiveView('main')} />}
+          {activeView === 'vault' && <VaultDetails onClose={() => setActiveView('main')} />}
+          {activeView === 'privacy-policy' && <PrivacyPage onBack={() => setActiveView('main')} />}
+          {activeView === 'terms' && <TermsPage onBack={() => setActiveView('main')} />}
+        </div>
+      )}
+    </motion.div>
+  );
+};
