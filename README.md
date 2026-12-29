@@ -54,7 +54,6 @@ Then open the local address shown in your terminal in your browser.
 | --- | --- |
 | `npm run dev` | Start the Vite development server |
 | `npm run build` | Create a production build |
-| `npm run lint` | Run the project's lint checks |
 | `npm run preview` | Preview the production build locally |
 
 ## Deployment
@@ -66,3 +65,9 @@ npm run build
 ```
 
 Then deploy the generated `dist` directory to your chosen static host. For example, on Vercel, import this repository, use `npm run build` as the build command, and set `dist` as the output directory.
+
+
+ ## Live Demo
+
+ https://sculptr-lab-app.vercel.app
+ 
