@@ -128,7 +128,7 @@ export const Notifications: React.FC<NotificationsProps> = () => {
   const nextLabel = formatNextReminderLabel(nextAt);
 
   return (
-    <div className="px-4 pt-3 pb-[max(env(safe-area-inset-bottom),16px)] flex flex-col gap-3 max-w-[640px] mx-auto w-full">
+    <div className="px-4 md:px-6 lg:px-8 pt-3 pb-[max(env(safe-area-inset-bottom),16px)] flex flex-col gap-3 max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto w-full">
       {/* Main toggle card */}
       <div className="rounded-[16px] border border-[#26282C] bg-[#17181A] p-4 min-h-[64px] flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">

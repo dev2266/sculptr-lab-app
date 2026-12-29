@@ -35,7 +35,7 @@ import { UI_TOKENS } from '../lib/uiTokens';
 import { Reveal } from './Reveal';
 
 export const EXERCISE_UI = {
-  page: 'w-full max-w-2xl mx-auto px-4 pt-2 pb-3 flex flex-col gap-3 bg-[#0E0F10]',
+  page: 'w-full max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto px-4 md:px-6 lg:px-8 pt-2 pb-3 flex flex-col gap-3 bg-[#0E0F10]',
   section: 'space-y-2.5',
   sectionHeading: 'text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#B5B5B5]',
   card: 'rounded-[16px] bg-[#17181A] border border-[#26282C]',
@@ -75,7 +75,7 @@ export const ExerciseDetailHeader: React.FC<ExerciseDetailHeaderProps> = ({
   align = 'left',
 }) => (
   <header className="shrink-0 pt-[env(safe-area-inset-top)] bg-[#0E0F10] border-b border-[#26282C]">
-    <div className="min-h-[56px] py-1.5 max-w-2xl mx-auto px-4 flex items-center justify-between gap-2">
+    <div className="min-h-[56px] py-1.5 max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto px-4 md:px-6 lg:px-8 flex items-center justify-between gap-2">
       {align === 'center' ? (
         <>
           <button
@@ -83,7 +83,7 @@ export const ExerciseDetailHeader: React.FC<ExerciseDetailHeaderProps> = ({
             onClick={onClose}
             aria-label={closeLabel}
             className={cn(
-              'w-[44px] h-[44px] rounded-full bg-[#17181A] border border-[#26282C] flex items-center justify-center text-[#F2F2F0] shrink-0',
+              'w-[44px] h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md flex items-center justify-center text-[#F2F2F0] shrink-0 active:scale-[0.98] transition-transform',
               EXERCISE_UI.focusRing
             )}
           >
@@ -122,7 +122,7 @@ export const ExerciseDetailHeader: React.FC<ExerciseDetailHeaderProps> = ({
               onClick={onClose}
               aria-label={closeLabel}
               className={cn(
-                'w-[44px] h-[44px] rounded-full bg-[#17181A] border border-[#26282C] flex items-center justify-center text-[#F2F2F0]',
+                'w-[44px] h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md flex items-center justify-center text-[#F2F2F0] active:scale-[0.98] transition-transform',
                 EXERCISE_UI.focusRing
               )}
             >
@@ -519,12 +519,19 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
       className="fixed inset-0 z-[400] bg-[#0E0F10] flex flex-col animate-sheet-slide-up"
     >
       <div className="sticky top-0 z-30 shrink-0 pt-[env(safe-area-inset-top)] bg-[#0E0F10] border-b border-[#26282C]">
-        <div className="h-[56px] max-w-2xl mx-auto px-4 flex items-center justify-between gap-2">
+        <div className="h-[56px] max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto px-4 md:px-6 lg:px-8 flex items-center justify-between gap-2">
           <div className="flex-1 min-w-0 pr-2">
-            <div className="text-[1.0625rem] font-semibold text-[#F2F2F0] leading-tight truncate">
-              {exercise.name}
+            <div className="flex items-center gap-2">
+              <div className="text-[1.0625rem] font-semibold text-[#F2F2F0] leading-tight truncate">
+                {exercise.name}
+              </div>
+              {exercise.isCustom && (
+                <span className="inline-flex items-center h-[20px] px-2 rounded-full bg-[#17181A] border border-[#26282C] text-[11px] font-semibold text-[#C87533] shrink-0">
+                  Custom
+                </span>
+              )}
             </div>
-            <div className="text-[0.75rem] font-medium text-[#B5B5B5] leading-tight truncate">
+            <div className="text-[0.75rem] font-medium text-[#B5B5B5] leading-tight truncate mt-0.5">
               {exercise.category}
             </div>
           </div>
@@ -535,7 +542,7 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
               onClick={onClose}
               aria-label={`Close ${exercise.name} details`}
               className={cn(
-                'w-[44px] h-[44px] rounded-full bg-[#17181A] border border-[#26282C] flex items-center justify-center text-[#F2F2F0]',
+                'w-[44px] h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md flex items-center justify-center text-[#F2F2F0] active:scale-[0.98] transition-transform',
                 EXERCISE_UI.focusRing
               )}
             >
@@ -544,11 +551,11 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
           </div>
         </div>
 
-        <div className="border-t border-[#26282C] px-4 py-2">
+        <div className="border-t border-[#26282C] px-4 md:px-6 lg:px-8 py-2">
           <div
             role="tablist"
             aria-label="Exercise detail sections"
-            className="max-w-2xl mx-auto grid grid-cols-3 gap-1 p-1 rounded-full bg-[#17181A] border border-[#26282C]"
+            className="max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto grid grid-cols-3 gap-1 p-1 rounded-full bg-[#17181A] border border-[#26282C]"
           >
             {(
               [
@@ -583,28 +590,28 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
 
       <main ref={mainRef} className="flex-1 overflow-y-auto no-scrollbar w-full pb-[max(env(safe-area-inset-bottom),12px)]">
         <div className={EXERCISE_UI.page}>
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-[1.375rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight break-words">
-              {exercise.name}
-            </h2>
-            {exercise.isCustom && (
-              <span className="inline-flex items-center h-[24px] px-2.5 rounded-full bg-[#17181A] border border-[#26282C] text-[0.75rem] font-semibold text-[#C87533]">
-                Custom
-              </span>
-            )}
-          </div>
-
         {activeTab === 'summary' && (
-          <div className="flex flex-col gap-3">
-            <ExerciseHero
-              exerciseId={exercise.id}
-              exerciseName={exercise.name}
-              customMuscleImage={customMuscleImage}
-              isCustom={Boolean(exercise.isCustom)}
-            />
+          <div className="flex flex-col gap-3 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
+            <div className="flex flex-col gap-3 lg:col-span-5 min-w-0">
+              <ExerciseHero
+                exerciseId={exercise.id}
+                exerciseName={exercise.name}
+                customMuscleImage={customMuscleImage}
+                isCustom={Boolean(exercise.isCustom)}
+              />
 
-            <ExerciseTitleMeta exercise={exercise} />
+              <ExerciseTitleMeta exercise={exercise} />
 
+              <Reveal delay={80}>
+                <ExerciseMuscleChips exercise={exercise} />
+              </Reveal>
+
+              <Reveal delay={120}>
+                <ExerciseMetaTiles equipment={exercise.equipment} difficulty={exercise.difficulty} />
+              </Reveal>
+            </div>
+
+            <div className="flex flex-col gap-3 lg:col-span-7 min-w-0">
             <Reveal as="section" delay={0} className={EXERCISE_UI.section}>
               <h3 className={EXERCISE_UI.sectionHeading}>Performance</h3>
               {loadingHistory ? (
@@ -660,8 +667,7 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
                       type="button"
                       onClick={() => setRange(r)}
                       className={cn(
-                        'shrink-0 whitespace-nowrap h-[32px] px-3 rounded-full text-[0.8125rem] font-semibold transition-colors inline-flex items-center justify-center border snap-start',
-                        UI_TOKENS.hitY,
+                        'shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-semibold transition-colors inline-flex items-center justify-center border snap-start active:scale-[0.98]',
                         range === r
                           ? 'bg-[#C87533] border-[#C87533] text-white'
                           : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
@@ -687,8 +693,7 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
                     type="button"
                     onClick={() => setMetric(m.id)}
                     className={cn(
-                      'shrink-0 whitespace-nowrap h-[32px] px-3 rounded-full text-[0.8125rem] font-semibold transition-colors inline-flex items-center justify-center border snap-start',
-                      UI_TOKENS.hitY,
+                      'shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-semibold transition-colors inline-flex items-center justify-center border snap-start active:scale-[0.98]',
                       metric === m.id
                         ? 'bg-[#C87533] border-[#C87533] text-white'
                         : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
@@ -762,14 +767,6 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
               )}
             </Reveal>
 
-            <Reveal delay={80}>
-              <ExerciseMuscleChips exercise={exercise} />
-            </Reveal>
-
-            <Reveal delay={120}>
-              <ExerciseMetaTiles equipment={exercise.equipment} difficulty={exercise.difficulty} />
-            </Reveal>
-
             {exercise.category !== 'Warmup' && (
               <Reveal as="section" delay={160} className={cn(EXERCISE_UI.card, 'p-4 flex flex-wrap items-center justify-between gap-2')}>
                 <div className="min-w-0">
@@ -793,8 +790,7 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
                           setTempoCode(opt.code);
                         }}
                         className={cn(
-                          'shrink-0 whitespace-nowrap h-[32px] px-3 rounded-full text-[0.8125rem] font-semibold tabular-nums border transition-colors inline-flex items-center justify-center snap-start',
-                          UI_TOKENS.hitY,
+                          'shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-semibold tabular-nums border transition-colors inline-flex items-center justify-center snap-start active:scale-[0.98]',
                           selected
                             ? 'bg-[#C87533] border-[#C87533] text-white'
                             : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
@@ -812,12 +808,13 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
               <button
                 type="button"
                 onClick={() => onStartRest(restSec)}
-                className="w-full h-[48px] rounded-[12px] bg-[#17181A] border border-[#26282C] text-[0.9375rem] font-medium text-[#F2F2F0] flex items-center justify-center gap-2"
+                className="w-full h-[48px] rounded-[12px] bg-[#17181A] border border-[#26282C] text-[0.9375rem] font-medium text-[#F2F2F0] flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
               >
                 <Clock size={16} className="text-[#C87533]" />
                 <span>Start rest timer ({Math.floor(restSec / 60)}:{(restSec % 60).toString().padStart(2, '0')})</span>
               </button>
             )}
+            </div>
           </div>
         )}
 
@@ -875,7 +872,8 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
                 description="Log sets for this exercise in Train to see your past sessions here."
               />
             ) : (
-              sessions.map((session, sIdx) => (
+              <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start">
+              {sessions.map((session, sIdx) => (
                 <Reveal key={session.workoutId} index={sIdx} className={cn(EXERCISE_UI.card, 'p-3 space-y-2.5')}>
                   <div className="flex items-center justify-between">
                     <span className="text-[0.9375rem] font-semibold text-[#F2F2F0]">
@@ -892,7 +890,7 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
                   </div>
 
                   {session.notes && (
-                    <p className="text-[0.8125rem] text-[#B5B5B5] bg-[#0E0F10] border border-[#26282C] rounded-[12px] px-3 py-2 break-words">
+                    <p className="text-[0.8125rem] text-[#B5B5B5] bg-[#0E0F10] border border-[#26282C] rounded-[12px] px-3 py-2 break-words line-clamp-2 text-ellipsis overflow-hidden">
                       {session.notes}
                     </p>
                   )}
@@ -915,40 +913,51 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
                     ))}
                   </div>
                 </Reveal>
-              ))
+              ))}
+              </div>
             )}
           </div>
         )}
 
         {activeTab === 'howto' && (
-          <div className="flex flex-col gap-3">
-            <ExerciseInstructions
-              description={exercise.description}
-              instructions={exercise.instructions}
-            />
+          <div className={cn(
+            'flex flex-col gap-3',
+            ((exercise.cues && exercise.cues.length > 0) || exercise.formWarning) &&
+              'lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start'
+          )}>
+            <div className="min-w-0">
+              <ExerciseInstructions
+                description={exercise.description}
+                instructions={exercise.instructions}
+              />
+            </div>
 
-            {exercise.cues && exercise.cues.length > 0 && (
-              <section className={EXERCISE_UI.section}>
-                <h3 className={EXERCISE_UI.sectionHeading}>Form cues</h3>
-                <div className="space-y-2.5">
-                  {exercise.cues.map((cue, idx) => (
-                    <Reveal key={idx} index={idx} className={cn(EXERCISE_UI.card, 'p-3 flex items-center gap-3')}>
-                      <span
-                        className="w-6 h-6 rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-center justify-center text-[0.8125rem] font-semibold text-[#C87533] tabular-nums shrink-0"
-                        aria-hidden="true"
-                      >
-                        {idx + 1}
-                      </span>
-                      <div className="flex-1 min-w-0">
-                        <div className="text-[0.9375rem] font-medium text-[#F2F2F0]">{cue.text}</div>
-                      </div>
-                    </Reveal>
-                  ))}
-                </div>
-              </section>
+            {((exercise.cues && exercise.cues.length > 0) || exercise.formWarning) && (
+              <div className="flex flex-col gap-3 min-w-0">
+                {exercise.cues && exercise.cues.length > 0 && (
+                  <section className={EXERCISE_UI.section}>
+                    <h3 className={EXERCISE_UI.sectionHeading}>Form cues</h3>
+                    <div className="space-y-2.5">
+                      {exercise.cues.map((cue, idx) => (
+                        <Reveal key={idx} index={idx} className={cn(EXERCISE_UI.card, 'p-3 flex items-center gap-3')}>
+                          <span
+                            className="w-6 h-6 rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-center justify-center text-[0.8125rem] font-semibold text-[#C87533] tabular-nums shrink-0"
+                            aria-hidden="true"
+                          >
+                            {idx + 1}
+                          </span>
+                          <div className="flex-1 min-w-0">
+                            <div className="text-[0.9375rem] font-medium text-[#F2F2F0]">{cue.text}</div>
+                          </div>
+                        </Reveal>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {exercise.formWarning && <ExerciseWarningCard warning={exercise.formWarning} />}
+              </div>
             )}
-
-            {exercise.formWarning && <ExerciseWarningCard warning={exercise.formWarning} />}
           </div>
         )}
         </div>

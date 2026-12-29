@@ -59,7 +59,7 @@ export const RestTimer: React.FC<RestTimerProps> = ({
         aria-label="Rest timer"
         className="fixed left-0 right-0 bottom-[calc(env(safe-area-inset-bottom)+64px)] z-[420] bg-[#0E0F10] border-t border-[#26282C] pointer-events-auto"
       >
-        <div className="relative h-[56px] max-h-[56px] max-w-2xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
+        <div className="relative h-[56px] max-h-[56px] max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto px-4 md:px-6 lg:px-8 py-2 flex items-center justify-between gap-2">
           <div className="absolute top-0 left-0 right-0 h-[2px] bg-[#26282C]">
             <div
               style={{ width: isDone ? '100%' : `${progress}%` }}

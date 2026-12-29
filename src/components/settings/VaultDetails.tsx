@@ -18,8 +18,9 @@ export const VaultDetails: React.FC<VaultDetailsProps> = ({ onClose }) => {
   }, []);
 
   return (
-    <div className="px-4 pt-2 pb-3 flex flex-col max-w-[640px] mx-auto w-full">
-      <div className="space-y-3">
+    <div className="px-4 md:px-6 lg:px-8 pt-3 pb-4 flex flex-col max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto w-full">
+      <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start lg:space-y-0">
+        <div className="space-y-3 min-w-0">
         <div className="grid grid-cols-2 gap-3">
           <div className="bg-[#17181A] border border-[#26282C] rounded-[16px] p-4 space-y-1.5">
             <Shield size={20} className="text-[#C87533]" />
@@ -30,22 +31,6 @@ export const VaultDetails: React.FC<VaultDetailsProps> = ({ onClose }) => {
             <Activity size={20} className="text-[#C87533]" />
             <div className="text-[0.8125rem] text-[#B5B5B5]">Integrity</div>
             <div className="text-[0.9375rem] font-semibold text-[#F2F2F0]">{stats?.integrity || 'Verified'}</div>
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#B5B5B5] flex items-center gap-2">
-            <Database size={14} />
-            Saved records
-          </div>
-          <div className="bg-[#17181A] border border-[#26282C] rounded-[16px] divide-y divide-[#26282C] overflow-hidden">
-            {stats?.storeCounts &&
-              Object.entries(stats.storeCounts).map(([name, count]: [string, any]) => (
-                <div key={name} className="flex justify-between items-center px-4 py-2 min-h-[56px] max-h-[64px]">
-                  <span className="text-[0.8125rem] font-medium text-[#B5B5B5] capitalize">{name.replace('_', ' ')}</span>
-                  <span className="text-[0.9375rem] font-semibold text-[#C87533] tabular-nums">{count}</span>
-                </div>
-              ))}
           </div>
         </div>
 
@@ -83,6 +68,23 @@ export const VaultDetails: React.FC<VaultDetailsProps> = ({ onClose }) => {
           <p className="text-[0.8125rem] text-[#B5B5B5] leading-relaxed">
             Your training and recovery logs are encrypted locally on this device.
           </p>
+        </div>
+        </div>
+
+        <div className="space-y-1.5 min-w-0">
+          <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#B5B5B5] flex items-center gap-2">
+            <Database size={14} />
+            Saved records
+          </div>
+          <div className="bg-[#17181A] border border-[#26282C] rounded-[16px] divide-y divide-[#26282C] overflow-hidden">
+            {stats?.storeCounts &&
+              Object.entries(stats.storeCounts).map(([name, count]: [string, any]) => (
+                <div key={name} className="flex justify-between items-center px-4 py-2 min-h-[56px] max-h-[64px]">
+                  <span className="text-[0.8125rem] font-medium text-[#B5B5B5] capitalize">{name.replace('_', ' ')}</span>
+                  <span className="text-[0.9375rem] font-semibold text-[#C87533] tabular-nums">{count}</span>
+                </div>
+              ))}
+          </div>
         </div>
       </div>
     </div>

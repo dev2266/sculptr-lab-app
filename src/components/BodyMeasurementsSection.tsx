@@ -279,10 +279,9 @@ export const BodyMeasurementsSection: React.FC = () => {
                   setSelectedSite(site.key);
                 }}
                 className={cn(
-                  'shrink-0 whitespace-nowrap h-[32px] px-3 rounded-full text-[0.8125rem] font-medium border transition-colors inline-flex items-center justify-center snap-start',
-                  UI_TOKENS.hitY,
+                  'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-semibold border transition-colors inline-flex items-center justify-center snap-start active:scale-[0.98]',
                   active
-                    ? 'bg-[#C87533] border-[#C87533] text-white font-semibold'
+                    ? 'bg-[#C87533] border-[#C87533] text-white'
                     : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
                 )}
               >

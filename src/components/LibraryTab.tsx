@@ -180,12 +180,12 @@ export const LibraryTab: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto bg-[#0E0F10] px-4 pt-2 pb-[calc(140px+env(safe-area-inset-bottom))] flex flex-col gap-3 no-scrollbar">
+    <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto bg-[#0E0F10] px-4 md:px-6 lg:px-8 pt-2 pb-[calc(164px+env(safe-area-inset-bottom))] flex flex-col gap-3 no-scrollbar">
       <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="text-[16px] hidden" />
 
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[0.75rem] font-normal text-[#B5B5B5] truncate">
+          <p className="text-[11px] font-normal text-[#B5B5B5] truncate">
             {exercises.length} exercises{customCount > 0 ? ` · ${customCount} custom` : ''}
           </p>
         </div>
@@ -201,7 +201,7 @@ export const LibraryTab: React.FC = () => {
               const sanitized = e.target.value.replace(/[<>"{}$]/g, '').substring(0, 100);
               setSearch(sanitized);
             }}
-            className="w-full h-[48px] rounded-[12px] bg-[#17181A] border border-[#26282C] pl-10 pr-4 focus:outline-none focus:border-[#C87533] text-[0.9375rem] text-[#F2F2F0] placeholder:text-[#B5B5B5]"
+            className="w-full h-[48px] min-h-[48px] rounded-[12px] bg-[#17181A] border border-[#26282C] pl-10 pr-4 focus:outline-none focus:border-[#C87533] text-[15px] text-[#F2F2F0] placeholder:text-[#B5B5B5]"
           />
         </div>
 
@@ -211,8 +211,7 @@ export const LibraryTab: React.FC = () => {
               type="button"
               onClick={() => { haptics.light(); setActiveCategory(null); }}
               className={cn(
-                'shrink-0 whitespace-nowrap h-[32px] px-3 rounded-full text-[0.8125rem] font-medium border transition-colors flex items-center justify-center snap-start',
-                UI_TOKENS.hitY,
+                'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-medium border transition-colors flex items-center justify-center snap-start',
                 !activeCategory
                   ? 'bg-[#C87533] text-white border-[#C87533]'
                   : 'bg-[#17181A] text-[#B5B5B5] border-[#26282C] hover:text-[#F2F2F0]'
@@ -224,8 +223,7 @@ export const LibraryTab: React.FC = () => {
               type="button"
               onClick={() => { haptics.light(); setActiveCategory('__custom__'); }}
               className={cn(
-                'shrink-0 whitespace-nowrap h-[32px] px-3 rounded-full text-[0.8125rem] font-medium border transition-colors flex items-center justify-center snap-start',
-                UI_TOKENS.hitY,
+                'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-medium border transition-colors flex items-center justify-center snap-start',
                 activeCategory === '__custom__'
                   ? 'bg-[#C87533] text-white border-[#C87533]'
                   : 'bg-[#17181A] text-[#B5B5B5] border-[#26282C] hover:text-[#F2F2F0]'
@@ -239,8 +237,7 @@ export const LibraryTab: React.FC = () => {
                 type="button"
                 onClick={() => { haptics.light(); setActiveCategory(cat); }}
                 className={cn(
-                  'shrink-0 whitespace-nowrap h-[32px] px-3 rounded-full text-[0.8125rem] font-medium border transition-colors flex items-center justify-center snap-start',
-                  UI_TOKENS.hitY,
+                  'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-medium border transition-colors flex items-center justify-center snap-start',
                   activeCategory === cat
                     ? 'bg-[#C87533] text-white border-[#C87533]'
                     : 'bg-[#17181A] text-[#B5B5B5] border-[#26282C] hover:text-[#F2F2F0]'
@@ -284,7 +281,7 @@ export const LibraryTab: React.FC = () => {
               className={cn(UI_TOKENS.glassIconBtn, 'min-h-[44px] min-w-[44px]')}
               aria-label="Upload category image"
             >
-              {isUploading ? <Loader2 className="animate-spin" size={15} /> : <Camera size={15} />}
+              {isUploading ? <Loader2 className="animate-spin" size={18} /> : <Camera size={18} />}
             </button>
             {categoryAssets[activeCategory]?.customAnatomyImage && (
               <button
@@ -329,7 +326,7 @@ export const LibraryTab: React.FC = () => {
           )}
         </div>
       ) : (
-        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden lg:grid lg:grid-cols-2 lg:divide-y-0 lg:gap-3 lg:bg-transparent lg:border-0 lg:overflow-visible">
           {filtered.map((exercise, idx) => {
             const thumbSrc = exercise.customAnatomyImage || EXERCISE_MEDIA[exercise.id]?.muscleImage;
             const metaLine = exercise.isCustom
@@ -340,7 +337,7 @@ export const LibraryTab: React.FC = () => {
               <button
                 type="button"
                 onClick={() => { haptics.medium(); setSelectedExercise(exercise); }}
-                className="w-full min-h-[56px] max-h-[64px] py-2 px-4 flex items-center justify-between gap-3 text-left hover:bg-[#0E0F10]/60 transition-colors"
+                className="w-full min-h-[64px] py-2.5 px-4 flex items-center justify-between gap-3 text-left hover:bg-[#0E0F10]/60 transition-colors rounded-[16px] lg:bg-[#17181A] lg:border lg:border-[#26282C]"
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div className="w-[44px] h-[44px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] overflow-hidden shrink-0 flex items-center justify-center">
@@ -352,16 +349,16 @@ export const LibraryTab: React.FC = () => {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-[0.9375rem] font-medium text-[#F2F2F0] leading-tight truncate">
+                      <span className="text-[15px] font-medium text-[#F2F2F0] leading-tight truncate">
                         {exercise.name}
                       </span>
                       {exercise.isCustom && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.75rem] font-semibold text-[#C87533] shrink-0">
+                        <span className="px-2 py-0.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[11px] font-semibold text-[#C87533] shrink-0">
                           Custom
                         </span>
                       )}
                     </div>
-                    <div className="text-[0.8125rem] text-[#B5B5B5] leading-tight mt-0.5 truncate">
+                    <div className="text-[12px] text-[#B5B5B5] leading-tight mt-0.5 truncate">
                       {metaLine}
                     </div>
                   </div>
@@ -391,7 +388,7 @@ export const LibraryTab: React.FC = () => {
             startTimer(sec, selectedExercise.name);
           }}
           rightSlot={
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               {selectedExercise.isCustom && (
                 <>
                   <button
@@ -403,22 +400,22 @@ export const LibraryTab: React.FC = () => {
                     }}
                     aria-label={`Edit ${selectedExercise.name}`}
                     className={cn(
-                      'w-[44px] h-[44px] rounded-full flex items-center justify-center text-[#B5B5B5] hover:text-[#F2F2F0]',
+                      'w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md flex items-center justify-center text-[#F2F2F0] hover:text-white active:scale-[0.98] transition-transform',
                       EXERCISE_UI.focusRing
                     )}
                   >
-                    <Pencil size={20} />
+                    <Pencil size={18} />
                   </button>
                   <button
                     type="button"
                     onClick={() => requestDeleteCustom(selectedExercise)}
                     aria-label={`Delete ${selectedExercise.name}`}
                     className={cn(
-                      'w-[44px] h-[44px] rounded-full flex items-center justify-center text-[#C87533]',
+                      'w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md flex items-center justify-center text-[#C87533] active:scale-[0.98] transition-transform',
                       EXERCISE_UI.focusRing
                     )}
                   >
-                    <Trash2 size={20} />
+                    <Trash2 size={18} />
                   </button>
                 </>
               )}
@@ -430,11 +427,11 @@ export const LibraryTab: React.FC = () => {
                     disabled={isUploading}
                     aria-label="Upload custom anatomy image"
                     className={cn(
-                      'w-[44px] h-[44px] rounded-full flex items-center justify-center text-[#B5B5B5] hover:text-[#F2F2F0] disabled:opacity-40',
+                      'w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md flex items-center justify-center text-[#F2F2F0] hover:text-white active:scale-[0.98] transition-transform disabled:opacity-40',
                       EXERCISE_UI.focusRing
                     )}
                   >
-                    {isUploading ? <Loader2 className="animate-spin motion-reduce:animate-none" size={20} /> : <Camera size={20} />}
+                    {isUploading ? <Loader2 className="animate-spin motion-reduce:animate-none" size={18} /> : <Camera size={18} />}
                   </button>
                   {selectedExercise.customAnatomyImage && (
                     <button
@@ -442,11 +439,11 @@ export const LibraryTab: React.FC = () => {
                       onClick={handleDeleteImage}
                       aria-label="Remove custom anatomy image"
                       className={cn(
-                        'w-[44px] h-[44px] rounded-full flex items-center justify-center text-[#C87533]',
+                        'w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md flex items-center justify-center text-[#C87533] active:scale-[0.98] transition-transform',
                         EXERCISE_UI.focusRing
                       )}
                     >
-                      <Trash2 size={20} />
+                      <Trash2 size={18} />
                     </button>
                   )}
                 </>
@@ -518,7 +515,7 @@ export const LibraryTab: React.FC = () => {
       )}
       {!selectedExercise && !showCustomModal && !deleteTarget && (
         <div className={UI_TOKENS.navBottomBar}>
-          <div className="w-full max-w-2xl mx-auto">
+          <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto px-4 md:px-6 lg:px-8">
             <button
               type="button"
               onClick={() => {
@@ -526,7 +523,7 @@ export const LibraryTab: React.FC = () => {
                 setEditingCustom(null);
                 setShowCustomModal(true);
               }}
-              className="w-full h-[48px] px-4 rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold flex items-center justify-center gap-1.5 focus:outline-none"
+              className="w-full h-[48px] px-4 rounded-[12px] bg-[#C87533] text-white text-[15px] font-semibold flex items-center justify-center gap-1.5 focus:outline-none active:scale-[0.98] transition-transform duration-120 ease-out"
             >
               <Plus size={16} aria-hidden="true" />
               <span>New custom</span>

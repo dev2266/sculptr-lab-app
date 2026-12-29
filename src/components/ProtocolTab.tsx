@@ -391,9 +391,9 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
       />
 
       {/* 2) Sections below figure only: First-workout CTA (no history), Nutrition, then Week in compact cards */}
-      <div className="w-full max-w-2xl mx-auto px-4 pt-3 pb-3 flex flex-col gap-3">
+      <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto px-4 md:px-6 lg:px-8 pt-3 pb-3 flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start">
         {!isLoading && workouts.length === 0 && (
-          <Reveal as="section" delay={0} className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex flex-col gap-3">
+          <Reveal as="section" delay={0} className="lg:col-span-2 rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex flex-col gap-3">
             <div className="space-y-0.5 min-w-0">
               <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-[#F2F2F0] leading-tight">
                 Ready to train?
@@ -413,6 +413,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
           </Reveal>
         )}
 
+        <div className="flex flex-col gap-3 min-w-0">
         <Reveal as="section" delay={0} className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4">
           <AnabolicNutrientTracker velocityTrend={lastFatigue} lastWorkout={lastWorkout} compact={true} />
         </Reveal>
@@ -485,7 +486,9 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
             </div>
           )}
         </Reveal>
+        </div>
 
+        <div className="flex flex-col gap-3 min-w-0">
         <Reveal as="section" delay={40} className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex flex-col gap-3">
           {/* Row 1: Selected day label + plan title + contextual action */}
           <div className="flex items-center justify-between gap-2">
@@ -516,8 +519,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                   haptics.success();
                 }}
                 className={cn(
-                  'h-[32px] px-3 rounded-full border text-[0.8125rem] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors',
-                  UI_TOKENS.hitY,
+                  'min-h-[44px] h-[44px] px-3.5 rounded-full border text-[0.8125rem] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors active:scale-[0.98]',
                   todayRestLogged
                     ? 'bg-[#0E0F10] border-[#C87533] text-[#C87533]'
                     : 'bg-[#C87533] border-[#C87533] text-white'
@@ -531,8 +533,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                 type="button"
                 onClick={handleStartOrContinue}
                 className={cn(
-                  'h-[32px] px-3 rounded-full bg-[#0E0F10] border border-[#26282C] text-[#F2F2F0] text-[0.8125rem] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors hover:border-[#C87533]',
-                  UI_TOKENS.hitY
+                  'min-h-[44px] h-[44px] px-3.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[#F2F2F0] text-[0.8125rem] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors hover:border-[#C87533] active:scale-[0.98]'
                 )}
               >
                 <Play size={12} fill="currentColor" className="text-[#C87533]" />
@@ -594,8 +595,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                   onClick={() => handleSelectDay(day)}
                   aria-label={`${day}${isTodayDay ? ' (Today)' : ''}${dayRest ? ' (Rest)' : ''}`}
                   className={cn(
-                    'shrink-0 whitespace-nowrap h-[32px] px-3 rounded-full text-[0.8125rem] font-medium border transition-colors inline-flex items-center justify-center gap-1 snap-start',
-                    UI_TOKENS.hitY,
+                    'shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-medium border transition-colors inline-flex items-center justify-center gap-1 snap-start active:scale-[0.98]',
                     selected
                       ? 'bg-[#C87533] border-[#C87533] text-white'
                       : isTodayDay
@@ -755,6 +755,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
           </div>
         </Reveal>
       )}
+        </div>
       </div>
 
       <AnimatePresence>

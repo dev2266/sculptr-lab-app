@@ -175,24 +175,25 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
           </div>
         </div>
 
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start">
         <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 space-y-3">
           <div className="flex items-center justify-between border-b border-[#26282C] pb-2.5">
             <span className="text-[0.8125rem] font-medium text-[#B5B5B5]">Total volume</span>
             <span className="text-[1.0625rem] font-semibold tabular-nums text-[#C87533] leading-tight">
-              {stats.totalSets > 0 ? `${stats.totalVolume} kg` : '—'}
+              {stats.totalSets > 0 ? `${stats.totalVolume.toLocaleString()} kg` : '—'}
             </span>
           </div>
           <div className="grid grid-cols-4 gap-2">
             {[
               {
                 label: '1RM',
-                value: stats.totalSets > 0 && stats.est1RM > 0 ? `${stats.est1RM} kg` : '—',
+                value: stats.totalSets > 0 && stats.est1RM > 0 ? `${stats.est1RM.toLocaleString()} kg` : '—',
                 note: stats.totalSets > 0 && stats.est1RM > 0 && stats.est1RMUnreliable ? 'estimate unreliable' : null,
                 isPb: false,
               },
               {
                 label: 'Max',
-                value: stats.totalSets > 0 && stats.maxWeight > 0 ? `${stats.maxWeight} kg` : '—',
+                value: stats.totalSets > 0 && stats.maxWeight > 0 ? `${stats.maxWeight.toLocaleString()} kg` : '—',
                 note: null,
                 isPb: true,
               },
@@ -303,6 +304,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
             </div>
           )}
         </Reveal>
+        </div>
 
         <div className="space-y-2.5">
           <div className="text-[0.8125rem] font-medium text-[#B5B5B5]">Session history</div>
@@ -338,8 +340,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                         haptics.light();
                       }}
                       className={cn(
-                        'shrink-0 whitespace-nowrap h-[32px] px-3 rounded-full text-[0.8125rem] border flex flex-row items-center justify-center gap-1.5 snap-start transition-colors font-medium',
-                        UI_TOKENS.hitY,
+                        'shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] border flex flex-row items-center justify-center gap-1.5 snap-start transition-colors font-medium active:scale-[0.98]',
                         isSelected
                           ? 'bg-[#C87533] border-[#C87533] text-white'
                           : 'bg-[#17181A] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
@@ -500,11 +501,10 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                   setShowAllEmpty(false);
                 }}
                 className={cn(
-                  'shrink-0 whitespace-nowrap h-[32px] px-3 rounded-full text-[0.8125rem] font-medium border transition-colors inline-flex items-center justify-center snap-start',
-                  UI_TOKENS.hitY,
+                  'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-semibold border transition-colors inline-flex items-center justify-center snap-start active:scale-[0.98]',
                   !showAllEmpty
                     ? 'bg-[#C87533] border-[#C87533] text-white'
-                    : 'bg-[#17181A] border-[#26282C] text-[#B5B5B5]'
+                    : 'bg-[#17181A] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
                 )}
               >
                 Logged ({exercisesWithData.length})
@@ -516,11 +516,10 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                   setShowAllEmpty(true);
                 }}
                 className={cn(
-                  'shrink-0 whitespace-nowrap h-[32px] px-3 rounded-full text-[0.8125rem] font-medium border transition-colors inline-flex items-center justify-center snap-start',
-                  UI_TOKENS.hitY,
+                  'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-semibold border transition-colors inline-flex items-center justify-center snap-start active:scale-[0.98]',
                   showAllEmpty
                     ? 'bg-[#C87533] border-[#C87533] text-white'
-                    : 'bg-[#17181A] border-[#26282C] text-[#B5B5B5]'
+                    : 'bg-[#17181A] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
                 )}
               >
                 All ({allExercises.length})
@@ -534,12 +533,12 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
         <div className="flex flex-col gap-3">
           <div className="h-[48px] rounded-[12px] bg-[#17181A] border border-[#26282C] animate-pulse" />
           <div className="flex items-center gap-2">
-            <div className="h-[32px] w-24 rounded-full bg-[#17181A] border border-[#26282C] animate-pulse" />
-            <div className="h-[32px] w-20 rounded-full bg-[#17181A] border border-[#26282C] animate-pulse" />
+            <div className="h-[44px] w-24 rounded-full bg-[#17181A] border border-[#26282C] animate-pulse" />
+            <div className="h-[44px] w-20 rounded-full bg-[#17181A] border border-[#26282C] animate-pulse" />
           </div>
-          <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+          <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden lg:grid lg:grid-cols-2 lg:divide-y-0 lg:gap-3 lg:bg-transparent lg:border-0 lg:overflow-visible">
             {[1, 2, 3, 4, 5, 6].map((idx) => (
-              <div key={idx} className="h-[60px] px-3 flex items-center gap-3">
+              <div key={idx} className="h-[64px] px-4 flex items-center gap-3 rounded-[16px] lg:bg-[#17181A] lg:border lg:border-[#26282C]">
                 <div className="w-[44px] h-[44px] rounded-[12px] bg-[#26282C] animate-pulse shrink-0" />
                 <div className="flex-1 space-y-1.5 min-w-0">
                   <div className="h-3.5 w-32 rounded bg-[#26282C] animate-pulse" />
@@ -561,7 +560,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
           </div>
         ) : null
       ) : (
-        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden lg:grid lg:grid-cols-2 lg:divide-y-0 lg:gap-3 lg:bg-transparent lg:border-0 lg:overflow-visible">
           {listToShow.map((exercise, idx) => {
             const exStats = allStats[exercise.id];
             const thumbSrc = EXERCISE_MEDIA[exercise.id]?.muscleImage;
@@ -573,9 +572,9 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                   haptics.light();
                   handleSelectExercise(exercise);
                 }}
-                className="w-full min-h-[56px] max-h-[64px] py-2 flex justify-between items-center px-4 hover:bg-[#0E0F10]/60 transition-colors text-left"
+                className="w-full min-h-[56px] py-2.5 flex justify-between items-center px-4 hover:bg-[#0E0F10]/60 transition-colors text-left rounded-[16px] lg:bg-[#17181A] lg:border lg:border-[#26282C] active:scale-[0.98] transition-transform"
               >
-                <div className="flex items-center gap-3 min-w-0 flex-1 pr-3">
+                <div className="flex items-center gap-3 min-w-0 flex-1 pr-2">
                   <div className="w-[44px] h-[44px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] overflow-hidden shrink-0 flex items-center justify-center">
                     {thumbSrc ? (
                       <img src={thumbSrc} alt="" className="w-full h-full object-cover" loading="lazy" decoding="async" />
@@ -584,38 +583,40 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-[0.9375rem] font-medium text-[#F2F2F0] leading-tight truncate">{exercise.name}</span>
+                    <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                      <span className="text-[15px] font-medium text-[#F2F2F0] leading-snug break-words">{exercise.name}</span>
                       {exercise.isCustom && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.75rem] font-semibold text-[#C87533] shrink-0">
+                        <span className="px-2 py-0.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[11px] font-semibold text-[#C87533] shrink-0">
                           Custom
                         </span>
                       )}
                     </div>
-                    <div className="text-[0.8125rem] text-[#B5B5B5] leading-tight mt-0.5 truncate">{exercise.category}</div>
+                    <div className="text-[12px] text-[#B5B5B5] leading-tight mt-0.5">{exercise.category}</div>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <Sparkline points={getSparklinePoints(exercise.id, allWorkouts)} />
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <div className="hidden min-[440px]:block shrink-0">
+                    <Sparkline points={getSparklinePoints(exercise.id, allWorkouts)} />
+                  </div>
                   <div className="flex flex-col items-end tabular-nums">
                     {(exStats?.totalSets || 0) > 0 ? (
                       <>
-                        <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] leading-tight">
-                          {exStats.totalVolume} kg
+                        <span className="text-[15px] font-semibold text-[#F2F2F0] leading-tight">
+                          {exStats.totalVolume.toLocaleString()} kg
                         </span>
-                        <span className="text-[0.75rem] text-[#B5B5B5]">
-                          Est. 1RM {exStats.est1RM > 0 ? `${exStats.est1RM} kg` : '—'}
+                        <span className="text-[12px] text-[#B5B5B5]">
+                          Est. 1RM {exStats.est1RM > 0 ? `${exStats.est1RM.toLocaleString()} kg` : '—'}
                         </span>
                         {exStats.est1RM > 0 && exStats.est1RMUnreliable && (
-                          <span className="text-[0.75rem] text-[#C87533] leading-tight">
+                          <span className="text-[11px] text-[#C87533] leading-tight">
                             estimate unreliable
                           </span>
                         )}
                       </>
                     ) : (
                       <>
-                        <span className="text-[0.9375rem] font-semibold text-[#B5B5B5] leading-tight">—</span>
-                        <span className="text-[0.75rem] text-[#B5B5B5]">No data</span>
+                        <span className="text-[15px] font-semibold text-[#B5B5B5] leading-tight">—</span>
+                        <span className="text-[12px] text-[#B5B5B5]">No data</span>
                       </>
                     )}
                   </div>

@@ -58,7 +58,7 @@ const TabLoadingFallback = () => (
   <div
     aria-busy="true"
     aria-label="Loading view"
-    className="w-full max-w-2xl mx-auto px-4 pt-3 pb-4 flex flex-col gap-3 bg-[#0E0F10]"
+    className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto px-4 md:px-6 lg:px-8 pt-3 pb-4 flex flex-col gap-3 bg-[#0E0F10]"
   >
     <div className="flex items-center justify-between gap-2">
       <div className="h-3.5 w-32 rounded bg-[#17181A] border border-[#26282C] animate-pulse" />
@@ -268,7 +268,7 @@ const AppContent = () => {
           <div className="h-4 w-28 rounded bg-[#17181A] animate-pulse" />
           <div className="w-10 h-10 rounded-full bg-[#17181A] animate-pulse" />
         </div>
-        <div className="flex-1 w-full max-w-2xl mx-auto px-4 pt-3 pb-6 flex flex-col gap-3">
+        <div className="flex-1 w-full max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto px-4 md:px-6 lg:px-8 pt-3 pb-6 flex flex-col gap-3">
           <div className="h-[116px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
           <div className="grid grid-cols-2 gap-3">
             <div className="h-[76px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />

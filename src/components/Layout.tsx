@@ -129,12 +129,12 @@ export const Layout: React.FC<LayoutProps> = ({
         const activeTabMeta = TABS.find((t) => t.id === activeTab);
         return (
           <header className="sticky top-0 z-40 pt-[env(safe-area-inset-top)] bg-[#0E0F10] border-b border-[#26282C] shrink-0">
-            <div className="h-[56px] px-4 max-w-2xl mx-auto flex items-center justify-between gap-3">
+            <div className="h-[56px] px-4 md:px-6 lg:px-8 max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto flex items-center justify-between gap-3">
               <div className="min-w-0 flex flex-col justify-center">
-                <span className="text-[0.75rem] font-semibold tracking-[0.16em] uppercase text-[#B5B5B5] leading-none whitespace-nowrap">
+                <span className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#B5B5B5] leading-none whitespace-nowrap">
                   SCULPTR LAB
                 </span>
-                <span className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight truncate mt-0.5">
+                <span className="text-[17px] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight truncate mt-0.5">
                   {activeTabMeta?.label || 'Sculptr Lab'}
                 </span>
               </div>
@@ -153,7 +153,7 @@ export const Layout: React.FC<LayoutProps> = ({
       })()}
 
       <main
-        className="relative w-full pb-[calc(88px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))] sm:pb-[calc(72px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))]"
+        className="relative w-full pb-[calc(88px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))] lg:pb-[calc(96px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))]"
       >
         <LayoutActionsContext.Provider
           value={{ openSettings: () => setShowSettings(true), scrollContainerRef }}
@@ -169,9 +169,9 @@ export const Layout: React.FC<LayoutProps> = ({
 
       <nav
         aria-label="Primary navigation"
-        className="fixed bottom-0 left-0 right-0 h-[calc(64px+env(safe-area-inset-bottom))] bg-[#0E0F10] border-t border-[#26282C] px-0.5 sm:px-2 pb-[env(safe-area-inset-bottom)] z-50 overflow-x-auto no-scrollbar"
+        className="fixed bottom-0 left-0 right-0 h-[calc(64px+env(safe-area-inset-bottom))] bg-[#0E0F10] border-t border-[#26282C] px-2 md:px-6 lg:px-8 pb-[env(safe-area-inset-bottom)] z-50 overflow-x-auto no-scrollbar"
       >
-        <div className="grid grid-cols-7 items-center h-[64px] max-w-2xl mx-auto min-w-[320px]">
+        <div className="grid grid-cols-7 items-center h-[64px] max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto min-w-[320px]">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -187,7 +187,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 )}
               >
                 <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-                <span className="text-[10px] font-medium leading-none whitespace-nowrap max-w-full">
+                <span className="text-[11px] font-medium leading-none whitespace-nowrap max-w-full">
                   {tab.label}
                 </span>
               </button>
@@ -205,11 +205,13 @@ export const Layout: React.FC<LayoutProps> = ({
                   aria-label="Loading settings"
                   className="fixed inset-0 z-[100] bg-[#0E0F10] flex flex-col"
                 >
-                  <div className="h-[56px] px-4 border-b border-[#26282C] flex items-center justify-between">
-                    <div className="h-4 w-24 rounded bg-[#17181A] animate-pulse" />
-                    <div className="w-10 h-10 rounded-full bg-[#17181A] border border-[#26282C] animate-pulse" />
+                  <div className="h-[56px] px-4 md:px-6 lg:px-8 border-b border-[#26282C]">
+                    <div className="h-full max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto flex items-center justify-between">
+                      <div className="h-4 w-24 rounded bg-[#17181A] animate-pulse" />
+                      <div className="w-10 h-10 rounded-full bg-[#17181A] border border-[#26282C] animate-pulse" />
+                    </div>
                   </div>
-                  <div className="p-4 space-y-3 max-w-2xl w-full mx-auto">
+                  <div className="p-4 md:px-6 lg:px-8 space-y-3 max-w-2xl md:max-w-3xl lg:max-w-[1120px] w-full mx-auto">
                     <div className="h-[112px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
                     <div className="h-[168px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
                   </div>

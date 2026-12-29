@@ -58,7 +58,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({ onClose }) => {
   };
 
   return (
-    <div className="px-4 pt-3 pb-[max(env(safe-area-inset-bottom),16px)] flex flex-col max-w-[640px] mx-auto w-full min-h-full">
+    <div className="px-4 md:px-6 lg:px-8 pt-3 pb-[max(env(safe-area-inset-bottom),16px)] flex flex-col max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto w-full min-h-full">
       <div className="flex-1 space-y-3">
         <div className="flex flex-col items-center">
           <div className="relative">

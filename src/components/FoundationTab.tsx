@@ -422,180 +422,186 @@ export const FoundationTab: React.FC = () => {
         <p className="text-[0.75rem] font-normal text-[#B5B5B5]">Recovery score &amp; daily check-in</p>
       </div>
 
-      <Reveal as="section" delay={0} className="w-full rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
-        {isLoading ? (
-          <div className="p-4 flex flex-col gap-2" aria-busy="true" aria-label="Loading recovery score">
-            <div className="flex items-baseline justify-between gap-3">
-              <div className="space-y-1.5">
-                <div className="h-3 w-24 rounded bg-[#26282C] animate-pulse" />
-                <div className="h-5 w-28 rounded bg-[#26282C] animate-pulse" />
+      <div className="w-full space-y-3 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start lg:space-y-0">
+        <div className="space-y-3">
+          <Reveal as="section" delay={0} className="w-full rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
+            {isLoading ? (
+              <div className="p-4 flex flex-col gap-2" aria-busy="true" aria-label="Loading recovery score">
+                <div className="flex items-baseline justify-between gap-3">
+                  <div className="space-y-1.5">
+                    <div className="h-3 w-24 rounded bg-[#26282C] animate-pulse" />
+                    <div className="h-5 w-28 rounded bg-[#26282C] animate-pulse" />
+                  </div>
+                  <div className="h-6 w-12 rounded bg-[#26282C] animate-pulse" />
+                </div>
+                <div className="h-3.5 w-4/5 rounded bg-[#26282C] animate-pulse" />
               </div>
-              <div className="h-6 w-12 rounded bg-[#26282C] animate-pulse" />
-            </div>
-            <div className="h-3.5 w-4/5 rounded bg-[#26282C] animate-pulse" />
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              haptics.light();
-              setActiveSource(
-                buildRecoveryScoreSource({
-                  recoveryScore,
-                  sleepHours: recoveryData.sleepHours,
-                  proteinGrams: recoveryData.proteinGrams,
-                  bodyWeightKg: recoveryData.weight,
-                  proteinPerKg: settings?.targetProteinPerKg,
-                  hoursSinceLastWorkout,
-                  latestWorkout,
-                  recoveryDate: recoveryData.date,
-                })
-              );
-            }}
-            aria-label="View recovery score formula and source"
-            className="w-full p-4 flex flex-col gap-1.5 text-left hover:bg-[#0E0F10]/40 transition-colors"
-          >
-            <div className="flex items-baseline justify-between gap-3 w-full">
-              <div>
-                <span className="text-[0.75rem] text-[#B5B5B5] inline-flex items-center gap-1">
-                  Recovery score
-                  <Info size={12} className="text-[#C87533] shrink-0" aria-hidden="true" />
-                </span>
-                <h2 className={cn('text-[1.0625rem] font-semibold tracking-[-0.02em] mt-0.5', scoreStatusColor)}>
-                  {recoveryScore === null
-                    ? 'No data'
-                    : recoveryScore > 80
-                    ? 'Recovered'
-                    : recoveryScore > 60
-                    ? 'Recovering'
-                    : 'Fatigued'}
-                </h2>
-              </div>
-              <span
-                className={cn(
-                  'text-[1.375rem] font-semibold tracking-[-0.02em] tabular-nums leading-none',
-                  recoveryScore !== null ? 'text-[#F2F2F0]' : 'text-[#B5B5B5]'
-                )}
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.light();
+                  setActiveSource(
+                    buildRecoveryScoreSource({
+                      recoveryScore,
+                      sleepHours: recoveryData.sleepHours,
+                      proteinGrams: recoveryData.proteinGrams,
+                      bodyWeightKg: recoveryData.weight,
+                      proteinPerKg: settings?.targetProteinPerKg,
+                      hoursSinceLastWorkout,
+                      latestWorkout,
+                      recoveryDate: recoveryData.date,
+                    })
+                  );
+                }}
+                aria-label="View recovery score formula and source"
+                className="w-full p-4 flex flex-col gap-1.5 text-left hover:bg-[#0E0F10]/40 transition-colors"
               >
-                {recoveryScore !== null ? `${recoveryScore}%` : '—'}
+                <div className="flex items-baseline justify-between gap-3 w-full">
+                  <div>
+                    <span className="text-[0.75rem] text-[#B5B5B5] inline-flex items-center gap-1">
+                      Recovery score
+                      <Info size={12} className="text-[#C87533] shrink-0" aria-hidden="true" />
+                    </span>
+                    <h2 className={cn('text-[1.0625rem] font-semibold tracking-[-0.02em] mt-0.5', scoreStatusColor)}>
+                      {recoveryScore === null
+                        ? 'No data'
+                        : recoveryScore > 80
+                        ? 'Recovered'
+                        : recoveryScore > 60
+                        ? 'Recovering'
+                        : 'Fatigued'}
+                    </h2>
+                  </div>
+                  <span
+                    className={cn(
+                      'text-[1.375rem] font-semibold tracking-[-0.02em] tabular-nums leading-none',
+                      recoveryScore !== null ? 'text-[#F2F2F0]' : 'text-[#B5B5B5]'
+                    )}
+                  >
+                    {recoveryScore !== null ? `${recoveryScore}%` : '—'}
+                  </span>
+                </div>
+
+                <p className="text-[0.75rem] text-[#B5B5B5]">
+                  {recoveryScore === null
+                    ? 'Log at least 2 of weight, sleep, and protein to see your recovery score.'
+                    : recoveryScore > 80
+                    ? 'Well rested and ready for hard training.'
+                    : recoveryScore > 60
+                    ? 'Recovery is underway. Keep sleep and protein steady.'
+                    : 'High recent workload. Consider extra rest or lighter sets.'}
+                </p>
+              </button>
+            )}
+          </Reveal>
+
+          <div className="space-y-2 w-full">
+            <div className="w-full rounded-[16px] bg-[#17181A] border border-[#26282C] grid grid-cols-3 divide-x divide-[#26282C]">
+              <div className="p-4 flex flex-col gap-1">
+                <div className="flex items-center gap-1.5">
+                  <Weight size={13} className="text-[#C87533] shrink-0" />
+                  <span className="text-[0.75rem] font-medium text-[#B5B5B5]">Weight</span>
+                </div>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min={30}
+                  max={300}
+                  step="0.5"
+                  placeholder="— kg"
+                  value={localWeight}
+                  onKeyDown={blockInvalidNumericKeys}
+                  onChange={(e) => setLocalWeight(e.target.value.replace('-', ''))}
+                  onBlur={handleWeightSubmit}
+                  className="w-full h-[48px] px-1 bg-transparent border-b border-[#26282C] focus:border-[#C87533] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#B5B5B5]"
+                />
+              </div>
+
+              <div className="p-4 flex flex-col gap-1">
+                <div className="flex items-center gap-1.5">
+                  <Moon size={13} className="text-[#C87533] shrink-0" />
+                  <span className="text-[0.75rem] font-medium text-[#B5B5B5]">Sleep</span>
+                </div>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  max={16}
+                  step="0.5"
+                  placeholder="— hrs"
+                  value={localSleep}
+                  onKeyDown={blockInvalidNumericKeys}
+                  onChange={(e) => setLocalSleep(e.target.value.replace('-', ''))}
+                  onBlur={handleSleepSubmit}
+                  className="w-full h-[48px] px-1 bg-transparent border-b border-[#26282C] focus:border-[#C87533] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#B5B5B5]"
+                />
+              </div>
+
+              <div className="p-4 flex flex-col gap-1">
+                <div className="flex items-center gap-1.5">
+                  <Beef size={13} className="text-[#C87533] shrink-0" />
+                  <span className="text-[0.75rem] font-medium text-[#B5B5B5]">Protein</span>
+                </div>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  max={500}
+                  placeholder="— g"
+                  value={localProtein}
+                  onKeyDown={blockInvalidNumericKeys}
+                  onChange={(e) => setLocalProtein(e.target.value.replace('-', ''))}
+                  onBlur={handleProteinSubmit}
+                  className="w-full h-[48px] px-1 bg-transparent border-b border-[#26282C] focus:border-[#C87533] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#B5B5B5]"
+                />
+              </div>
+            </div>
+            {validationError && (
+              <p className="text-[0.75rem] text-[#C87533] px-1">{validationError}</p>
+            )}
+          </div>
+
+          <Reveal delay={40} className="grid grid-cols-2 gap-3 w-full">
+            <button
+              type="button"
+              onClick={() => {
+                haptics.light();
+                setActiveOverlay('vault');
+              }}
+              className="h-[48px] w-full px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] flex flex-row items-center justify-center gap-2 overflow-hidden transition-colors active:scale-[0.98]"
+            >
+              <Shield size={20} className="text-[#C87533] shrink-0" />
+              <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] whitespace-nowrap leading-none">
+                Backup &amp; export
               </span>
-            </div>
+            </button>
 
-            <p className="text-[0.75rem] text-[#B5B5B5]">
-              {recoveryScore === null
-                ? 'Log at least 2 of weight, sleep, and protein to see your recovery score.'
-                : recoveryScore > 80
-                ? 'Well rested and ready for hard training.'
-                : recoveryScore > 60
-                ? 'Recovery is underway. Keep sleep and protein steady.'
-                : 'High recent workload. Consider extra rest or lighter sets.'}
-            </p>
-          </button>
-        )}
-      </Reveal>
-
-      <div className="space-y-2 w-full">
-        <div className="w-full rounded-[16px] bg-[#17181A] border border-[#26282C] grid grid-cols-3 divide-x divide-[#26282C]">
-          <div className="p-4 flex flex-col gap-1">
-            <div className="flex items-center gap-1.5">
-              <Weight size={13} className="text-[#C87533] shrink-0" />
-              <span className="text-[0.75rem] font-medium text-[#B5B5B5]">Weight</span>
-            </div>
-            <input
-              type="number"
-              inputMode="decimal"
-              min={30}
-              max={300}
-              step="0.5"
-              placeholder="— kg"
-              value={localWeight}
-              onKeyDown={blockInvalidNumericKeys}
-              onChange={(e) => setLocalWeight(e.target.value.replace('-', ''))}
-              onBlur={handleWeightSubmit}
-              className="w-full h-[48px] px-1 bg-transparent border-b border-[#26282C] focus:border-[#C87533] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#B5B5B5]"
-            />
-          </div>
-
-          <div className="p-4 flex flex-col gap-1">
-            <div className="flex items-center gap-1.5">
-              <Moon size={13} className="text-[#C87533] shrink-0" />
-              <span className="text-[0.75rem] font-medium text-[#B5B5B5]">Sleep</span>
-            </div>
-            <input
-              type="number"
-              inputMode="decimal"
-              min={0}
-              max={16}
-              step="0.5"
-              placeholder="— hrs"
-              value={localSleep}
-              onKeyDown={blockInvalidNumericKeys}
-              onChange={(e) => setLocalSleep(e.target.value.replace('-', ''))}
-              onBlur={handleSleepSubmit}
-              className="w-full h-[48px] px-1 bg-transparent border-b border-[#26282C] focus:border-[#C87533] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#B5B5B5]"
-            />
-          </div>
-
-          <div className="p-4 flex flex-col gap-1">
-            <div className="flex items-center gap-1.5">
-              <Beef size={13} className="text-[#C87533] shrink-0" />
-              <span className="text-[0.75rem] font-medium text-[#B5B5B5]">Protein</span>
-            </div>
-            <input
-              type="number"
-              inputMode="decimal"
-              min={0}
-              max={500}
-              placeholder="— g"
-              value={localProtein}
-              onKeyDown={blockInvalidNumericKeys}
-              onChange={(e) => setLocalProtein(e.target.value.replace('-', ''))}
-              onBlur={handleProteinSubmit}
-              className="w-full h-[48px] px-1 bg-transparent border-b border-[#26282C] focus:border-[#C87533] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#B5B5B5]"
-            />
-          </div>
+            <button
+              type="button"
+              onClick={() => {
+                haptics.light();
+                setShowPumpMode(true);
+              }}
+              className="h-[48px] w-full px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] flex flex-row items-center justify-center gap-2 overflow-hidden transition-colors active:scale-[0.98]"
+            >
+              <Camera size={20} className="text-[#C87533] shrink-0" />
+              <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] whitespace-nowrap leading-none">
+                Progress photo
+              </span>
+            </button>
+          </Reveal>
         </div>
-        {validationError && (
-          <p className="text-[0.75rem] text-[#C87533] px-1">{validationError}</p>
-        )}
+
+        <div>
+          <BodyMeasurementsSection />
+        </div>
       </div>
-
-      <Reveal delay={40} className="grid grid-cols-2 gap-3 w-full">
-        <button
-          type="button"
-          onClick={() => {
-            haptics.light();
-            setActiveOverlay('vault');
-          }}
-          className="h-[48px] w-full px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] flex flex-row items-center justify-center gap-2 overflow-hidden transition-colors"
-        >
-          <Shield size={20} className="text-[#C87533] shrink-0" />
-          <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] whitespace-nowrap leading-none">
-            Backup &amp; export
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            haptics.light();
-            setShowPumpMode(true);
-          }}
-          className="h-[48px] w-full px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] flex flex-row items-center justify-center gap-2 overflow-hidden transition-colors"
-        >
-          <Camera size={20} className="text-[#C87533] shrink-0" />
-          <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] whitespace-nowrap leading-none">
-            Progress photo
-          </span>
-        </button>
-      </Reveal>
-
-      <BodyMeasurementsSection />
 
       {activeOverlay === 'vault' && (
         <div className="fixed inset-0 z-[200] bg-[#0E0F10] flex flex-col animate-sheet-slide-up">
-          <div className="w-full max-w-2xl mx-auto flex flex-col flex-1 min-h-0">
-            <div className="flex justify-between items-center px-4 h-[56px] pt-[env(safe-area-inset-top)] bg-[#0E0F10] border-b border-[#26282C]">
+          <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto flex flex-col flex-1 min-h-0">
+            <div className="flex justify-between items-center px-4 md:px-6 lg:px-8 h-[56px] pt-[env(safe-area-inset-top)] bg-[#0E0F10] border-b border-[#26282C]">
               <div>
                 <p className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-[#B5B5B5] leading-none">Local data</p>
                 <h3 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight mt-0.5">Backup &amp; export</h3>
@@ -604,13 +610,13 @@ export const FoundationTab: React.FC = () => {
                 type="button"
                 onClick={() => setActiveOverlay(null)}
                 aria-label="Close"
-                className="w-[44px] h-[44px] flex items-center justify-center bg-[#17181A] border border-[#26282C] rounded-full text-[#F2F2F0]"
+                className="w-[44px] h-[44px] flex items-center justify-center bg-black/40 border border-white/15 backdrop-blur-md rounded-full text-[#F2F2F0] active:scale-[0.98] transition-transform"
               >
                 <X size={20} />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto space-y-3 no-scrollbar p-4 pb-[max(env(safe-area-inset-bottom),16px)]">
+            <div className="flex-1 overflow-y-auto space-y-3 no-scrollbar p-4 md:px-6 lg:px-8 pb-[max(env(safe-area-inset-bottom),16px)]">
               <input
                 ref={importFileRef}
                 type="file"

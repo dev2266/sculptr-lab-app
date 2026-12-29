@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Dumbbell, ImageOff, Pause, Play } from 'lucide-react';
+import { Dumbbell, ImageOff, Pause, Play, Camera, Star, X } from 'lucide-react';
 import { EXERCISE_MEDIA } from '../lib/exerciseMedia';
 import { haptics } from '../lib/haptics';
 import { cn } from '../lib/utils';
@@ -13,6 +13,10 @@ interface ExerciseHeroProps {
   customMuscleImage?: string;
   isCustom?: boolean;
   className?: string;
+  onClose?: () => void;
+  onCameraClick?: () => void;
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
 }
 
 function getPrefersReducedMotion(): boolean {
@@ -32,6 +36,10 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
   customMuscleImage,
   isCustom = false,
   className,
+  onClose,
+  onCameraClick,
+  isFavorite,
+  onToggleFavorite,
 }) => {
   const media = EXERCISE_MEDIA[exerciseId];
   const [mode, setMode] = useState<HeroMode>(() =>
@@ -293,6 +301,22 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         )}
       >
+        {/* Top-left: Close / Back 44x44 glass circle if onClose provided */}
+        {onClose && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              haptics.light();
+              onClose();
+            }}
+            aria-label="Close exercise"
+            className="absolute top-3 left-3 z-30 w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md text-[#F2F2F0] hover:text-white flex items-center justify-center cursor-pointer active:scale-[0.98] transition-transform"
+          >
+            <X size={20} />
+          </button>
+        )}
+
         <div
           role="tablist"
           aria-label="Exercise media view"
@@ -312,8 +336,7 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
             tabIndex={mode === 'movement' ? 0 : -1}
             onClick={() => handleModeChange('movement')}
             className={cn(
-              'h-full min-w-[44px] px-2.5 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center justify-center',
-              UI_TOKENS.hitY,
+              'h-full min-h-[36px] min-w-[44px] px-3.5 rounded-full text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center justify-center',
               FOCUS_RING,
               mode === 'movement'
                 ? 'bg-[#C87533] text-white'
@@ -332,8 +355,7 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
             tabIndex={mode === 'muscles' ? 0 : -1}
             onClick={() => handleModeChange('muscles')}
             className={cn(
-              'h-full min-w-[44px] px-2.5 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center justify-center',
-              UI_TOKENS.hitY,
+              'h-full min-h-[36px] min-w-[44px] px-3.5 rounded-full text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center justify-center',
               FOCUS_RING,
               mode === 'muscles'
                 ? 'bg-[#C87533] text-white'
@@ -343,6 +365,38 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
             Muscles
           </button>
         </div>
+
+        {/* 44x44 glass favourite button */}
+        {onToggleFavorite && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              haptics.light();
+              onToggleFavorite();
+            }}
+            aria-label={isFavorite ? 'Remove from favourites' : 'Add to favourites'}
+            className="absolute top-16 right-3 z-30 w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md text-[#F2F2F0] hover:text-white flex items-center justify-center cursor-pointer active:scale-[0.98] transition-transform"
+          >
+            <Star size={18} fill={isFavorite ? '#C87533' : 'none'} className={isFavorite ? 'text-[#C87533]' : 'text-[#F2F2F0]'} />
+          </button>
+        )}
+
+        {/* 44x44 glass camera button */}
+        {onCameraClick && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              haptics.light();
+              onCameraClick();
+            }}
+            aria-label="Upload anatomy image"
+            className="absolute bottom-3 left-3 z-30 w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md text-[#F2F2F0] hover:text-white flex items-center justify-center cursor-pointer active:scale-[0.98] transition-transform"
+          >
+            <Camera size={18} />
+          </button>
+        )}
 
         <div
           style={{

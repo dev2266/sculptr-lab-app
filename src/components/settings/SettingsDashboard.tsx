@@ -281,7 +281,9 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#0E0F10] px-4 pt-2 pb-4 no-scrollbar space-y-3 max-w-[640px] w-full mx-auto">
+    <div className="flex-1 overflow-y-auto bg-[#0E0F10] no-scrollbar">
+      <div className="px-4 md:px-6 lg:px-8 pt-3 pb-6 max-w-2xl md:max-w-3xl lg:max-w-[1120px] w-full mx-auto space-y-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start lg:space-y-0">
+      <div className="space-y-4 min-w-0">
       {/* Account */}
       <Reveal as="section" index={0} className="space-y-1.5">
         <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#B5B5B5]">Account</div>
@@ -399,7 +401,9 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
           )}
         </div>
       </Reveal>
+      </div>
 
+      <div className="space-y-4 min-w-0">
       {/* Data */}
       <Reveal as="section" index={2} className="space-y-1.5">
         <input
@@ -578,10 +582,11 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
           </div>
         </div>
       </Reveal>
+      </div>
 
       {/* Sign out (authenticated users only) */}
       {!isGuest && (
-        <Reveal as="section" index={5} className="pb-2">
+        <Reveal as="section" index={5} className="pb-2 lg:col-span-2">
           <button
             type="button"
             onClick={logout}
@@ -814,6 +819,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
       {showHealthConnectDialog && (
         <HealthConnectDialog onClose={() => setShowHealthConnectDialog(false)} />
       )}
+      </div>
     </div>
   );
 };

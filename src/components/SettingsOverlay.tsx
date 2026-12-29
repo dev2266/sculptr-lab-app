@@ -41,35 +41,37 @@ export const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
       {...SHEET_MOTION_PROPS}
       className="fixed inset-0 z-[500] bg-[#0E0F10] flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] overflow-x-hidden"
     >
-      <div className="flex items-center justify-between gap-2 px-4 h-[56px] border-b border-[#26282C] bg-[#0E0F10] shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          {activeView !== 'main' && (
-            <button
-              type="button"
-              onClick={() => setActiveView('main')}
-              aria-label="Back to settings"
-              className="w-[44px] h-[44px] rounded-full bg-[#17181A] border border-[#26282C] flex items-center justify-center text-[#F2F2F0] hover:border-[#C87533] transition-colors shrink-0"
-            >
-              <ArrowLeft size={20} />
-            </button>
-          )}
-          <div className="min-w-0 flex-1">
-            <div className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-[#B5B5B5] leading-none">
-              Sculptr Lab
+      <div className="border-b border-[#26282C] bg-[#0E0F10] shrink-0">
+        <div className="flex items-center justify-between gap-2 px-4 md:px-6 lg:px-8 h-[56px] max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto w-full">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            {activeView !== 'main' && (
+              <button
+                type="button"
+                onClick={() => setActiveView('main')}
+                aria-label="Back to settings"
+                className="w-[44px] h-[44px] rounded-full bg-[#17181A] border border-[#26282C] flex items-center justify-center text-[#F2F2F0] hover:border-[#C87533] transition-colors shrink-0"
+              >
+                <ArrowLeft size={20} />
+              </button>
+            )}
+            <div className="min-w-0 flex-1">
+              <div className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-[#B5B5B5] leading-none">
+                Sculptr Lab
+              </div>
+              <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-[#F2F2F0] leading-tight truncate mt-0.5">
+                {VIEW_TITLES[activeView]}
+              </h2>
             </div>
-            <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-[#F2F2F0] leading-tight truncate mt-0.5">
-              {VIEW_TITLES[activeView]}
-            </h2>
           </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close settings"
+            className="w-[44px] h-[44px] rounded-full bg-[#17181A] border border-[#26282C] flex items-center justify-center text-[#F2F2F0] hover:border-[#C87533] transition-colors shrink-0"
+          >
+            <X size={20} />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close settings"
-          className="w-[44px] h-[44px] rounded-full bg-[#17181A] border border-[#26282C] flex items-center justify-center text-[#F2F2F0] hover:border-[#C87533] transition-colors shrink-0"
-        >
-          <X size={20} />
-        </button>
       </div>
 
       {activeView === 'main' ? (

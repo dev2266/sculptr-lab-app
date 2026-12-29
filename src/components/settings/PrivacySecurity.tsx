@@ -11,7 +11,7 @@ export const PrivacySecurity: React.FC<PrivacySecurityProps> = () => {
   const { theme, setTheme } = useTheme();
 
   return (
-    <div className="px-4 pt-2 pb-3 flex flex-col max-w-[640px] mx-auto w-full">
+    <div className="px-4 md:px-6 lg:px-8 pt-3 pb-4 flex flex-col max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto w-full">
       <div className="rounded-[16px] border border-[#26282C] bg-[#17181A] p-4 flex flex-col gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-center justify-center text-[#C87533] shrink-0">

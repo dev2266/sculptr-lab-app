@@ -8,8 +8,9 @@
   --color-surface: #17181A;
   --color-border: #26282C;
   --color-text: #F2F2F0;
-  --color-muted: #9A9DA3;
+  --color-muted: #B5B5B5;
   --color-accent: #C87533;
+  --color-copper: #C87533;
 }
 
 @layer base {
@@ -18,8 +19,9 @@
     --surface: #17181A;
     --border: #26282C;
     --text: #F2F2F0;
-    --muted: #9A9DA3;
+    --muted: #B5B5B5;
     --accent: #C87533;
+    --copper: #C87533;
   }
 
   html,
@@ -38,11 +40,13 @@
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
+    line-height: 1.5;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-sans);
     letter-spacing: -0.02em;
+    line-height: 1.35;
   }
 }
 
@@ -97,12 +101,56 @@
     border-radius: 9999px;
     transition: transform 150ms ease;
   }
+
+  /* Desktop 1120 container with responsive gutters: 16px (<768), 24px (768-1023), 32px (>=1024) */
+  .app-container {
+    width: 100%;
+    max-width: 42rem;
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+  @media (min-width: 768px) {
+    .app-container {
+      max-width: 48rem;
+      padding-inline: 24px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .app-container {
+      max-width: 1120px;
+      padding-inline: 32px;
+    }
+  }
 }
 
 /* Global accessible keyboard focus ring across all interactive elements */
 :where(button, a, input, select, textarea, [role="button"], [role="tab"], [role="switch"], [tabindex]:not([tabindex="-1"])):focus-visible {
-  outline: 2px solid #C87533;
-  outline-offset: 2px;
+  outline: 2px solid #C87533 !important;
+  outline-offset: 2px !important;
+}
+
+/* Hover fine-pointer discipline */
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover,
+  [role="button"]:not([aria-disabled="true"]):hover {
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+}
+
+/* Pressed/Active state: scale(.98) 120ms ease-out across interactive targets */
+button:not(:disabled):active,
+[role="button"]:not([aria-disabled="true"]):active {
+  transform: scale(0.98);
+  transition: transform 120ms ease-out;
+}
+
+/* Disabled: 40% opacity + not-allowed cursor + no press scale */
+button:disabled,
+button[aria-disabled="true"],
+[role="button"][aria-disabled="true"] {
+  opacity: 0.4 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
 }
 
 .safe-area-bottom {
@@ -142,15 +190,6 @@
   background: #C87533;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button {
   -webkit-appearance: none;
@@ -172,8 +211,8 @@ input[type="number"] {
 }
 
 @keyframes tabSwitchEnter {
-  from { transform: translateY(6px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-backdrop-fade {
@@ -188,10 +227,24 @@ input[type="number"] {
   animation: tabSwitchEnter 240ms cubic-bezier(0.22,1,0.36,1);
 }
 
+/* Subtle 1.4s skeleton shimmer */
+.animate-pulse {
+  animation: pulse 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+    transform: none !important;
+  }
+
   .animate-backdrop-fade,
   .animate-sheet-slide-up,
-  .animate-tab-enter {
+  .animate-tab-enter,
+  .animate-pulse {
     animation: none !important;
     transform: none !important;
     opacity: 1 !important;

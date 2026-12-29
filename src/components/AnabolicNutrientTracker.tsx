@@ -713,66 +713,78 @@ export const AnabolicNutrientTracker: React.FC<{
             </div>
           </div>
 
-          <div className="grid grid-cols-5 gap-1.5 pt-2 border-t border-[#26282C]">
-            {[
-              {
-                label: 'Protein',
-                value: `${Math.round(totalProtein)}`,
-                target: `${targets.protein}g`,
-                pct: Math.min(100, proteinPct),
-                barClass: 'bg-[#C87533]',
-              },
-              {
-                label: 'Calories',
-                value: `${Math.round(totalCalories).toLocaleString('en-GB')}`,
-                target: `${targets.calories.toLocaleString('en-GB')} kcal`,
-                pct: caloriePct,
-                barClass: 'bg-[#9A9DA3]',
-              },
-              {
-                label: 'Carbs',
-                value: macroTotals.carbs.total === null ? '—' : `${macroTotals.carbs.total}`,
-                target: `${targets.carbs}g`,
-                pct:
-                  macroTotals.carbs.total === null
-                    ? 0
-                    : Math.min(100, Math.round((macroTotals.carbs.total / Math.max(1, targets.carbs)) * 100)),
-                barClass: 'bg-[#9A9DA3]',
-              },
-              {
-                label: 'Fat',
-                value: macroTotals.fat.total === null ? '—' : `${macroTotals.fat.total}`,
-                target: `${targets.fat}g`,
-                pct:
-                  macroTotals.fat.total === null
-                    ? 0
-                    : Math.min(100, Math.round((macroTotals.fat.total / Math.max(1, targets.fat)) * 100)),
-                barClass: 'bg-[#9A9DA3]',
-              },
-              {
-                label: 'Fibre',
-                value: macroTotals.fibre.total === null ? '—' : `${macroTotals.fibre.total}`,
-                target: `${targets.fibre}g`,
-                pct:
-                  macroTotals.fibre.total === null
-                    ? 0
-                    : Math.min(100, Math.round((macroTotals.fibre.total / Math.max(1, targets.fibre)) * 100)),
-                barClass: 'bg-[#9A9DA3]',
-              },
-            ].map((m) => (
-              <div key={m.label} className="min-w-0">
-                <span className="text-[0.75rem] font-medium text-[#B5B5B5] leading-none block truncate">
-                  {m.label}
-                </span>
-                <div className="text-[0.75rem] font-semibold text-[#F2F2F0] tabular-nums leading-tight mt-0.5 truncate">
-                  {m.value}
-                  <span className="text-[0.75rem] font-normal text-[#B5B5B5]">/{m.target}</span>
+          <div className="space-y-2.5 pt-2 border-t border-[#26282C]">
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                {
+                  label: 'Protein',
+                  displayValue: `${Math.round(totalProtein).toLocaleString()}g / ${Number(targets.protein).toLocaleString()}g`,
+                  pct: Math.min(100, proteinPct),
+                },
+                {
+                  label: 'Calories',
+                  displayValue: `${Math.round(totalCalories).toLocaleString('en-GB')} / ${targets.calories.toLocaleString('en-GB')} kcal`,
+                  pct: caloriePct,
+                },
+              ].map((m) => (
+                <div key={m.label} className="min-w-0">
+                  <span className="text-[11px] font-medium text-[#B5B5B5] leading-none block">
+                    {m.label}
+                  </span>
+                  <div className="text-[15px] font-semibold text-[#F2F2F0] tabular-nums leading-tight mt-1 whitespace-normal break-words">
+                    {m.displayValue}
+                  </div>
+                  <div className="h-[6px] w-full bg-[#26282C] rounded-full overflow-hidden mt-1.5">
+                    <div className="h-full bg-[#C87533] rounded-full transition-[width] duration-200" style={{ width: `${m.pct}%` }} />
+                  </div>
                 </div>
-                <div className="h-1 w-full bg-[#0E0F10] rounded-full overflow-hidden mt-1">
-                  <div className={cn('h-full rounded-full', m.barClass)} style={{ width: `${m.pct}%` }} />
+              ))}
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#26282C]">
+              {[
+                {
+                  label: 'Carbs',
+                  value: macroTotals.carbs.total === null ? '—' : `${macroTotals.carbs.total}g`,
+                  target: `${targets.carbs}g`,
+                  pct:
+                    macroTotals.carbs.total === null
+                      ? 0
+                      : Math.min(100, Math.round((macroTotals.carbs.total / Math.max(1, targets.carbs)) * 100)),
+                },
+                {
+                  label: 'Fat',
+                  value: macroTotals.fat.total === null ? '—' : `${macroTotals.fat.total}g`,
+                  target: `${targets.fat}g`,
+                  pct:
+                    macroTotals.fat.total === null
+                      ? 0
+                      : Math.min(100, Math.round((macroTotals.fat.total / Math.max(1, targets.fat)) * 100)),
+                },
+                {
+                  label: 'Fibre',
+                  value: macroTotals.fibre.total === null ? '—' : `${macroTotals.fibre.total}g`,
+                  target: `${targets.fibre}g`,
+                  pct:
+                    macroTotals.fibre.total === null
+                      ? 0
+                      : Math.min(100, Math.round((macroTotals.fibre.total / Math.max(1, targets.fibre)) * 100)),
+                },
+              ].map((m) => (
+                <div key={m.label} className="min-w-0">
+                  <span className="text-[11px] font-medium text-[#B5B5B5] leading-none block">
+                    {m.label}
+                  </span>
+                  <div className="text-[13px] sm:text-[15px] font-semibold text-[#F2F2F0] tabular-nums leading-tight mt-0.5 whitespace-normal">
+                    {m.value}
+                    <span className="text-[11px] font-normal text-[#B5B5B5]"> / {m.target}</span>
+                  </div>
+                  <div className="h-[6px] w-full bg-[#26282C] rounded-full overflow-hidden mt-1">
+                    <div className="h-full bg-[#C87533] rounded-full transition-[width] duration-200" style={{ width: `${m.pct}%` }} />
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
           {entries.length > 0 && (

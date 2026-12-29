@@ -588,13 +588,13 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                     {group.items.length} {group.items.length === 1 ? 'session' : 'sessions'}
                   </span>
                 </div>
-                <div className="space-y-2">{group.items.map(renderWorkoutCard)}</div>
+                <div className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">{group.items.map(renderWorkoutCard)}</div>
               </Reveal>
             ))
           )}
         </div>
       ) : (
-        <>
+        <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start lg:space-y-0">
           <Reveal delay={0} className="bg-[#17181A] border border-[#26282C] rounded-[16px] p-4 space-y-2">
             <div className="flex items-center justify-between px-0">
               <div className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">
@@ -883,7 +883,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
               </div>
             )}
           </div>
-        </>
+        </div>
       )}
 
       {shareWorkout && (

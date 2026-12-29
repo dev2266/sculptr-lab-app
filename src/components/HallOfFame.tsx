@@ -185,38 +185,40 @@ export const HallOfFame: React.FC = () => {
           <div className="h-3 w-40 rounded-full bg-[#17181A] border border-[#26282C] animate-pulse" />
           <div className="h-[28px] w-20 rounded-full bg-[#17181A] border border-[#26282C] animate-pulse shrink-0" />
         </div>
-        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
-          <div className="p-3 space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="space-y-1.5">
-                <div className="h-3 w-20 rounded bg-[#26282C] animate-pulse" />
-                <div className="h-4 w-28 rounded bg-[#26282C] animate-pulse" />
+        <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start lg:space-y-0">
+          <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+            <div className="p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="space-y-1.5">
+                  <div className="h-3 w-20 rounded bg-[#26282C] animate-pulse" />
+                  <div className="h-4 w-28 rounded bg-[#26282C] animate-pulse" />
+                </div>
+                <div className="h-6 w-16 rounded bg-[#26282C] animate-pulse" />
               </div>
-              <div className="h-6 w-16 rounded bg-[#26282C] animate-pulse" />
+              <div className="h-2 w-full rounded-full bg-[#26282C] animate-pulse" />
             </div>
-            <div className="h-2 w-full rounded-full bg-[#26282C] animate-pulse" />
-          </div>
-          <div className="grid grid-cols-2 divide-x divide-[#26282C]">
-            <div className="h-[56px] px-3 flex flex-col justify-center gap-1.5">
-              <div className="h-2.5 w-16 rounded bg-[#26282C] animate-pulse" />
-              <div className="h-4 w-12 rounded bg-[#26282C] animate-pulse" />
-            </div>
-            <div className="h-[56px] px-3 flex flex-col justify-center gap-1.5">
-              <div className="h-2.5 w-16 rounded bg-[#26282C] animate-pulse" />
-              <div className="h-4 w-12 rounded bg-[#26282C] animate-pulse" />
-            </div>
-          </div>
-        </div>
-        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
-          {[1, 2, 3, 4, 5].map((idx) => (
-            <div key={idx} className="h-[60px] px-3 flex items-center gap-3">
-              <div className="w-[40px] h-[40px] rounded-[12px] bg-[#26282C] animate-pulse shrink-0" />
-              <div className="flex-1 space-y-1.5 min-w-0">
-                <div className="h-3.5 w-28 rounded bg-[#26282C] animate-pulse" />
-                <div className="h-2.5 w-44 rounded bg-[#26282C] animate-pulse" />
+            <div className="grid grid-cols-2 divide-x divide-[#26282C]">
+              <div className="h-[56px] px-3 flex flex-col justify-center gap-1.5">
+                <div className="h-2.5 w-16 rounded bg-[#26282C] animate-pulse" />
+                <div className="h-4 w-12 rounded bg-[#26282C] animate-pulse" />
+              </div>
+              <div className="h-[56px] px-3 flex flex-col justify-center gap-1.5">
+                <div className="h-2.5 w-16 rounded bg-[#26282C] animate-pulse" />
+                <div className="h-4 w-12 rounded bg-[#26282C] animate-pulse" />
               </div>
             </div>
-          ))}
+          </div>
+          <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+            {[1, 2, 3, 4, 5].map((idx) => (
+              <div key={idx} className="h-[60px] px-3 flex items-center gap-3">
+                <div className="w-[40px] h-[40px] rounded-[12px] bg-[#26282C] animate-pulse shrink-0" />
+                <div className="flex-1 space-y-1.5 min-w-0">
+                  <div className="h-3.5 w-28 rounded bg-[#26282C] animate-pulse" />
+                  <div className="h-2.5 w-44 rounded bg-[#26282C] animate-pulse" />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     );
@@ -238,7 +240,8 @@ export const HallOfFame: React.FC = () => {
         </div>
       </div>
 
-      <Reveal index={0} className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+      <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start lg:space-y-0">
+        <Reveal index={0} className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
         <button
           type="button"
           onClick={() => {
@@ -523,6 +526,7 @@ export const HallOfFame: React.FC = () => {
           ))}
         </div>
       </Reveal>
+      </div>
 
       <MetricSourceSheet source={activeSource} onClose={() => setActiveSource(null)} />
     </div>
