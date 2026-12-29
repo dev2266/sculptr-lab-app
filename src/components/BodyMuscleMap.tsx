@@ -302,7 +302,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
 
     setExpanded(nextExpanded);
 
-    if (!section || !isMobileViewport()) {
+    if (!section) {
       clearHeroInlineStyles();
       return;
     }
@@ -347,7 +347,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
     };
   }, []);
 
-  // Page-wide mobile Home vertical drag gesture (expand 62vh -> 82vh, collapse 82vh -> 62vh)
+  // Home vertical drag gesture (expand 62vh -> 82vh, collapse 82vh -> 62vh) on mobile & desktop hero
   useEffect(() => {
     const getScrollEl = (): HTMLElement | null => {
       if (scrollContainerRef.current) return scrollContainerRef.current;
@@ -428,21 +428,13 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
       const g = verticalGestureRef.current;
       if (!g || g.pointerId !== event.pointerId || g.aborted) return;
 
-      if (!isMobileViewport()) {
-        const wasLocked = g.locked;
-        const startExpanded = g.startExpanded;
-        cleanupVerticalGesture();
-        if (wasLocked) snapHeroTo(startExpanded);
-        return;
-      }
-
       const dx = event.clientX - g.startX;
       const dy = event.clientY - g.startY;
       const absDx = Math.abs(dx);
       const absDy = Math.abs(dy);
 
       if (!g.locked) {
-        if (scrollEl.scrollTop > 0) {
+        if (event.pointerType !== 'mouse' && scrollEl.scrollTop > 0) {
           g.aborted = true;
           cleanupVerticalGesture();
           return;
@@ -538,9 +530,10 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
     };
 
     const onContainerPointerDown = (event: PointerEvent) => {
-      if (!isMobileViewport()) return;
       if (event.pointerType === 'mouse' && event.button !== 0) return;
-      if (scrollEl.scrollTop > 0) return;
+      if (event.pointerType !== 'mouse' && scrollEl.scrollTop > 0) return;
+      const targetNode = event.target instanceof Node ? event.target : null;
+      if (!isMobileViewport() && (!targetNode || !sectionRef.current?.contains(targetNode))) return;
       if (isExcludedDragTarget(event.target)) return;
       if (verticalGestureRef.current) return;
 
@@ -577,7 +570,12 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
 
     // Non-passive touchmove stops native scroll / pull-to-refresh on actionable vertical drags at scrollTop <= 0.
     const onTouchStart = (event: TouchEvent) => {
-      if (!isMobileViewport() || event.touches.length !== 1) {
+      if (event.touches.length !== 1) {
+        touchStateRef.current = null;
+        return;
+      }
+      const targetNode = event.target instanceof Node ? event.target : null;
+      if (!isMobileViewport() && (!targetNode || !sectionRef.current?.contains(targetNode))) {
         touchStateRef.current = null;
         return;
       }
@@ -597,7 +595,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
 
     const onTouchMove = (event: TouchEvent) => {
       const s = touchStateRef.current;
-      if (!s || s.aborted || !isMobileViewport()) return;
+      if (!s || s.aborted) return;
 
       let touch: Touch | null = null;
       for (let i = 0; i < event.touches.length; i++) {
@@ -815,7 +813,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
           'relative w-1/2 h-full shrink-0 flex items-center justify-center bg-black',
           !prefersReducedMotion &&
             'transition-[padding] duration-[280ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]',
-          expanded ? 'pt-2 pb-[120px] max-[374px]:pb-[140px] sm:pt-0 sm:pb-0' : 'pt-0 pb-0'
+          expanded ? 'pt-2 pb-[120px] max-[374px]:pb-[140px]' : 'pt-0 pb-0'
         )}
       >
         <div className="relative z-[2] h-full max-w-full aspect-[600/1352] overflow-hidden bg-black">
@@ -943,10 +941,10 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
       aria-label="Muscle recovery map"
       data-expanded={expanded ? 'true' : 'false'}
       className={cn(
-        'relative w-full min-h-[420px] sm:max-w-2xl sm:mx-auto sm:h-[620px] sm:max-h-none sm:rounded-2xl sm:border sm:border-[#26282C] bg-black overflow-hidden select-none',
+        'relative w-full min-h-[420px] sm:max-w-2xl sm:mx-auto sm:rounded-2xl sm:border sm:border-[#26282C] bg-black overflow-hidden select-none',
         !prefersReducedMotion &&
           'transition-[height] duration-[280ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]',
-        expanded ? 'h-[82vh] max-h-[100dvh]' : 'h-[62vh] max-h-[640px]'
+        expanded ? 'h-[82vh] max-h-[100dvh]' : 'h-[62vh]'
       )}
     >
       <div
@@ -973,7 +971,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
             !prefersReducedMotion &&
               'transition-[height,opacity] duration-[280ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]',
             expanded
-              ? 'h-32 from-black/85 via-black/30 to-transparent sm:h-40 sm:from-black/90 sm:via-black/50'
+              ? 'h-32 from-black/85 via-black/30 to-transparent'
               : 'h-40 from-black/90 via-black/50 to-transparent'
           )}
         />

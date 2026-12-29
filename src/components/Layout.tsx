@@ -121,7 +121,7 @@ export const Layout: React.FC<LayoutProps> = ({
       ref={scrollContainerRef}
       className={cn(
         'flex flex-col h-[100dvh] bg-[#0E0F10] text-[#F2F2F0] relative overflow-y-auto no-scrollbar',
-        isHome && 'overscroll-y-contain sm:overscroll-y-auto',
+        isHome && 'overscroll-y-contain',
         activeTab === 'training' && 'scroll-pt-[128px]'
       )}
     >
