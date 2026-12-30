@@ -232,7 +232,7 @@ input[type="number"] {
   animation: pulse 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-/* Home BodyMuscleMap hero explicit-path multicolour silhouette sweep (9s linear loop) */
+/* Home BodyMuscleMap hero explicit-path multicolour silhouette sweep (14s linear loop) */
 @keyframes silhouetteSweepArc0 {
   from {
     stroke-dashoffset: 0;
@@ -274,19 +274,19 @@ input[type="number"] {
 }
 
 .hero-silhouette-sweep-arc-0 {
-  animation: silhouetteSweepArc0 9s linear infinite;
+  animation: silhouetteSweepArc0 14s linear infinite;
 }
 
 .hero-silhouette-sweep-arc-1 {
-  animation: silhouetteSweepArc1 9s linear infinite;
+  animation: silhouetteSweepArc1 14s linear infinite;
 }
 
 .hero-silhouette-sweep-arc-2 {
-  animation: silhouetteSweepArc2 9s linear infinite;
+  animation: silhouetteSweepArc2 14s linear infinite;
 }
 
 .hero-silhouette-sweep-arc-3 {
-  animation: silhouetteSweepArc3 9s linear infinite;
+  animation: silhouetteSweepArc3 14s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

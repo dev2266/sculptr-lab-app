@@ -910,7 +910,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                 vectorEffect="non-scaling-stroke"
               />
 
-              {/* Contiguous overlapping multicolour travelling segment (9s linear infinite) */}
+              {/* Contiguous overlapping multicolour travelling segment (14s linear infinite) */}
               {/* Outer soft neon halo sub-arcs */}
               <path
                 d={contourPath}
