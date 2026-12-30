@@ -232,61 +232,19 @@ input[type="number"] {
   animation: pulse 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-/* Home BodyMuscleMap hero explicit-path multicolour silhouette sweep (14s linear loop) */
-@keyframes silhouetteSweepArc0 {
+/* Home BodyMuscleMap hero whole-outline multicolour rim pulse */
+@keyframes heroSilhouettePulse {
   from {
-    stroke-dashoffset: 0;
+    opacity: 0.75;
   }
   to {
-    stroke-dashoffset: -1000;
+    opacity: 1;
   }
 }
 
-@keyframes silhouetteSweepArc1 {
-  from {
-    stroke-dashoffset: -45;
-  }
-  to {
-    stroke-dashoffset: -1045;
-  }
-}
-
-@keyframes silhouetteSweepArc2 {
-  from {
-    stroke-dashoffset: -90;
-  }
-  to {
-    stroke-dashoffset: -1090;
-  }
-}
-
-@keyframes silhouetteSweepArc3 {
-  from {
-    stroke-dashoffset: -135;
-  }
-  to {
-    stroke-dashoffset: -1135;
-  }
-}
-
-.hero-silhouette-sweep-stroke {
-  will-change: stroke-dashoffset;
-}
-
-.hero-silhouette-sweep-arc-0 {
-  animation: silhouetteSweepArc0 14s linear infinite;
-}
-
-.hero-silhouette-sweep-arc-1 {
-  animation: silhouetteSweepArc1 14s linear infinite;
-}
-
-.hero-silhouette-sweep-arc-2 {
-  animation: silhouetteSweepArc2 14s linear infinite;
-}
-
-.hero-silhouette-sweep-arc-3 {
-  animation: silhouetteSweepArc3 14s linear infinite;
+.hero-silhouette-rim {
+  will-change: opacity;
+  animation: heroSilhouettePulse 4s ease-in-out infinite alternate;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -307,9 +265,9 @@ input[type="number"] {
     opacity: 1 !important;
   }
 
-  .hero-silhouette-sweep-stroke {
+  .hero-silhouette-rim {
     animation: none !important;
-    opacity: 0 !important;
+    opacity: 0.9 !important;
   }
 }
 

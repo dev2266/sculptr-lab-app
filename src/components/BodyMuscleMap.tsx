@@ -842,11 +842,11 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
             viewBox={viewBox}
             preserveAspectRatio="xMidYMid meet"
             aria-hidden="true"
-            className="absolute inset-0 w-full h-full z-[5] pointer-events-none"
+            className="hero-silhouette-rim absolute inset-0 w-full h-full z-[5] pointer-events-none"
           >
             <defs>
               <linearGradient
-                id={`hero-silhouette-base-grad-${slideView}`}
+                id={`hero-silhouette-rim-grad-${slideView}`}
                 x1="0%"
                 y1="0%"
                 x2="100%"
@@ -858,25 +858,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                 <stop offset="100%" stopColor="#E08238" />
               </linearGradient>
               <filter
-                id={`hero-silhouette-aura-${slideView}`}
-                x="-8%"
-                y="-8%"
-                width="116%"
-                height="116%"
-              >
-                <feGaussianBlur stdDeviation="4" />
-              </filter>
-              <filter
-                id={`hero-silhouette-halo-${slideView}`}
-                x="-10%"
-                y="-10%"
-                width="120%"
-                height="120%"
-              >
-                <feGaussianBlur stdDeviation="6" />
-              </filter>
-              <filter
-                id={`hero-silhouette-core-soft-${slideView}`}
+                id={`hero-silhouette-glow-${slideView}`}
                 x="-4%"
                 y="-4%"
                 width="108%"
@@ -886,121 +868,22 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
               </filter>
             </defs>
             <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-              {/* Constant subtle multicolour rim (copper/orange -> magenta/violet -> cyan/teal -> copper/orange) */}
+              {/* Soft narrow multicolour halo */}
               <path
                 d={contourPath}
-                stroke={`url(#hero-silhouette-base-grad-${slideView})`}
-                strokeWidth={5.5}
-                strokeOpacity={0.32}
+                stroke={`url(#hero-silhouette-rim-grad-${slideView})`}
+                strokeWidth={2.75}
+                strokeOpacity={0.26}
                 vectorEffect="non-scaling-stroke"
-                filter={`url(#hero-silhouette-aura-${slideView})`}
+                filter={`url(#hero-silhouette-glow-${slideView})`}
               />
+              {/* Crisp thin multicolour core rim */}
               <path
                 d={contourPath}
-                stroke={`url(#hero-silhouette-base-grad-${slideView})`}
-                strokeWidth={2.4}
-                strokeOpacity={0.42}
-                vectorEffect="non-scaling-stroke"
-              />
-              <path
-                d={contourPath}
-                stroke={`url(#hero-silhouette-base-grad-${slideView})`}
-                strokeWidth={1.2}
-                strokeOpacity={0.6}
-                vectorEffect="non-scaling-stroke"
-              />
-
-              {/* Contiguous overlapping multicolour travelling segment (14s linear infinite) */}
-              {/* Outer soft neon halo sub-arcs */}
-              <path
-                d={contourPath}
-                pathLength={1000}
-                stroke="#F08A38"
-                strokeWidth={7}
-                strokeOpacity={0.55}
-                strokeDasharray="85 915"
-                vectorEffect="non-scaling-stroke"
-                filter={`url(#hero-silhouette-halo-${slideView})`}
-                className="hero-silhouette-sweep-stroke hero-silhouette-sweep-arc-0"
-              />
-              <path
-                d={contourPath}
-                pathLength={1000}
-                stroke="#22D3EE"
-                strokeWidth={7}
-                strokeOpacity={0.55}
-                strokeDasharray="85 915"
-                vectorEffect="non-scaling-stroke"
-                filter={`url(#hero-silhouette-halo-${slideView})`}
-                className="hero-silhouette-sweep-stroke hero-silhouette-sweep-arc-1"
-              />
-              <path
-                d={contourPath}
-                pathLength={1000}
-                stroke="#D946EF"
-                strokeWidth={7}
-                strokeOpacity={0.55}
-                strokeDasharray="85 915"
-                vectorEffect="non-scaling-stroke"
-                filter={`url(#hero-silhouette-halo-${slideView})`}
-                className="hero-silhouette-sweep-stroke hero-silhouette-sweep-arc-2"
-              />
-              <path
-                d={contourPath}
-                pathLength={1000}
-                stroke="#FF9A3C"
-                strokeWidth={7}
-                strokeOpacity={0.55}
-                strokeDasharray="80 920"
-                vectorEffect="non-scaling-stroke"
-                filter={`url(#hero-silhouette-halo-${slideView})`}
-                className="hero-silhouette-sweep-stroke hero-silhouette-sweep-arc-3"
-              />
-
-              {/* Bright feathered neon core sub-arcs */}
-              <path
-                d={contourPath}
-                pathLength={1000}
-                stroke="#FFB86C"
-                strokeWidth={2.2}
-                strokeOpacity={0.85}
-                strokeDasharray="85 915"
-                vectorEffect="non-scaling-stroke"
-                filter={`url(#hero-silhouette-core-soft-${slideView})`}
-                className="hero-silhouette-sweep-stroke hero-silhouette-sweep-arc-0"
-              />
-              <path
-                d={contourPath}
-                pathLength={1000}
-                stroke="#38E2F4"
-                strokeWidth={2.2}
-                strokeOpacity={0.88}
-                strokeDasharray="85 915"
-                vectorEffect="non-scaling-stroke"
-                filter={`url(#hero-silhouette-core-soft-${slideView})`}
-                className="hero-silhouette-sweep-stroke hero-silhouette-sweep-arc-1"
-              />
-              <path
-                d={contourPath}
-                pathLength={1000}
-                stroke="#EC5CE8"
-                strokeWidth={2.2}
-                strokeOpacity={0.88}
-                strokeDasharray="85 915"
-                vectorEffect="non-scaling-stroke"
-                filter={`url(#hero-silhouette-core-soft-${slideView})`}
-                className="hero-silhouette-sweep-stroke hero-silhouette-sweep-arc-2"
-              />
-              <path
-                d={contourPath}
-                pathLength={1000}
-                stroke="#FFC880"
-                strokeWidth={2.2}
+                stroke={`url(#hero-silhouette-rim-grad-${slideView})`}
+                strokeWidth={1.25}
                 strokeOpacity={0.9}
-                strokeDasharray="80 920"
                 vectorEffect="non-scaling-stroke"
-                filter={`url(#hero-silhouette-core-soft-${slideView})`}
-                className="hero-silhouette-sweep-stroke hero-silhouette-sweep-arc-3"
               />
             </g>
           </svg>
