@@ -837,15 +837,15 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
             viewBox={viewBox}
             preserveAspectRatio="xMidYMid meet"
             aria-hidden="true"
-            className="hero-silhouette-rim absolute inset-0 w-full h-full z-[5] pointer-events-none"
+            className="hero-silhouette-base absolute inset-0 w-full h-full z-[5] pointer-events-none"
           >
             <defs>
               <filter
-                id={`hero-silhouette-rim-${slideView}`}
+                id={`hero-silhouette-base-${slideView}`}
                 filterUnits="userSpaceOnUse"
-                x="-30"
-                y="-30"
-                width="1260"
+                x={slideView === 'front' ? -20 : 580}
+                y="-20"
+                width="640"
                 height="1392"
                 colorInterpolationFilters="sRGB"
               >
@@ -856,28 +856,34 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                 <feMorphology operator="dilate" radius="2" in="thresh" result="closedA" />
                 <feMorphology operator="erode" radius="2" in="closedA" result="bodyAlpha" />
 
-                <feGaussianBlur stdDeviation="2.2" in="bodyAlpha" result="blurTight" />
-                <feFlood floodColor="#FFB05C" floodOpacity="0.72" result="colTight" />
+                <feMorphology operator="dilate" radius="1.2" in="bodyAlpha" result="coreSeed" />
+                <feGaussianBlur stdDeviation="1.4" in="coreSeed" result="blurCore" />
+                <feFlood floodColor="#FFCC7A" floodOpacity="1" result="colCore" />
+                <feComposite in="colCore" in2="blurCore" operator="in" result="glowCore" />
+
+                <feGaussianBlur stdDeviation="3.5" in="bodyAlpha" result="blurTight" />
+                <feFlood floodColor="#FF9A3C" floodOpacity="0.95" result="colTight" />
                 <feComposite in="colTight" in2="blurTight" operator="in" result="glowTight" />
 
-                <feGaussianBlur stdDeviation="7" in="bodyAlpha" result="blurMed" />
-                <feFlood floodColor="#D67834" floodOpacity="0.42" result="colMed" />
+                <feGaussianBlur stdDeviation="8" in="bodyAlpha" result="blurMed" />
+                <feFlood floodColor="#E46F24" floodOpacity="0.65" result="colMed" />
                 <feComposite in="colMed" in2="blurMed" operator="in" result="glowMed" />
 
-                <feGaussianBlur stdDeviation="16" in="bodyAlpha" result="blurOuter" />
-                <feFlood floodColor="#A04A1C" floodOpacity="0.24" result="colOuter" />
+                <feGaussianBlur stdDeviation="15" in="bodyAlpha" result="blurOuter" />
+                <feFlood floodColor="#A84A16" floodOpacity="0.38" result="colOuter" />
                 <feComposite in="colOuter" in2="blurOuter" operator="in" result="glowOuter" />
 
                 <feMerge result="glowMerged">
                   <feMergeNode in="glowOuter" />
                   <feMergeNode in="glowMed" />
                   <feMergeNode in="glowTight" />
+                  <feMergeNode in="glowCore" />
                 </feMerge>
 
                 <feComposite in="glowMerged" in2="bodyAlpha" operator="out" />
               </filter>
             </defs>
-            <g filter={`url(#hero-silhouette-rim-${slideView})`}>
+            <g filter={`url(#hero-silhouette-base-${slideView})`}>
               <image
                 href="/media/body-os-front-back.jpg"
                 x="0"
@@ -887,8 +893,69 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                 preserveAspectRatio="none"
               />
               {/* Bridge dark fabric shadow creases inside the shorts so glow never leaks interior holes */}
-              <path d="M266,763 H372 V783 Q320,786 266,783 Z" fill="#666666" />
-              <path d="M775,743 H960 V784 Q884,789 775,784 Z" fill="#666666" />
+              <path d="M266,763 H372 V786 Q320,788 266,785 Z" fill="#666666" />
+              <path d="M775,743 H960 V786 Q884,791 775,786 Z" fill="#666666" />
+            </g>
+          </svg>
+
+          <svg
+            viewBox={viewBox}
+            preserveAspectRatio="xMidYMid meet"
+            aria-hidden="true"
+            className="hero-silhouette-sweep absolute inset-0 w-full h-full z-[6] pointer-events-none"
+          >
+            <defs>
+              <filter
+                id={`hero-silhouette-sweep-${slideView}`}
+                filterUnits="userSpaceOnUse"
+                x={slideView === 'front' ? -20 : 580}
+                y="-20"
+                width="640"
+                height="1392"
+                colorInterpolationFilters="sRGB"
+              >
+                <feColorMatrix type="luminanceToAlpha" in="SourceGraphic" result="lum" />
+                <feComponentTransfer in="lum" result="thresh">
+                  <feFuncA type="linear" slope="50" intercept="-1.38" />
+                </feComponentTransfer>
+                <feMorphology operator="dilate" radius="2" in="thresh" result="closedA" />
+                <feMorphology operator="erode" radius="2" in="closedA" result="bodyAlpha" />
+
+                <feMorphology operator="dilate" radius="1.5" in="bodyAlpha" result="sweepSeed" />
+                <feGaussianBlur stdDeviation="1.4" in="sweepSeed" result="blurCore" />
+                <feFlood floodColor="#FFE0A6" floodOpacity="1" result="colCore" />
+                <feComposite in="colCore" in2="blurCore" operator="in" result="glowCore" />
+
+                <feMorphology operator="dilate" radius="1.2" in="bodyAlpha" result="tightSeed" />
+                <feGaussianBlur stdDeviation="3.5" in="tightSeed" result="blurTight" />
+                <feFlood floodColor="#FFB05C" floodOpacity="0.95" result="colTight" />
+                <feComposite in="colTight" in2="blurTight" operator="in" result="glowTight" />
+
+                <feGaussianBlur stdDeviation="9" in="bodyAlpha" result="blurOuter" />
+                <feFlood floodColor="#FF8A2B" floodOpacity="0.6" result="colOuter" />
+                <feComposite in="colOuter" in2="blurOuter" operator="in" result="glowOuter" />
+
+                <feMerge result="glowMerged">
+                  <feMergeNode in="glowOuter" />
+                  <feMergeNode in="glowTight" />
+                  <feMergeNode in="glowCore" />
+                </feMerge>
+
+                <feComposite in="glowMerged" in2="bodyAlpha" operator="out" />
+              </filter>
+            </defs>
+            <g filter={`url(#hero-silhouette-sweep-${slideView})`}>
+              <image
+                href="/media/body-os-front-back.jpg"
+                x="0"
+                y="0"
+                width="1200"
+                height="1352"
+                preserveAspectRatio="none"
+              />
+              {/* Bridge dark fabric shadow creases inside the shorts so glow never leaks interior holes */}
+              <path d="M266,763 H372 V786 Q320,788 266,785 Z" fill="#666666" />
+              <path d="M775,743 H960 V786 Q884,791 775,786 Z" fill="#666666" />
             </g>
           </svg>
 
