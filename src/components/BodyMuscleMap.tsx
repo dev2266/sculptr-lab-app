@@ -941,7 +941,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
       aria-label="Muscle recovery map"
       data-expanded={expanded ? 'true' : 'false'}
       className={cn(
-        'relative w-full min-h-[420px] sm:max-w-2xl sm:mx-auto sm:rounded-2xl sm:border sm:border-[#26282C] bg-black overflow-hidden select-none',
+        'hero-copper-frame relative w-full min-h-[420px] sm:max-w-2xl sm:mx-auto sm:rounded-2xl sm:border sm:border-transparent bg-black select-none',
         !prefersReducedMotion &&
           'transition-[height] duration-[280ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]',
         expanded ? 'h-[82vh] max-h-[100dvh]' : 'h-[62vh]'
@@ -955,7 +955,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
         onPointerCancel={handlePointerCancel}
         onLostPointerCapture={handlePointerCancel}
         className={cn(
-          'relative w-full h-full bg-black overflow-hidden touch-pan-y overscroll-y-contain select-none',
+          'relative w-full h-full rounded-[inherit] bg-black overflow-hidden touch-pan-y overscroll-y-contain select-none',
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         )}
       >
@@ -1156,6 +1156,9 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
           </div>
         )}
       </div>
+      {/* Luminous 1px copper border + subtle inner inset highlight above media/scrims (z-10) and below labels/controls (z-20/z-30) */}
+      <div aria-hidden="true" className="hero-copper-inner-glow z-[15]" />
+      <div aria-hidden="true" className="hero-copper-border z-[15]" />
     </section>
   );
 };
