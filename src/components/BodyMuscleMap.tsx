@@ -852,10 +852,10 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                 x2="100%"
                 y2="100%"
               >
-                <stop offset="0%" stopColor="#E08238" />
-                <stop offset="33%" stopColor="#C84BC9" />
-                <stop offset="66%" stopColor="#26C6DA" />
-                <stop offset="100%" stopColor="#E08238" />
+                <stop offset="0%" stopColor="#D98A4B" />
+                <stop offset="33%" stopColor="#B85CC4" />
+                <stop offset="66%" stopColor="#3BB8C4" />
+                <stop offset="100%" stopColor="#D98A4B" />
               </linearGradient>
               <filter
                 id={`hero-silhouette-glow-${slideView}`}
@@ -864,7 +864,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                 width="108%"
                 height="108%"
               >
-                <feGaussianBlur stdDeviation="1.1" />
+                <feGaussianBlur stdDeviation="0.8" />
               </filter>
             </defs>
             <g fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -872,8 +872,8 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
               <path
                 d={contourPath}
                 stroke={`url(#hero-silhouette-rim-grad-${slideView})`}
-                strokeWidth={2.75}
-                strokeOpacity={0.26}
+                strokeWidth={4}
+                strokeOpacity={0.18}
                 vectorEffect="non-scaling-stroke"
                 filter={`url(#hero-silhouette-glow-${slideView})`}
               />
@@ -881,8 +881,8 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
               <path
                 d={contourPath}
                 stroke={`url(#hero-silhouette-rim-grad-${slideView})`}
-                strokeWidth={1.25}
-                strokeOpacity={0.9}
+                strokeWidth={1}
+                strokeOpacity={0.8}
                 vectorEffect="non-scaling-stroke"
               />
             </g>

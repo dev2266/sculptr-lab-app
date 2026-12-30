@@ -235,7 +235,7 @@ input[type="number"] {
 /* Home BodyMuscleMap hero whole-outline multicolour rim pulse */
 @keyframes heroSilhouettePulse {
   from {
-    opacity: 0.75;
+    opacity: 0.85;
   }
   to {
     opacity: 1;
@@ -244,7 +244,7 @@ input[type="number"] {
 
 .hero-silhouette-rim {
   will-change: opacity;
-  animation: heroSilhouettePulse 4s ease-in-out infinite alternate;
+  animation: heroSilhouettePulse 3s ease-in-out infinite alternate;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -267,7 +267,7 @@ input[type="number"] {
 
   .hero-silhouette-rim {
     animation: none !important;
-    opacity: 0.9 !important;
+    opacity: 0.85 !important;
   }
 }
 
