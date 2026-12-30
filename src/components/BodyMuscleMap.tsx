@@ -22,6 +22,10 @@ interface BodyMuscleMapProps {
 
 const VIEWBOX_HALF_WIDTH = 600;
 const VIEWBOX_HEIGHT = 1352;
+const FRONT_CONTOUR_PATH =
+  'M313,112 L330,112 L347,117 L359,126 L371,142 L373,142 L377,161 L376,190 L384,190 L386,202 L378,229 L369,235 L364,264 L364,282 L367,287 L389,302 L403,307 L431,322 L441,322 L450,329 L464,334 L478,346 L488,366 L497,402 L494,439 L503,462 L505,463 L510,508 L515,525 L530,558 L538,599 L547,693 L552,710 L552,732 L560,775 L560,783 L554,797 L549,819 L532,835 L518,844 L512,841 L510,832 L513,825 L517,822 L515,817 L521,809 L526,808 L532,796 L530,778 L520,771 L517,790 L513,800 L504,802 L500,798 L501,784 L504,775 L505,746 L517,724 L515,710 L512,702 L510,703 L511,699 L503,679 L483,641 L473,617 L461,568 L461,546 L453,529 L439,488 L437,488 L433,506 L423,532 L420,567 L427,607 L424,629 L428,637 L430,653 L436,673 L439,704 L447,750 L450,802 L448,805 L449,833 L445,886 L440,917 L430,952 L429,962 L430,984 L428,1011 L438,1065 L439,1103 L419,1218 L417,1251 L420,1262 L418,1280 L432,1307 L449,1324 L455,1335 L454,1343 L447,1349 L441,1351 L394,1351 L384,1340 L384,1323 L375,1319 L370,1311 L370,1299 L373,1291 L373,1273 L370,1260 L376,1237 L376,1218 L368,1169 L367,1150 L358,1121 L356,1103 L363,1033 L353,1005 L350,990 L345,952 L343,910 L329,842 L330,820 L336,800 L335,786 L322,782 L308,786 L308,800 L314,820 L312,856 L300,913 L299,943 L293,992 L281,1030 L281,1045 L287,1090 L287,1109 L283,1130 L277,1147 L268,1218 L268,1237 L273,1256 L273,1268 L270,1274 L270,1288 L274,1301 L273,1314 L266,1321 L260,1323 L259,1341 L250,1351 L202,1351 L190,1345 L189,1342 L190,1331 L198,1319 L213,1305 L225,1281 L223,1264 L226,1255 L224,1214 L215,1170 L204,1097 L206,1063 L215,1014 L214,955 L205,925 L199,891 L195,848 L195,804 L193,802 L196,750 L205,697 L208,666 L213,652 L215,635 L218,633 L219,627 L217,597 L224,565 L221,533 L213,513 L207,488 L204,488 L192,526 L183,546 L183,565 L169,624 L145,670 L128,713 L127,725 L136,739 L139,750 L139,773 L142,780 L144,797 L140,802 L134,802 L130,798 L123,772 L114,778 L111,791 L113,801 L118,808 L126,811 L128,814 L129,820 L127,822 L134,830 L132,841 L129,844 L125,843 L112,835 L95,819 L89,794 L84,785 L84,774 L92,727 L91,713 L96,695 L104,607 L113,559 L130,521 L136,493 L137,472 L150,437 L147,422 L147,399 L152,375 L159,358 L172,339 L185,331 L195,328 L199,324 L216,321 L220,317 L263,298 L279,284 L279,252 L275,244 L274,233 L267,230 L262,220 L257,197 L261,189 L268,191 L266,176 L267,158 L274,138 L291,121 Z';
+const BACK_CONTOUR_PATH =
+  'M870,112 L886,112 L897,115 L914,124 L925,138 L931,150 L933,164 L932,190 L936,188 L942,190 L942,203 L933,230 L925,234 L925,242 L920,262 L921,280 L935,291 L983,314 L985,317 L1002,321 L1011,328 L1025,334 L1038,349 L1049,374 L1054,396 L1054,419 L1051,435 L1063,468 L1065,496 L1070,520 L1081,543 L1089,575 L1097,636 L1100,690 L1105,712 L1104,728 L1112,774 L1112,781 L1106,794 L1101,815 L1084,833 L1070,842 L1066,840 L1065,827 L1070,823 L1070,815 L1076,811 L1082,801 L1083,790 L1081,775 L1073,771 L1066,795 L1062,798 L1056,798 L1053,795 L1059,742 L1069,726 L1067,708 L1058,683 L1028,617 L1018,570 L1018,551 L1004,513 L997,480 L994,481 L992,494 L982,522 L977,553 L977,572 L983,607 L980,633 L983,636 L992,677 L995,711 L1003,759 L1005,802 L1003,804 L1004,832 L1000,886 L994,922 L985,958 L986,1027 L995,1067 L997,1113 L988,1174 L978,1224 L974,1270 L978,1295 L990,1304 L995,1304 L998,1308 L1003,1309 L1006,1316 L1000,1329 L982,1336 L967,1347 L959,1349 L939,1349 L933,1347 L927,1338 L929,1294 L926,1283 L926,1273 L932,1253 L932,1221 L925,1187 L922,1154 L913,1122 L913,1092 L919,1039 L906,993 L901,956 L899,911 L889,867 L889,835 L892,816 L900,796 L898,786 L884,783 L868,786 L866,796 L870,816 L870,835 L866,865 L856,908 L854,951 L849,991 L843,1017 L836,1036 L836,1050 L842,1093 L842,1120 L832,1159 L822,1230 L823,1258 L828,1273 L828,1284 L825,1294 L827,1339 L825,1344 L818,1348 L791,1348 L785,1346 L776,1338 L755,1329 L749,1317 L750,1310 L753,1307 L757,1308 L760,1303 L765,1304 L768,1300 L775,1297 L778,1292 L777,1285 L780,1275 L778,1232 L770,1193 L758,1113 L758,1080 L769,1025 L769,954 L756,895 L752,856 L752,804 L750,802 L753,746 L761,699 L762,680 L765,664 L769,655 L771,638 L775,633 L772,602 L778,573 L778,556 L774,526 L761,487 L761,481 L759,481 L749,520 L738,547 L737,570 L729,609 L719,637 L695,688 L687,714 L686,724 L697,742 L699,751 L699,770 L703,782 L703,796 L701,798 L694,798 L690,794 L683,771 L675,775 L673,791 L674,801 L679,811 L686,817 L686,823 L691,830 L690,840 L684,841 L679,836 L671,833 L656,817 L644,779 L651,732 L651,710 L656,687 L659,622 L665,589 L665,578 L668,561 L684,521 L688,505 L693,459 L695,458 L704,434 L701,417 L701,398 L709,367 L716,350 L731,333 L746,327 L754,321 L770,317 L785,307 L820,291 L834,280 L835,261 L830,243 L830,234 L821,229 L817,220 L812,199 L813,190 L819,187 L823,190 L822,164 L824,151 L830,137 L848,120 Z';
 const DIVIDER_STROKE = 'rgba(0,0,0,0.55)';
 const HORIZONTAL_LOCK_PX = 10;
 const VERTICAL_LOCK_PX = 12;
@@ -792,6 +796,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
   const renderSlide = (slideView: MapView) => {
     const faces = slideView === 'front' ? frontFaces : backFaces;
     const dividers = slideView === 'front' ? frontDividers : backDividers;
+    const contourPath = slideView === 'front' ? FRONT_CONTOUR_PATH : BACK_CONTOUR_PATH;
     const viewBox =
       slideView === 'front'
         ? `0 0 ${VIEWBOX_HALF_WIDTH} ${VIEWBOX_HEIGHT}`
@@ -837,125 +842,74 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
             viewBox={viewBox}
             preserveAspectRatio="xMidYMid meet"
             aria-hidden="true"
-            className="hero-silhouette-base absolute inset-0 w-full h-full z-[5] pointer-events-none"
+            className="absolute inset-0 w-full h-full z-[5] pointer-events-none"
           >
             <defs>
               <filter
-                id={`hero-silhouette-base-${slideView}`}
-                filterUnits="userSpaceOnUse"
-                x={slideView === 'front' ? -20 : 580}
-                y="-20"
-                width="640"
-                height="1392"
-                colorInterpolationFilters="sRGB"
+                id={`hero-silhouette-aura-${slideView}`}
+                x="-8%"
+                y="-8%"
+                width="116%"
+                height="116%"
               >
-                <feColorMatrix type="luminanceToAlpha" in="SourceGraphic" result="lum" />
-                <feComponentTransfer in="lum" result="thresh">
-                  <feFuncA type="linear" slope="50" intercept="-1.38" />
-                </feComponentTransfer>
-                <feMorphology operator="dilate" radius="2" in="thresh" result="closedA" />
-                <feMorphology operator="erode" radius="2" in="closedA" result="bodyAlpha" />
-
-                <feMorphology operator="dilate" radius="1.2" in="bodyAlpha" result="coreSeed" />
-                <feGaussianBlur stdDeviation="1.4" in="coreSeed" result="blurCore" />
-                <feFlood floodColor="#FFCC7A" floodOpacity="1" result="colCore" />
-                <feComposite in="colCore" in2="blurCore" operator="in" result="glowCore" />
-
-                <feGaussianBlur stdDeviation="3.5" in="bodyAlpha" result="blurTight" />
-                <feFlood floodColor="#FF9A3C" floodOpacity="0.95" result="colTight" />
-                <feComposite in="colTight" in2="blurTight" operator="in" result="glowTight" />
-
-                <feGaussianBlur stdDeviation="8" in="bodyAlpha" result="blurMed" />
-                <feFlood floodColor="#E46F24" floodOpacity="0.65" result="colMed" />
-                <feComposite in="colMed" in2="blurMed" operator="in" result="glowMed" />
-
-                <feGaussianBlur stdDeviation="15" in="bodyAlpha" result="blurOuter" />
-                <feFlood floodColor="#A84A16" floodOpacity="0.38" result="colOuter" />
-                <feComposite in="colOuter" in2="blurOuter" operator="in" result="glowOuter" />
-
-                <feMerge result="glowMerged">
-                  <feMergeNode in="glowOuter" />
-                  <feMergeNode in="glowMed" />
-                  <feMergeNode in="glowTight" />
-                  <feMergeNode in="glowCore" />
-                </feMerge>
-
-                <feComposite in="glowMerged" in2="bodyAlpha" operator="out" />
+                <feGaussianBlur stdDeviation="4" />
               </filter>
             </defs>
-            <g filter={`url(#hero-silhouette-base-${slideView})`}>
-              <image
-                href="/media/body-os-front-back.jpg"
-                x="0"
-                y="0"
-                width="1200"
-                height="1352"
-                preserveAspectRatio="none"
+            <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+              {/* Constant uniform copper aura + crisp core rim derived strictly from traced contour geometry */}
+              <path
+                d={contourPath}
+                stroke="#A84A16"
+                strokeWidth={8}
+                strokeOpacity={0.45}
+                vectorEffect="non-scaling-stroke"
+                filter={`url(#hero-silhouette-aura-${slideView})`}
               />
-              {/* Bridge dark fabric shadow creases inside the shorts so glow never leaks interior holes */}
-              <path d="M266,763 H372 V786 Q320,788 266,785 Z" fill="#666666" />
-              <path d="M775,743 H960 V786 Q884,791 775,786 Z" fill="#666666" />
-            </g>
-          </svg>
-
-          <svg
-            viewBox={viewBox}
-            preserveAspectRatio="xMidYMid meet"
-            aria-hidden="true"
-            className="hero-silhouette-sweep absolute inset-0 w-full h-full z-[6] pointer-events-none"
-          >
-            <defs>
-              <filter
-                id={`hero-silhouette-sweep-${slideView}`}
-                filterUnits="userSpaceOnUse"
-                x={slideView === 'front' ? -20 : 580}
-                y="-20"
-                width="640"
-                height="1392"
-                colorInterpolationFilters="sRGB"
-              >
-                <feColorMatrix type="luminanceToAlpha" in="SourceGraphic" result="lum" />
-                <feComponentTransfer in="lum" result="thresh">
-                  <feFuncA type="linear" slope="50" intercept="-1.38" />
-                </feComponentTransfer>
-                <feMorphology operator="dilate" radius="2" in="thresh" result="closedA" />
-                <feMorphology operator="erode" radius="2" in="closedA" result="bodyAlpha" />
-
-                <feMorphology operator="dilate" radius="1.5" in="bodyAlpha" result="sweepSeed" />
-                <feGaussianBlur stdDeviation="1.4" in="sweepSeed" result="blurCore" />
-                <feFlood floodColor="#FFE0A6" floodOpacity="1" result="colCore" />
-                <feComposite in="colCore" in2="blurCore" operator="in" result="glowCore" />
-
-                <feMorphology operator="dilate" radius="1.2" in="bodyAlpha" result="tightSeed" />
-                <feGaussianBlur stdDeviation="3.5" in="tightSeed" result="blurTight" />
-                <feFlood floodColor="#FFB05C" floodOpacity="0.95" result="colTight" />
-                <feComposite in="colTight" in2="blurTight" operator="in" result="glowTight" />
-
-                <feGaussianBlur stdDeviation="9" in="bodyAlpha" result="blurOuter" />
-                <feFlood floodColor="#FF8A2B" floodOpacity="0.6" result="colOuter" />
-                <feComposite in="colOuter" in2="blurOuter" operator="in" result="glowOuter" />
-
-                <feMerge result="glowMerged">
-                  <feMergeNode in="glowOuter" />
-                  <feMergeNode in="glowTight" />
-                  <feMergeNode in="glowCore" />
-                </feMerge>
-
-                <feComposite in="glowMerged" in2="bodyAlpha" operator="out" />
-              </filter>
-            </defs>
-            <g filter={`url(#hero-silhouette-sweep-${slideView})`}>
-              <image
-                href="/media/body-os-front-back.jpg"
-                x="0"
-                y="0"
-                width="1200"
-                height="1352"
-                preserveAspectRatio="none"
+              <path
+                d={contourPath}
+                stroke="#E46F24"
+                strokeWidth={4.5}
+                strokeOpacity={0.7}
+                vectorEffect="non-scaling-stroke"
+                filter={`url(#hero-silhouette-aura-${slideView})`}
               />
-              {/* Bridge dark fabric shadow creases inside the shorts so glow never leaks interior holes */}
-              <path d="M266,763 H372 V786 Q320,788 266,785 Z" fill="#666666" />
-              <path d="M775,743 H960 V786 Q884,791 775,786 Z" fill="#666666" />
+              <path
+                d={contourPath}
+                stroke="#FF9A3C"
+                strokeWidth={3}
+                strokeOpacity={0.85}
+                vectorEffect="non-scaling-stroke"
+              />
+              <path
+                d={contourPath}
+                stroke="#FFD08A"
+                strokeWidth={1.6}
+                strokeOpacity={1}
+                vectorEffect="non-scaling-stroke"
+              />
+
+              {/* Smooth geometry-based travelling arc layered over the constant base rim */}
+              <path
+                d={contourPath}
+                pathLength={1000}
+                stroke="#FFB05C"
+                strokeWidth={6}
+                strokeOpacity={0.75}
+                strokeDasharray="165 835"
+                vectorEffect="non-scaling-stroke"
+                filter={`url(#hero-silhouette-aura-${slideView})`}
+                className="hero-silhouette-sweep-stroke"
+              />
+              <path
+                d={contourPath}
+                pathLength={1000}
+                stroke="#FFE4B5"
+                strokeWidth={2.2}
+                strokeOpacity={0.95}
+                strokeDasharray="150 850"
+                vectorEffect="non-scaling-stroke"
+                className="hero-silhouette-sweep-stroke"
+              />
             </g>
           </svg>
 

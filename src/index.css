@@ -232,47 +232,19 @@ input[type="number"] {
   animation: pulse 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-/* Home BodyMuscleMap hero anatomical silhouette luminous rim + travelling sweep */
-@property --silhouette-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes silhouetteSweepRotate {
+/* Home BodyMuscleMap hero explicit-path silhouette sweep */
+@keyframes silhouetteSweepTravel {
   from {
-    --silhouette-angle: 0deg;
+    stroke-dashoffset: 0;
   }
   to {
-    --silhouette-angle: 360deg;
+    stroke-dashoffset: -1000;
   }
 }
 
-.hero-silhouette-base {
-  opacity: 1;
-}
-
-.hero-silhouette-sweep {
-  will-change: mask-image, -webkit-mask-image;
-  -webkit-mask-image: conic-gradient(
-    from var(--silhouette-angle, 0deg) at 50% 50%,
-    transparent 0deg,
-    rgba(255, 255, 255, 0.25) 35deg,
-    #ffffff 70deg,
-    rgba(255, 255, 255, 0.25) 105deg,
-    transparent 140deg,
-    transparent 360deg
-  );
-  mask-image: conic-gradient(
-    from var(--silhouette-angle, 0deg) at 50% 50%,
-    transparent 0deg,
-    rgba(255, 255, 255, 0.25) 35deg,
-    #ffffff 70deg,
-    rgba(255, 255, 255, 0.25) 105deg,
-    transparent 140deg,
-    transparent 360deg
-  );
-  animation: silhouetteSweepRotate 3.5s linear infinite;
+.hero-silhouette-sweep-stroke {
+  will-change: stroke-dashoffset;
+  animation: silhouetteSweepTravel 5s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -293,12 +265,9 @@ input[type="number"] {
     opacity: 1 !important;
   }
 
-  .hero-silhouette-base,
-  .hero-silhouette-sweep {
+  .hero-silhouette-sweep-stroke {
     animation: none !important;
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
-    opacity: 1 !important;
+    opacity: 0 !important;
   }
 }
 
