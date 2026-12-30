@@ -836,6 +836,65 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
           <svg
             viewBox={viewBox}
             preserveAspectRatio="xMidYMid meet"
+            aria-hidden="true"
+            className="hero-silhouette-rim absolute inset-0 w-full h-full z-[5] pointer-events-none"
+          >
+            <defs>
+              <filter
+                id={`hero-silhouette-rim-${slideView}`}
+                filterUnits="userSpaceOnUse"
+                x="-30"
+                y="-30"
+                width="1260"
+                height="1392"
+                colorInterpolationFilters="sRGB"
+              >
+                <feColorMatrix type="luminanceToAlpha" in="SourceGraphic" result="lum" />
+                <feComponentTransfer in="lum" result="thresh">
+                  <feFuncA type="linear" slope="50" intercept="-1.38" />
+                </feComponentTransfer>
+                <feMorphology operator="dilate" radius="2" in="thresh" result="closedA" />
+                <feMorphology operator="erode" radius="2" in="closedA" result="bodyAlpha" />
+
+                <feGaussianBlur stdDeviation="2.2" in="bodyAlpha" result="blurTight" />
+                <feFlood floodColor="#FFB05C" floodOpacity="0.72" result="colTight" />
+                <feComposite in="colTight" in2="blurTight" operator="in" result="glowTight" />
+
+                <feGaussianBlur stdDeviation="7" in="bodyAlpha" result="blurMed" />
+                <feFlood floodColor="#D67834" floodOpacity="0.42" result="colMed" />
+                <feComposite in="colMed" in2="blurMed" operator="in" result="glowMed" />
+
+                <feGaussianBlur stdDeviation="16" in="bodyAlpha" result="blurOuter" />
+                <feFlood floodColor="#A04A1C" floodOpacity="0.24" result="colOuter" />
+                <feComposite in="colOuter" in2="blurOuter" operator="in" result="glowOuter" />
+
+                <feMerge result="glowMerged">
+                  <feMergeNode in="glowOuter" />
+                  <feMergeNode in="glowMed" />
+                  <feMergeNode in="glowTight" />
+                </feMerge>
+
+                <feComposite in="glowMerged" in2="bodyAlpha" operator="out" />
+              </filter>
+            </defs>
+            <g filter={`url(#hero-silhouette-rim-${slideView})`}>
+              <image
+                href="/media/body-os-front-back.jpg"
+                x="0"
+                y="0"
+                width="1200"
+                height="1352"
+                preserveAspectRatio="none"
+              />
+              {/* Bridge dark fabric shadow creases inside the shorts so glow never leaks interior holes */}
+              <path d="M266,763 H372 V783 Q320,786 266,783 Z" fill="#666666" />
+              <path d="M775,743 H960 V784 Q884,789 775,784 Z" fill="#666666" />
+            </g>
+          </svg>
+
+          <svg
+            viewBox={viewBox}
+            preserveAspectRatio="xMidYMid meet"
             role="group"
             aria-label={
               slideView === 'front'
@@ -941,7 +1000,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
       aria-label="Muscle recovery map"
       data-expanded={expanded ? 'true' : 'false'}
       className={cn(
-        'hero-copper-frame relative w-full min-h-[420px] sm:max-w-2xl sm:mx-auto sm:rounded-2xl sm:border sm:border-transparent bg-black select-none',
+        'relative w-full min-h-[420px] sm:max-w-2xl sm:mx-auto sm:rounded-2xl sm:border sm:border-[#26282C] bg-black overflow-hidden select-none',
         !prefersReducedMotion &&
           'transition-[height] duration-[280ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]',
         expanded ? 'h-[82vh] max-h-[100dvh]' : 'h-[62vh]'
@@ -955,7 +1014,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
         onPointerCancel={handlePointerCancel}
         onLostPointerCapture={handlePointerCancel}
         className={cn(
-          'relative w-full h-full rounded-[inherit] bg-black overflow-hidden touch-pan-y overscroll-y-contain select-none',
+          'relative w-full h-full bg-black overflow-hidden touch-pan-y overscroll-y-contain select-none',
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         )}
       >
@@ -1156,9 +1215,6 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
           </div>
         )}
       </div>
-      {/* Luminous 1px copper border + subtle inner inset highlight above media/scrims (z-10) and below labels/controls (z-20/z-30) */}
-      <div aria-hidden="true" className="hero-copper-inner-glow z-[15]" />
-      <div aria-hidden="true" className="hero-copper-border z-[15]" />
     </section>
   );
 };
