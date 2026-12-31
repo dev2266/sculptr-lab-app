@@ -58,7 +58,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({ onClose }) => {
   };
 
   return (
-    <div className="px-4 md:px-6 lg:px-8 pt-3 pb-[max(env(safe-area-inset-bottom),16px)] flex flex-col max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto w-full min-h-full">
+    <div className="px-4 md:px-6 pt-3 pb-[max(env(safe-area-inset-bottom),16px)] flex flex-col max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto w-full min-h-full">
       <div className="flex-1 space-y-3">
         <div className="flex flex-col items-center">
           <div className="relative">
@@ -86,7 +86,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({ onClose }) => {
               onClick={handlePhoto}
               disabled={photoLoading}
               aria-label="Change photo"
-              className="absolute -bottom-2 -right-2 w-[44px] h-[44px] flex items-center justify-center bg-[#C87533] text-white rounded-full border border-[#0E0F10] disabled:opacity-40"
+              className="absolute -bottom-2 -right-2 w-[44px] h-[44px] flex items-center justify-center bg-[#C87533] text-[#0E0F10] rounded-full border border-[#0E0F10] disabled:opacity-40"
             >
               <Camera size={20} />
             </button>
@@ -111,7 +111,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({ onClose }) => {
           type="button"
           onClick={handleSave}
           disabled={loading}
-          className="w-full h-[48px] bg-[#C87533] text-white rounded-[12px] font-semibold text-[0.9375rem] flex items-center justify-center gap-2 disabled:opacity-40 transition-colors"
+          className="w-full h-[48px] bg-[#C87533] text-[#0E0F10] rounded-[12px] font-semibold text-[0.9375rem] flex items-center justify-center gap-2 disabled:opacity-40 transition-colors"
         >
           {loading ? (
             <div className="w-5 h-5 border-2 border-[#0E0F10]/20 border-t-[#0E0F10] rounded-full animate-spin" />

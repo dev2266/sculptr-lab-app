@@ -286,7 +286,7 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
                   <div className="flex items-center gap-2 shrink-0">
                     <span
                       className={cn(
-                        'px-2 py-0.5 rounded-full border text-[11px] font-semibold leading-tight shrink-0',
+                        'px-2 py-0.5 rounded-full border text-[12px] font-semibold leading-tight shrink-0',
                         mediaBadge === 'Video'
                           ? 'bg-[#C87533]/15 border-[#C87533]/50 text-[#C87533]'
                           : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5]'

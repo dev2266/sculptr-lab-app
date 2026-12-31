@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Shield, Database, Lock, Key, Server, Activity } from 'lucide-react';
 import { dbService } from '../../lib/db';
+import { LastExportedBadge } from '../BackupTrustNotices';
 
 interface VaultDetailsProps {
   onClose: () => void;
@@ -18,7 +19,7 @@ export const VaultDetails: React.FC<VaultDetailsProps> = ({ onClose }) => {
   }, []);
 
   return (
-    <div className="px-4 md:px-6 lg:px-8 pt-3 pb-4 flex flex-col max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto w-full">
+    <div className="px-4 md:px-6 pt-3 pb-4 flex flex-col max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto w-full">
       <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start lg:space-y-0">
         <div className="space-y-3 min-w-0">
         <div className="grid grid-cols-2 gap-3">
@@ -47,7 +48,7 @@ export const VaultDetails: React.FC<VaultDetailsProps> = ({ onClose }) => {
               </div>
               <div className="text-right">
                 <div className="text-[0.8125rem] text-[#B5B5B5]">Last backup</div>
-                <div className="text-[0.9375rem] font-semibold text-[#F2F2F0]">{stats?.lastBackup || 'Never'}</div>
+                <LastExportedBadge className="text-[0.9375rem] font-semibold mt-0.5" />
               </div>
             </div>
             <div className="h-px bg-[#26282C]" />

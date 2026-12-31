@@ -242,7 +242,7 @@ export const ShareWorkoutModal: React.FC<ShareWorkoutModalProps> = ({
             type="button"
             onClick={handleNativeShare}
             disabled={isGenerating}
-            className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold flex items-center justify-center gap-2 disabled:opacity-40"
+            className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold flex items-center justify-center gap-2 disabled:opacity-40"
           >
             <Share2 size={16} />
             Share

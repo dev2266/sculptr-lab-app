@@ -18,6 +18,7 @@ import { haptics } from '../lib/haptics';
 import { useToast } from '../contexts/ToastContext';
 import { UI_TOKENS } from '../lib/uiTokens';
 import { Reveal } from './Reveal';
+import { ScrollFadeStrip } from './ScrollFadeStrip';
 
 export const BodyMeasurementsSection: React.FC = () => {
   const { showToast } = useToast();
@@ -270,7 +271,7 @@ export const BodyMeasurementsSection: React.FC = () => {
           )}
           <button
             type="submit"
-            className="h-[48px] rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold"
+            className="h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold"
           >
             {editingEntry ? 'Update measurement' : 'Save measurement'}
           </button>
@@ -300,7 +301,12 @@ export const BodyMeasurementsSection: React.FC = () => {
         </div>
 
         {chartData.length >= 2 && (
-          <div className="flex gap-2 overflow-x-auto no-scrollbar px-0 py-1 scroll-smooth snap-x" role="tablist" aria-label="Measurement site selector">
+          <ScrollFadeStrip
+            fadeColor="#17181A"
+            role="tablist"
+            ariaLabel="Measurement site selector"
+            scrollerClassName="flex gap-2 px-0 py-1 scroll-smooth snap-x"
+          >
             {MEASUREMENT_SITES.map((site) => {
               const active = selectedSite === site.key;
               return (
@@ -316,7 +322,7 @@ export const BodyMeasurementsSection: React.FC = () => {
                   className={cn(
                     'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-semibold border transition-colors inline-flex items-center justify-center snap-start active:scale-[0.98]',
                     active
-                      ? 'bg-[#C87533] border-[#C87533] text-white'
+                      ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
                       : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
                   )}
                 >
@@ -324,7 +330,7 @@ export const BodyMeasurementsSection: React.FC = () => {
                 </button>
               );
             })}
-          </div>
+          </ScrollFadeStrip>
         )}
 
         {chartData.length < 2 ? (
@@ -360,13 +366,13 @@ export const BodyMeasurementsSection: React.FC = () => {
                 <XAxis
                   dataKey="shortDate"
                   stroke="#9A9DA3"
-                  tick={{ fill: '#9A9DA3', fontSize: 11 }}
+                  tick={{ fill: '#9A9DA3', fontSize: 12 }}
                   tickLine={false}
                 />
                 <YAxis
                   domain={['auto', 'auto']}
                   stroke="#9A9DA3"
-                  tick={{ fill: '#9A9DA3', fontSize: 11 }}
+                  tick={{ fill: '#9A9DA3', fontSize: 12 }}
                   tickLine={false}
                   width={48}
                   unit=" cm"
@@ -472,7 +478,7 @@ export const BodyMeasurementsSection: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleConfirmDelete(entry.id)}
-                        className="h-[48px] px-3 rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold inline-flex items-center justify-center"
+                        className="h-[48px] px-3 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold inline-flex items-center justify-center"
                       >
                         Delete
                       </button>

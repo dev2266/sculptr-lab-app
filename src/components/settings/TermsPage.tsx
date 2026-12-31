@@ -8,7 +8,7 @@ interface TermsPageProps {
 
 export const TermsPage: React.FC<TermsPageProps> = ({ onBack }) => {
   return (
-    <div className="px-4 md:px-6 lg:px-8 pt-3 pb-6 flex flex-col gap-3 max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto w-full">
+    <div className="px-4 md:px-6 pt-3 pb-6 flex flex-col gap-3 max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto w-full">
       <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 space-y-2">
         <div className="flex items-center gap-2.5">
           <FileText size={18} className="text-[#C87533] shrink-0" />

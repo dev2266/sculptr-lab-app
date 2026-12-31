@@ -23,6 +23,12 @@ import {
 import { getStoredActivePlan, toLocalDateKey } from './lib/splitTemplates';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { syncReminderOnAppOpen } from './lib/reminders';
+import {
+  buildHashForState,
+  parseHashRoute,
+  syncWindowHash,
+  VALID_TAB_IDS,
+} from './lib/hashRouter';
 
 const ProtocolTab = lazyWithRetry(() => import('./components/ProtocolTab').then(m => ({ default: m.ProtocolTab })));
 const TrainingTab = lazyWithRetry(() => import('./components/TrainingTab').then(m => ({ default: m.TrainingTab })));
@@ -34,31 +40,38 @@ const ProgressTab = lazyWithRetry(() => import('./components/ProgressTab').then(
 const LoginScreen = lazyWithRetry(() => import('./components/LoginScreen').then(m => ({ default: m.LoginScreen })));
 
 const ACTIVE_TAB_KEY = 'sculptr_active_tab';
-const VALID_TABS = new Set([
-  'protocol',
-  'training',
-  'progress',
-  'hall-of-fame',
-  'library',
-  'foundation',
-  'history',
-]);
 
-function getInitialActiveTab(): string {
+function getInitialRouteState() {
+  if (typeof window !== 'undefined') {
+    const parsed = parseHashRoute(window.location.hash);
+    if (parsed.isCanonical) {
+      return {
+        tab: parsed.tab,
+        exerciseId: parsed.exerciseId,
+        settingsOpen: parsed.settingsOpen,
+      };
+    }
+    // Empty or unknown hash: fall back cleanly to Home
+    if (window.location.hash && window.location.hash !== '#' && window.location.hash !== '#/') {
+      return { tab: 'protocol', exerciseId: null, settingsOpen: false };
+    }
+  }
   try {
     const saved = sessionStorage.getItem(ACTIVE_TAB_KEY);
-    if (saved && VALID_TABS.has(saved)) return saved;
+    if (saved && VALID_TAB_IDS.has(saved)) {
+      return { tab: saved, exerciseId: null, settingsOpen: false };
+    }
   } catch {
     // ignore storage errors
   }
-  return 'protocol';
+  return { tab: 'protocol', exerciseId: null, settingsOpen: false };
 }
 
 const TabLoadingFallback = () => (
   <div
     aria-busy="true"
     aria-label="Loading view"
-    className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto px-4 md:px-6 lg:px-8 pt-3 pb-4 flex flex-col gap-3 bg-[#0E0F10]"
+    className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto px-4 md:px-6 pt-3 pb-4 flex flex-col gap-3 bg-[#0E0F10]"
   >
     <div className="flex items-center justify-between gap-2">
       <div className="h-3.5 w-32 rounded bg-[#17181A] border border-[#26282C] animate-pulse" />
@@ -89,7 +102,10 @@ const AppContent = () => {
   const { user, loading, isGuest } = useAuth();
   const { settings, loading: settingsLoading, updateSettings } = useSettings();
   const { showToast } = useToast();
-  const [activeTab, setActiveTab] = useState<string>(getInitialActiveTab);
+  const initialRoute = React.useMemo(() => getInitialRouteState(), []);
+  const [activeTab, setActiveTabState] = useState<string>(initialRoute.tab);
+  const [selectedExerciseId, setSelectedExerciseIdState] = useState<string | null>(initialRoute.exerciseId);
+  const [showSettings, setShowSettingsState] = useState<boolean>(initialRoute.settingsOpen);
   const [tabRetryKey, setTabRetryKey] = useState(0);
   const [onboardingChecked, setOnboardingChecked] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -97,15 +113,72 @@ const AppContent = () => {
   const [replayBodyWeightKg, setReplayBodyWeightKg] = useState<number | null>(null);
   const { showRestTimer } = useTimer();
 
+  const navigateToTab = React.useCallback((nextTab: string) => {
+    const safeTab = VALID_TAB_IDS.has(nextTab) ? nextTab : 'protocol';
+    setActiveTabState(safeTab);
+    setSelectedExerciseIdState(null);
+    setShowSettingsState(false);
+    syncWindowHash(buildHashForState({ tab: safeTab, exerciseId: null, settingsOpen: false }));
+  }, []);
+
+  const handleSelectExerciseId = React.useCallback((id: string | null) => {
+    setSelectedExerciseIdState(id);
+    setActiveTabState('library');
+    setShowSettingsState(false);
+    syncWindowHash(buildHashForState({ tab: 'library', exerciseId: id, settingsOpen: false }));
+  }, []);
+
+  const handleOpenSettings = React.useCallback(() => {
+    setShowSettingsState(true);
+    syncWindowHash(buildHashForState({ tab: activeTab, exerciseId: null, settingsOpen: true }));
+  }, [activeTab]);
+
+  const handleCloseSettings = React.useCallback(() => {
+    setShowSettingsState(false);
+    syncWindowHash(buildHashForState({ tab: activeTab, exerciseId: selectedExerciseId, settingsOpen: false }));
+  }, [activeTab, selectedExerciseId]);
+
   useEffect(() => {
     try {
-      if (VALID_TABS.has(activeTab)) {
+      if (VALID_TAB_IDS.has(activeTab)) {
         sessionStorage.setItem(ACTIVE_TAB_KEY, activeTab);
       }
     } catch {
       // ignore storage errors
     }
   }, [activeTab]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const parsed = parseHashRoute(window.location.hash);
+    if (!parsed.isCanonical) {
+      syncWindowHash(
+        buildHashForState({ tab: activeTab, exerciseId: selectedExerciseId, settingsOpen: showSettings }),
+        true
+      );
+    }
+
+    const handleHashNavigation = () => {
+      const next = parseHashRoute(window.location.hash);
+      if (next.settingsOpen) {
+        setShowSettingsState(true);
+        return;
+      }
+      setShowSettingsState(false);
+      setActiveTabState(next.tab);
+      setSelectedExerciseIdState(next.exerciseId);
+      if (!next.isCanonical) {
+        syncWindowHash('#/home', true);
+      }
+    };
+
+    window.addEventListener('hashchange', handleHashNavigation);
+    window.addEventListener('popstate', handleHashNavigation);
+    return () => {
+      window.removeEventListener('hashchange', handleHashNavigation);
+      window.removeEventListener('popstate', handleHashNavigation);
+    };
+  }, []);
 
   useEffect(() => {
     const checkSecurity = async () => {
@@ -130,8 +203,12 @@ const AppContent = () => {
 
   useEffect(() => {
     const backHandler = CapApp.addListener('backButton', () => {
-      if (activeTab !== 'protocol') {
-        setActiveTab('protocol');
+      if (showSettings) {
+        handleCloseSettings();
+      } else if (activeTab === 'library' && selectedExerciseId) {
+        handleSelectExerciseId(null);
+      } else if (activeTab !== 'protocol') {
+        navigateToTab('protocol');
       } else {
         CapApp.exitApp();
       }
@@ -139,7 +216,7 @@ const AppContent = () => {
     return () => {
       backHandler.then(h => h.remove());
     };
-  }, [activeTab]);
+  }, [activeTab, selectedExerciseId, showSettings, handleCloseSettings, handleSelectExerciseId, navigateToTab]);
 
   // First-launch onboarding gating: runs once after auth + settings finish loading.
   useEffect(() => {
@@ -239,12 +316,12 @@ const AppContent = () => {
     setShowOnboarding(false);
     setIsReplayOnboarding(false);
     if (navigateHome) {
-      setActiveTab('protocol');
+      navigateToTab('protocol');
     }
   };
 
   const handleLocalDataCleared = () => {
-    setActiveTab('protocol');
+    navigateToTab('protocol');
     setTabRetryKey((k) => k + 1);
     setIsReplayOnboarding(false);
     setReplayBodyWeightKg(null);
@@ -268,7 +345,7 @@ const AppContent = () => {
           <div className="h-4 w-28 rounded bg-[#17181A] animate-pulse" />
           <div className="w-10 h-10 rounded-full bg-[#17181A] animate-pulse" />
         </div>
-        <div className="flex-1 w-full max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto px-4 md:px-6 lg:px-8 pt-3 pb-6 flex flex-col gap-3">
+        <div className="flex-1 w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto px-4 md:px-6 pt-3 pb-6 flex flex-col gap-3">
           <div className="h-[116px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
           <div className="grid grid-cols-2 gap-3">
             <div className="h-[76px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
@@ -307,21 +384,24 @@ const AppContent = () => {
 
   const renderTab = () => {
     switch (activeTab) {
-      case 'protocol': return <ProtocolTab onTabChange={setActiveTab} />;
+      case 'protocol': return <ProtocolTab onTabChange={navigateToTab} />;
       case 'training': return <TrainingTab />;
-      case 'progress': return <ProgressTab onTabChange={setActiveTab} />;
+      case 'progress': return <ProgressTab onTabChange={navigateToTab} />;
       case 'hall-of-fame': return <HallOfFame />;
-      case 'library': return <LibraryTab />;
+      case 'library': return <LibraryTab selectedExerciseId={selectedExerciseId} onSelectExerciseId={handleSelectExerciseId} />;
       case 'foundation': return <FoundationTab />;
-      case 'history': return <JournalTab onTabChange={setActiveTab} />;
-      default: return <ProtocolTab onTabChange={setActiveTab} />;
+      case 'history': return <JournalTab onTabChange={navigateToTab} />;
+      default: return <ProtocolTab onTabChange={navigateToTab} />;
     }
   };
 
   return (
     <Layout
       activeTab={activeTab}
-      onTabChange={setActiveTab}
+      onTabChange={navigateToTab}
+      settingsOpen={showSettings}
+      onOpenSettings={handleOpenSettings}
+      onCloseSettings={handleCloseSettings}
       onReplaySetup={handleReplaySetup}
       onLocalDataCleared={handleLocalDataCleared}
     >

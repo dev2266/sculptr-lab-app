@@ -30,6 +30,12 @@ import {
   validateBackupPayload as validateBackupPayloadStrict,
 } from './dataManagement';
 import { cancelScheduledReminder } from './reminders';
+import {
+  formatLastExportedText,
+  getLastExportAt,
+  recordFirstUserSave,
+  recordLastExportTimestamp,
+} from './backupTrust';
 
 const logger = createLogger('DBService');
 const DB_NAME = 'elite-growth-db';
@@ -141,6 +147,7 @@ export const dbService = {
       }
 
       emitDataChanged('nutrition');
+      recordFirstUserSave();
       logger.info(`Saved nutrient entry: ${entry.foodName}`);
     } catch (error) {
       logger.error('Failed to save nutrient entry:', error);
@@ -402,6 +409,7 @@ export const dbService = {
       }
 
       emitDataChanged('workouts');
+      recordFirstUserSave();
       logger.info(`Successfully saved workout: ${sanitized.id}`);
       return result;
     } catch (error) {
@@ -458,6 +466,7 @@ export const dbService = {
       }
 
       emitDataChanged('recovery');
+      recordFirstUserSave();
       logger.info(`Successfully saved recovery log for date: ${log.date}`);
       return result;
     } catch (error) {
@@ -524,6 +533,7 @@ export const dbService = {
       const db = await initDB();
       const encrypted = await encryptData({ imageData }, getMasterKey());
       await db.put('pump_images', { date, data: encrypted });
+      recordFirstUserSave();
       logger.info(`Saved pump image for ${date}`);
     } catch (error) {
       logger.error('Failed to save pump image:', error);
@@ -560,6 +570,7 @@ export const dbService = {
       }
       
       emitDataChanged('nutrition');
+      recordFirstUserSave();
       logger.info(`Saved custom food: ${food.name}`);
     } catch (error) {
       logger.error('Failed to save custom food:', error);
@@ -612,6 +623,7 @@ export const dbService = {
         await firebaseService.saveCustomExercise(normalized);
       }
       emitDataChanged('custom_exercises');
+      recordFirstUserSave();
       logger.info(`Saved custom exercise: ${normalized.name}`);
     } catch (error) {
       logger.error('Failed to save custom exercise:', error);
@@ -752,6 +764,7 @@ export const dbService = {
         await firebaseService.saveBodyMeasurement(normalized);
       }
       emitDataChanged('measurements');
+      recordFirstUserSave();
       logger.info(`Saved body measurement for ${normalized.date}`);
     } catch (error) {
       logger.error('Failed to save body measurement:', error);
@@ -915,12 +928,10 @@ export const dbService = {
         stats[store] = await db.count(store as any);
       }
 
-      let lastBackup = 'Never';
-      try {
-        lastBackup = localStorage.getItem('last_backup_time') || 'Never';
-      } catch {
-        // ignore storage errors
-      }
+      const isoExport = getLastExportAt();
+      const lastBackup = isoExport
+        ? formatLastExportedText(isoExport).replace(/^Last exported:\s*/i, '')
+        : 'No export yet';
       return {
         encryption: 'AES-GCM 256-bit',
         integrity: 'Verified',
@@ -1008,11 +1019,7 @@ export const dbService = {
     };
     const counts = computeBackupCounts(data);
 
-    try {
-      localStorage.setItem('last_backup_time', new Date().toLocaleDateString());
-    } catch {
-      // ignore storage errors
-    }
+    recordLastExportTimestamp();
 
     return {
       format: BACKUP_FORMAT,

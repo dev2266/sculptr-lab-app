@@ -382,7 +382,7 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
                   className={cn(
                     'min-h-[44px] h-[44px] px-3.5 rounded-full border text-[0.8125rem] font-semibold transition-colors inline-flex items-center justify-center',
                     duplicateConfirmed
-                      ? 'bg-[#C87533] border-[#C87533] text-white'
+                      ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
                       : 'bg-[#17181A] border-[#C87533] text-[#C87533]'
                   )}
                 >
@@ -414,7 +414,7 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
             <button
               type="submit"
               disabled={isSaving}
-              className="h-[48px] rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold disabled:opacity-40 focus:outline-none"
+              className="h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold disabled:opacity-40 focus:outline-none"
             >
               {isSaving ? 'Saving...' : editingExercise ? 'Save changes' : 'Save exercise'}
             </button>

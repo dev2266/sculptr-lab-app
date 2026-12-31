@@ -389,7 +389,7 @@ export const WorkoutSummaryPopup: React.FC<WorkoutSummaryPopupProps> = ({
               type="button"
               onClick={handleFinish}
               disabled={isSaving}
-              className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-white font-semibold text-[0.9375rem] disabled:opacity-40"
+              className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] font-semibold text-[0.9375rem] disabled:opacity-40"
             >
               {readOnly ? 'Done' : isSaving ? 'Saving workout...' : 'Save workout'}
             </button>

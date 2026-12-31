@@ -102,9 +102,10 @@
     transition: transform 150ms ease;
   }
 
-  /* Desktop 1120 container with responsive gutters: 16px (<768), 24px (768-1023), 32px (>=1024) */
+  /* Desktop 1240 container with 24px side gutters and border-box sizing */
   .app-container {
     width: 100%;
+    box-sizing: border-box;
     max-width: 42rem;
     margin-inline: auto;
     padding-inline: 16px;
@@ -117,8 +118,8 @@
   }
   @media (min-width: 1024px) {
     .app-container {
-      max-width: 1120px;
-      padding-inline: 32px;
+      max-width: 1240px;
+      padding-inline: 24px;
     }
   }
 }

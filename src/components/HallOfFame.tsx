@@ -501,7 +501,7 @@ export const HallOfFame: React.FC = () => {
                 className={cn(
                   'w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0',
                   m.achieved
-                    ? 'bg-[#C87533] text-white'
+                    ? 'bg-[#C87533] text-[#0E0F10]'
                     : 'bg-[#0E0F10] border border-[#26282C] text-[#B5B5B5]'
                 )}
               >

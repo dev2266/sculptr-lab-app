@@ -32,6 +32,11 @@ import { UI_TOKENS } from '../../lib/uiTokens';
 import { Reveal } from '../Reveal';
 import { HealthConnectDialog } from './HealthConnectDialog';
 import {
+  FirstSaveExportReminder,
+  LastExportedBadge,
+  LocalOnlyNotice,
+} from '../BackupTrustNotices';
+import {
   APP_VERSION,
   BACKUP_STORE_LABELS,
   BACKUP_STORE_NAMES,
@@ -50,7 +55,29 @@ interface SettingsRowProps {
   rightElement?: React.ReactNode;
   value?: string;
   danger?: boolean;
+  switchChecked?: boolean;
 }
+
+const SwitchIndicator: React.FC<{ enabled: boolean }> = ({ enabled }) => (
+  <span
+    aria-hidden="true"
+    className="min-w-[44px] min-h-[44px] flex items-center justify-center"
+  >
+    <span
+      className={cn(
+        'w-11 h-6 rounded-full transition-colors relative border inline-block',
+        enabled ? 'bg-[#C87533] border-[#C87533]' : 'bg-[#0E0F10] border-[#26282C]'
+      )}
+    >
+      <span
+        className={cn(
+          'w-5 h-5 rounded-full absolute top-0.5 transition-all block',
+          enabled ? 'left-[21px] bg-[#0E0F10]' : 'left-0.5 bg-[#9A9DA3]'
+        )}
+      />
+    </span>
+  </span>
+);
 
 const SettingsRow: React.FC<SettingsRowProps> = ({
   icon: Icon,
@@ -60,9 +87,12 @@ const SettingsRow: React.FC<SettingsRowProps> = ({
   rightElement,
   value,
   danger = false,
+  switchChecked,
 }) => (
   <button
     type="button"
+    role={switchChecked !== undefined ? 'switch' : undefined}
+    aria-checked={switchChecked !== undefined ? switchChecked : undefined}
     onClick={onClick}
     className="w-full flex items-center px-4 py-3 min-h-[72px] hover:bg-[#26282C]/40 transition-colors text-left"
   >
@@ -91,45 +121,13 @@ const SettingsRow: React.FC<SettingsRowProps> = ({
     </div>
     <div className="flex items-center gap-2 shrink-0">
       {value && <span className="text-[0.8125rem] font-semibold text-[#C87533] tabular-nums">{value}</span>}
-      {rightElement || <ChevronRight size={18} className={danger ? 'text-[#C87533]' : 'text-[#B5B5B5]'} />}
+      {switchChecked !== undefined ? (
+        <SwitchIndicator enabled={switchChecked} />
+      ) : (
+        rightElement || <ChevronRight size={18} className={danger ? 'text-[#C87533]' : 'text-[#B5B5B5]'} />
+      )}
     </div>
   </button>
-);
-
-const SwitchToggle: React.FC<{ enabled: boolean; onToggle: () => void }> = ({ enabled, onToggle }) => (
-  <div
-    role="switch"
-    aria-checked={enabled}
-    tabIndex={0}
-    onClick={(e) => {
-      e.stopPropagation();
-      onToggle();
-    }}
-    onKeyDown={(e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        e.stopPropagation();
-        onToggle();
-      }
-    }}
-    className={cn(
-      'min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer',
-    )}
-  >
-    <div
-      className={cn(
-        'w-11 h-6 rounded-full transition-colors relative border',
-        enabled ? 'bg-[#C87533] border-[#C87533]' : 'bg-[#0E0F10] border-[#26282C]'
-      )}
-    >
-      <div
-        className={cn(
-          'w-5 h-5 rounded-full absolute top-0.5 transition-all',
-          enabled ? 'left-[21px] bg-[#0E0F10]' : 'left-0.5 bg-[#9A9DA3]'
-        )}
-      />
-    </div>
-  </div>
 );
 
 interface SettingsDashboardProps {
@@ -282,7 +280,17 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
 
   return (
     <div className="flex-1 overflow-y-auto bg-[#0E0F10] no-scrollbar">
-      <div className="px-4 md:px-6 lg:px-8 pt-3 pb-6 max-w-2xl md:max-w-3xl lg:max-w-[1120px] w-full mx-auto space-y-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start lg:space-y-0">
+      <div className="px-4 md:px-6 pt-3 pb-6 max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border w-full mx-auto space-y-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start lg:space-y-0">
+      <FirstSaveExportReminder
+        onExportClick={handleExport}
+        actionLabel="Export JSON now"
+        className="lg:col-span-2"
+      />
+      <LocalOnlyNotice
+        onAction={handleExport}
+        actionLabel="Export JSON now"
+        className="lg:col-span-2"
+      />
       <div className="space-y-4 min-w-0">
       {/* Account */}
       <Reveal as="section" index={0} className="space-y-1.5">
@@ -368,7 +376,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
             title="Plate calculator"
             description="Show barbell plate breakdown in workouts"
             onClick={togglePlateCalc}
-            rightElement={<SwitchToggle enabled={plateCalc} onToggle={togglePlateCalc} />}
+            switchChecked={plateCalc}
           />
           <SettingsRow
             icon={Bell}
@@ -413,7 +421,10 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
           onChange={handleFileSelected}
           className="text-[16px] hidden"
         />
-        <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#B5B5B5]">Data &amp; storage</div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#B5B5B5]">Data &amp; storage</div>
+          <LastExportedBadge />
+        </div>
         <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
           <SettingsRow
             icon={Database}
@@ -488,22 +499,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
       <Reveal as="section" index={3} className="space-y-1.5">
         <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#B5B5B5]">Integrations</div>
         <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => {
-              haptics.light();
-              setShowHealthConnectDialog(true);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                haptics.light();
-                setShowHealthConnectDialog(true);
-              }
-            }}
-            className="w-full flex items-center px-4 py-2 min-h-[60px] hover:bg-[#26282C]/40 transition-colors text-left gap-3 cursor-pointer"
-          >
+          <div className="w-full flex items-center px-4 py-2 min-h-[60px] text-left gap-3">
             <div className="w-9 h-9 rounded-[12px] flex items-center justify-center bg-[#0E0F10] border border-[#26282C] text-[#C87533] shrink-0">
               <Activity size={20} />
             </div>
@@ -517,8 +513,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
             </div>
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
+              onClick={() => {
                 haptics.light();
                 setShowHealthConnectDialog(true);
               }}
@@ -686,7 +681,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
             <button
               type="button"
               onClick={() => setShowHelpSheet(false)}
-              className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-white font-semibold text-[0.9375rem]"
+              className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] font-semibold text-[0.9375rem]"
             >
               Got it
             </button>
@@ -728,7 +723,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
               <button
                 type="button"
                 onClick={confirmImport}
-                className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-white font-semibold text-[0.9375rem]"
+                className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] font-semibold text-[0.9375rem]"
               >
                 Restore backup
               </button>
@@ -800,7 +795,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
                 type="button"
                 onClick={confirmDeleteAll}
                 disabled={!isDeleteConfirmationValid(deleteConfirmText)}
-                className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-white font-semibold text-[0.9375rem] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] font-semibold text-[0.9375rem] disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Delete everything
               </button>

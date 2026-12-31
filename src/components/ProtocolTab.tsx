@@ -11,6 +11,8 @@ import { MuscleDetailSheet } from './MuscleDetailSheet';
 import { UnifiedExerciseDetailModal } from './ExerciseDetailView';
 import { Reveal } from './Reveal';
 import { BACKDROP_MOTION_PROPS, SHEET_MOTION_PROPS } from '../lib/motion';
+import { FirstSaveExportReminder } from './BackupTrustNotices';
+import { ScrollFadeStrip } from './ScrollFadeStrip';
 import {
   deriveSubMuscleStatuses,
   SubMuscleId,
@@ -349,44 +351,51 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
   };
 
   return (
-    <div className="w-full flex flex-col">
-      {/* 1) Figure Hero is the first thing on screen: full-bleed edge-to-edge, 62vh on mobile */}
-      <BodyMuscleMap
-        statuses={subMuscleStatuses}
-        selectedSubMuscleId={selectedSubMuscleId}
-        onSelectSubMuscle={(subId) => {
-          haptics.light();
-          setSelectedSubMuscleId(subId);
-        }}
-        onOpenSettings={openSettings}
-        todayWorkoutName={todayIsRest ? 'Rest day' : todayFocusLabel || 'Upper body'}
-        isRestDay={todayIsRest}
-        weekCountText={`${weeklyWorkoutCount} this week`}
-        startLabel={
-          todayHasActiveSession && hasLoggedSetsInSession
-            ? `Resume (${inProgressSetCount})`
-            : todayHasActiveSession
-            ? 'Open'
-            : todayIsRest
-            ? 'Train'
-            : 'Start'
-        }
-        startAriaLabel={
-          todayHasActiveSession && hasLoggedSetsInSession
-            ? `Resume workout (${inProgressSetCount} sets logged)`
-            : todayHasActiveSession
-            ? 'Open active workout'
-            : todayIsRest
-            ? 'Open Train'
-            : `Start ${todayFocusLabel || 'workout'}`
-        }
-        onStartToday={handleStartToday}
-      />
+    <div className="w-full lg:max-w-[1240px] lg:mx-auto lg:px-6 lg:box-border lg:pt-4 lg:pb-4 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start flex flex-col">
+      {/* 1) Figure Hero: full-bleed on mobile, 5-column sticky left panel on desktop */}
+      <div className="w-full lg:col-span-5 lg:sticky lg:top-[20px] min-w-0">
+        <BodyMuscleMap
+          statuses={subMuscleStatuses}
+          selectedSubMuscleId={selectedSubMuscleId}
+          onSelectSubMuscle={(subId) => {
+            haptics.light();
+            setSelectedSubMuscleId(subId);
+          }}
+          onOpenSettings={openSettings}
+          todayWorkoutName={todayIsRest ? 'Rest day' : todayFocusLabel || 'Upper body'}
+          isRestDay={todayIsRest}
+          weekCountText={`${weeklyWorkoutCount} this week`}
+          startLabel={
+            todayHasActiveSession && hasLoggedSetsInSession
+              ? `Resume (${inProgressSetCount})`
+              : todayHasActiveSession
+              ? 'Open'
+              : todayIsRest
+              ? 'Train'
+              : 'Start'
+          }
+          startAriaLabel={
+            todayHasActiveSession && hasLoggedSetsInSession
+              ? `Resume workout (${inProgressSetCount} sets logged)`
+              : todayHasActiveSession
+              ? 'Open active workout'
+              : todayIsRest
+              ? 'Open Train'
+              : `Start ${todayFocusLabel || 'workout'}`
+          }
+          onStartToday={handleStartToday}
+        />
+      </div>
 
-      {/* 2) Sections below figure only: First-workout CTA (no history), Nutrition, then Week in compact cards */}
-      <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto px-4 md:px-6 lg:px-8 pt-3 pb-3 flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start">
+      {/* 2) Today panel & compact tracking cards: single column below on mobile, 7-column right panel on desktop */}
+      <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-none mx-auto px-4 md:px-6 lg:px-0 pt-3 lg:pt-0 pb-3 lg:pb-0 lg:col-span-7 flex flex-col gap-3 lg:gap-4 min-w-0">
+        <FirstSaveExportReminder
+          onExportClick={openSettings}
+          actionLabel="Export backup"
+        />
+
         {!isLoading && workouts.length === 0 && (
-          <Reveal as="section" delay={0} className="lg:col-span-2 rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex flex-col gap-3">
+          <Reveal as="section" delay={0} className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex flex-col gap-3">
             <div className="space-y-0.5 min-w-0">
               <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-[#F2F2F0] leading-tight">
                 Ready to train?
@@ -398,7 +407,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
             <button
               type="button"
               onClick={handleStartFirstWorkout}
-              className="w-full h-12 rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold flex items-center justify-center gap-2 transition-opacity active:opacity-90"
+              className="w-full h-12 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold flex items-center justify-center gap-2 transition-opacity active:opacity-90"
             >
               <Play size={16} fill="currentColor" />
               <span>Start first workout</span>
@@ -406,7 +415,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
           </Reveal>
         )}
 
-        <div className="flex flex-col gap-3 min-w-0">
+        <div className="flex flex-col gap-3 lg:gap-4 min-w-0">
         <Reveal as="section" delay={0} className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4">
           <AnabolicNutrientTracker velocityTrend={lastFatigue} lastWorkout={lastWorkout} compact={true} />
         </Reveal>
@@ -481,7 +490,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
         </Reveal>
         </div>
 
-        <div className="flex flex-col gap-3 min-w-0">
+        <div className="flex flex-col gap-3 lg:gap-4 min-w-0">
         <Reveal as="section" delay={40} className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex flex-col gap-3">
           {/* Row 1: Selected day label + plan title + contextual action */}
           <div className="flex items-center justify-between gap-2">
@@ -515,7 +524,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                   'min-h-[44px] h-[44px] px-3.5 rounded-full border text-[0.8125rem] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors active:scale-[0.98]',
                   todayRestLogged
                     ? 'bg-[#0E0F10] border-[#C87533] text-[#C87533]'
-                    : 'bg-[#C87533] border-[#C87533] text-white'
+                    : 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
                 )}
               >
                 <Check size={13} />
@@ -576,7 +585,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
           )}
 
           {/* Row 3: D1-D6 / Rest selector */}
-          <div className="flex gap-2 overflow-x-auto no-scrollbar px-0 py-1 scroll-smooth snap-x">
+          <ScrollFadeStrip fadeColor="#17181A" scrollerClassName="flex gap-2 px-0 py-1 scroll-smooth snap-x">
             {SPLIT_DAYS.map((day) => {
               const selected = day === activeDay;
               const isTodayDay = day === todaySplitDay;
@@ -591,7 +600,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                   className={cn(
                     'shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-medium border transition-colors inline-flex items-center justify-center gap-1.5 snap-start active:scale-[0.98]',
                     selected
-                      ? 'bg-[#C87533] border-[#C87533] text-white'
+                      ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10] font-semibold'
                       : isTodayDay
                       ? 'bg-[#0E0F10] border-[#C87533] text-[#F2F2F0]'
                       : dayRest
@@ -603,8 +612,8 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                   {isTodayDay && (
                     <span
                       className={cn(
-                        'text-[11px] font-semibold leading-none',
-                        selected ? 'text-white/90' : 'text-[#C87533]'
+                        'text-[12px] font-semibold leading-none',
+                        selected ? 'text-[#0E0F10]/90' : 'text-[#C87533]'
                       )}
                     >
                       Today
@@ -613,7 +622,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                 </button>
               );
             })}
-          </div>
+          </ScrollFadeStrip>
 
           {/* Row 4: Week strip Mon-Sun 7 equal mini cells */}
           <div className="grid grid-cols-7 gap-1 pt-2 border-t border-[#26282C]">

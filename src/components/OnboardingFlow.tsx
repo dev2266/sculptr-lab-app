@@ -301,7 +301,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           className={cn(
                             'w-6 h-6 rounded-full border flex items-center justify-center shrink-0 transition-colors',
                             selected
-                              ? 'bg-[#C87533] border-[#C87533] text-white'
+                              ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
                               : 'border-[#26282C] bg-[#0E0F10]'
                           )}
                         >
@@ -362,7 +362,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           className={cn(
                             'w-6 h-6 rounded-full border flex items-center justify-center shrink-0 transition-colors',
                             selected
-                              ? 'bg-[#C87533] border-[#C87533] text-white'
+                              ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
                               : 'border-[#26282C] bg-[#0E0F10]'
                           )}
                         >
@@ -453,7 +453,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             type="button"
             disabled={!canContinue}
             onClick={handlePrimaryAction}
-            className="w-full h-12 rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold flex items-center justify-center transition-opacity disabled:opacity-40"
+            className="w-full h-12 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold flex items-center justify-center transition-opacity disabled:opacity-40"
           >
             {step === 2 ? (isSubmitting ? 'Saving…' : 'Finish') : 'Continue'}
           </button>

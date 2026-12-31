@@ -5,6 +5,7 @@ import { WorkoutType, SetLog, SplitPlan, SplitDay, Exercise, WorkoutLog, Exercis
 import { EXERCISE_UI, UnifiedExerciseDetailModal } from './ExerciseDetailView';
 import { CustomExerciseModal } from './CustomExerciseModal';
 import { Reveal, usePrefersReducedMotion } from './Reveal';
+import { ScrollFadeStrip } from './ScrollFadeStrip';
 import { cn } from '../lib/utils';
 import { UI_TOKENS } from '../lib/uiTokens';
 import {
@@ -2197,47 +2198,45 @@ export const TrainingTab: React.FC = () => {
   };
 
   return (
-    <div className="relative w-full max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto min-h-[calc(100dvh-52px-env(safe-area-inset-top))] bg-[#0E0F10] px-4 md:px-6 lg:px-8 pt-2 sm:pt-3 pb-2 sm:pb-4 scroll-pt-[128px]">
-      {/* 2. TOP ROW: muscle recovery % chips with right fade and end padding */}
-      <div className="relative w-full overflow-hidden">
-        <div
-          aria-label="Muscle recovery"
-          className="h-[48px] sm:h-[64px] flex items-center gap-2 overflow-x-auto no-scrollbar flex-nowrap scroll-smooth pr-8"
-        >
-          {muscleRecoveryChips.map((chip) => (
-            <div
-              key={chip.id}
-              data-recovery-status={chip.status}
-              aria-label={`${chip.label}: ${chip.displayValue} ${chip.statusLabel}`}
-              className="shrink-0 h-[44px] sm:h-[56px] px-3 sm:px-3.5 rounded-[12px] bg-[#17181A] border border-[#26282C] flex flex-col items-start justify-center"
-            >
-              <span className="text-[12px] font-medium text-[#B5B5B5] leading-tight whitespace-nowrap">
-                {chip.label}
-              </span>
-              {chip.recoveryPercent === null ? (
-                <div className="flex items-baseline gap-1 mt-0.5 leading-tight whitespace-nowrap text-[#B5B5B5]">
-                  <span className="text-[13px] sm:text-[17px] font-semibold tabular-nums leading-tight">
-                    {chip.displayValue}
-                  </span>
-                  <span className="text-[12px] font-medium leading-tight">
-                    {chip.statusLabel}
-                  </span>
-                </div>
-              ) : (
-                <span
-                  className={cn(
-                    'text-[13px] sm:text-[17px] font-semibold tabular-nums leading-tight mt-0.5',
-                    chip.status === 'rested' ? 'text-[#F2F2F0]' : 'text-[#C87533]'
-                  )}
-                >
+    <div className="relative w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto min-h-[calc(100dvh-52px-env(safe-area-inset-top))] bg-[#0E0F10] px-4 md:px-6 pt-2 sm:pt-3 pb-2 sm:pb-4 scroll-pt-[128px]">
+      {/* 2. TOP ROW: muscle recovery % chips with scroll-reactive fades */}
+      <ScrollFadeStrip
+        fadeColor="#0E0F10"
+        ariaLabel="Muscle recovery"
+        scrollerClassName="h-[48px] sm:h-[64px] flex items-center gap-2 flex-nowrap scroll-smooth"
+      >
+        {muscleRecoveryChips.map((chip) => (
+          <div
+            key={chip.id}
+            data-recovery-status={chip.status}
+            aria-label={`${chip.label}: ${chip.displayValue} ${chip.statusLabel}`}
+            className="shrink-0 h-[44px] sm:h-[56px] px-3 sm:px-3.5 rounded-[12px] bg-[#17181A] border border-[#26282C] flex flex-col items-start justify-center"
+          >
+            <span className="text-[12px] font-medium text-[#B5B5B5] leading-tight whitespace-nowrap">
+              {chip.label}
+            </span>
+            {chip.recoveryPercent === null ? (
+              <div className="flex items-baseline gap-1 mt-0.5 leading-tight whitespace-nowrap text-[#B5B5B5]">
+                <span className="text-[13px] sm:text-[17px] font-semibold tabular-nums leading-tight">
                   {chip.displayValue}
                 </span>
-              )}
-            </div>
-          ))}
-        </div>
-        <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[#0E0F10] to-transparent pointer-events-none" />
-      </div>
+                <span className="text-[12px] font-medium leading-tight">
+                  {chip.statusLabel}
+                </span>
+              </div>
+            ) : (
+              <span
+                className={cn(
+                  'text-[13px] sm:text-[17px] font-semibold tabular-nums leading-tight mt-0.5',
+                  chip.status === 'rested' ? 'text-[#F2F2F0]' : 'text-[#C87533]'
+                )}
+              >
+                {chip.displayValue}
+              </span>
+            )}
+          </div>
+        ))}
+      </ScrollFadeStrip>
 
       {/* 3. Title + Subtitle + Check-in / History quick icons */}
       <div className="mt-3 flex items-start justify-between gap-3">
@@ -2278,7 +2277,7 @@ export const TrainingTab: React.FC = () => {
 
       {/* 4. Programme / Day / Week compact selector chips */}
       <div className="mt-3 flex flex-col gap-2">
-        <div className="flex gap-2 overflow-x-auto no-scrollbar py-0 sm:py-0.5 scroll-smooth">
+        <ScrollFadeStrip fadeColor="#0E0F10" scrollerClassName="flex gap-2 py-0 sm:py-0.5 scroll-smooth">
           {PLANS.map((plan) => (
             <button
               key={plan}
@@ -2292,16 +2291,16 @@ export const TrainingTab: React.FC = () => {
               className={cn(
                 'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] flex items-center justify-center transition-colors',
                 activePlan === plan
-                  ? 'bg-[#C87533] text-white font-semibold'
+                  ? 'bg-[#C87533] text-[#0E0F10] font-semibold'
                   : 'bg-[#17181A] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0] font-medium'
               )}
             >
               {PLAN_LABELS[plan]}
             </button>
           ))}
-        </div>
+        </ScrollFadeStrip>
 
-        <div className="flex gap-2 overflow-x-auto no-scrollbar py-0 sm:py-0.5 scroll-smooth">
+        <ScrollFadeStrip fadeColor="#0E0F10" scrollerClassName="flex gap-2 py-0 sm:py-0.5 scroll-smooth">
           {SPLIT_DAYS.map((day) => {
             const chipLabel = formatSplitDayChipLabel(day);
             const isTodayDay = day === todaySplitDay;
@@ -2318,7 +2317,7 @@ export const TrainingTab: React.FC = () => {
                 className={cn(
                   'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] tabular-nums inline-flex items-center justify-center gap-1.5 transition-colors',
                   activeDay === day
-                    ? 'bg-[#C87533] text-white font-semibold'
+                    ? 'bg-[#C87533] text-[#0E0F10] font-semibold'
                     : isTodayDay
                     ? 'bg-[#17181A] border border-[#C87533] text-[#F2F2F0] font-medium'
                     : 'bg-[#17181A] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0] font-medium'
@@ -2328,8 +2327,8 @@ export const TrainingTab: React.FC = () => {
                 {isTodayDay && (
                   <span
                     className={cn(
-                      'text-[11px] font-semibold leading-none',
-                      activeDay === day ? 'text-white/90' : 'text-[#C87533]'
+                      'text-[12px] font-semibold leading-none',
+                      activeDay === day ? 'text-[#0E0F10]/85' : 'text-[#C87533]'
                     )}
                   >
                     Today
@@ -2338,10 +2337,10 @@ export const TrainingTab: React.FC = () => {
               </button>
             );
           })}
-        </div>
+        </ScrollFadeStrip>
 
         {!isViewingRestDay && (
-          <div className="flex gap-2 overflow-x-auto no-scrollbar py-0 sm:py-0.5 scroll-smooth">
+          <ScrollFadeStrip fadeColor="#0E0F10" scrollerClassName="flex gap-2 py-0 sm:py-0.5 scroll-smooth">
             {[1, 2, 3].map((v) => (
               <button
                 key={v}
@@ -2354,56 +2353,58 @@ export const TrainingTab: React.FC = () => {
                 className={cn(
                   'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] tabular-nums flex items-center justify-center transition-colors',
                   activeVariant === v
-                    ? 'bg-[#C87533] text-white font-semibold'
+                    ? 'bg-[#C87533] text-[#0E0F10] font-semibold'
                     : 'bg-[#17181A] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0] font-medium'
                 )}
               >
                 Week {v}
               </button>
             ))}
-          </div>
+          </ScrollFadeStrip>
         )}
       </div>
 
-      {/* Main Content */}
+      {/* Main Content — 12-column desktop grid (7 cols exercises/protocol + 5 cols summary/sidebar) */}
       {isViewingRestDay ? (
-        <div className="mt-3 space-y-3">
-          <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-center justify-center text-[#C87533] shrink-0">
-                <RefreshCw size={20} />
+        <div className="mt-3 flex flex-col gap-3 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start pb-2 sm:pb-6">
+          <div className="space-y-3 lg:col-span-7 min-w-0">
+            <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-center justify-center text-[#C87533] shrink-0">
+                  <RefreshCw size={20} />
+                </div>
+                <div>
+                  <div className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Recovery protocol</div>
+                  <p className="text-[0.8125rem] text-[#B5B5B5] mt-0.5">
+                    Light cardio, mobility work, and sleep target
+                  </p>
+                </div>
               </div>
-              <div>
-                <div className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Recovery protocol</div>
-                <p className="text-[0.8125rem] text-[#B5B5B5] mt-0.5">
-                  Light cardio, mobility work, and sleep target
-                </p>
+              {todayRestLogged && (
+                <span className="h-[32px] px-3 rounded-full bg-[#C87533]/20 text-[0.8125rem] font-semibold text-[#C87533] inline-flex items-center gap-1 shrink-0">
+                  <Check size={13} />
+                  Logged
+                </span>
+              )}
+            </div>
+
+            <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+              <div className="px-4 py-3.5">
+                <div className="text-[0.9375rem] font-medium text-[#F2F2F0]">Light cardio (20–30 min)</div>
+                <div className="text-[0.8125rem] text-[#B5B5B5] mt-0.5">Zone 2 pace or brisk walk to aid recovery.</div>
+              </div>
+              <div className="px-4 py-3.5">
+                <div className="text-[0.9375rem] font-medium text-[#F2F2F0]">Mobility work</div>
+                <div className="text-[0.8125rem] text-[#B5B5B5] mt-0.5">10 minutes of light stretching for tight muscle groups.</div>
+              </div>
+              <div className="px-4 py-3.5">
+                <div className="text-[0.9375rem] font-medium text-[#F2F2F0]">Sleep</div>
+                <div className="text-[0.8125rem] text-[#B5B5B5] mt-0.5">Aim for your target sleep duration tonight.</div>
               </div>
             </div>
-            {todayRestLogged && (
-              <span className="h-[32px] px-3 rounded-full bg-[#C87533]/20 text-[0.8125rem] font-semibold text-[#C87533] inline-flex items-center gap-1 shrink-0">
-                <Check size={13} />
-                Logged
-              </span>
-            )}
           </div>
 
-          <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
-            <div className="px-4 py-3.5">
-              <div className="text-[0.9375rem] font-medium text-[#F2F2F0]">Light cardio (20–30 min)</div>
-              <div className="text-[0.8125rem] text-[#B5B5B5] mt-0.5">Zone 2 pace or brisk walk to aid recovery.</div>
-            </div>
-            <div className="px-4 py-3.5">
-              <div className="text-[0.9375rem] font-medium text-[#F2F2F0]">Mobility work</div>
-              <div className="text-[0.8125rem] text-[#B5B5B5] mt-0.5">10 minutes of light stretching for tight muscle groups.</div>
-            </div>
-            <div className="px-4 py-3.5">
-              <div className="text-[0.9375rem] font-medium text-[#F2F2F0]">Sleep</div>
-              <div className="text-[0.8125rem] text-[#B5B5B5] mt-0.5">Aim for your target sleep duration tonight.</div>
-            </div>
-          </div>
-
-          <div className="pt-1 flex flex-col gap-3">
+          <div className="pt-1 lg:pt-0 flex flex-col gap-3 lg:col-span-5 min-w-0 lg:sticky lg:top-[72px]">
             <button
               type="button"
               onClick={() => {
@@ -2416,7 +2417,7 @@ export const TrainingTab: React.FC = () => {
                 'w-full h-[48px] rounded-[12px] text-[0.9375rem] font-semibold flex items-center justify-center gap-2 transition-colors',
                 todayRestLogged
                   ? 'bg-[#17181A] border border-[#C87533] text-[#C87533]'
-                  : 'bg-[#C87533] text-white'
+                  : 'bg-[#C87533] text-[#0E0F10]'
               )}
             >
               <Check size={18} />
@@ -2439,10 +2440,24 @@ export const TrainingTab: React.FC = () => {
               <Plus size={18} />
               {!isPlanRestDay(activePlan, activeDay) ? 'Restore scheduled workout' : 'Start free session'}
             </button>
+
+            {hasActiveSession && (
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.medium();
+                  setShowFinishConfirm(true);
+                }}
+                className="hidden lg:flex w-full min-h-[52px] h-[52px] rounded-[12px] bg-[#FF6B6B] text-[#0E0F10] text-[15px] font-semibold items-center justify-center active:scale-[0.98] transition-transform duration-120 ease-out"
+              >
+                Finish
+              </button>
+            )}
           </div>
         </div>
       ) : (
-        <div className="mt-3 pb-2 sm:pb-6">
+        <div className="mt-3 pb-2 sm:pb-6 flex flex-col gap-3 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
+          <div className="lg:col-span-7 min-w-0">
           {dayExercises.length === 0 && (
             <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 mb-3 flex flex-col gap-3">
               <p className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Free session</p>
@@ -2503,7 +2518,7 @@ export const TrainingTab: React.FC = () => {
                   type="button"
                   disabled={supersetSelection.length < 2}
                   onClick={handleLinkSuperset}
-                  className="h-[48px] rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold disabled:opacity-40"
+                  className="h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold disabled:opacity-40"
                 >
                   Link superset ({supersetSelection.length})
                 </button>
@@ -2582,7 +2597,7 @@ export const TrainingTab: React.FC = () => {
                         className={cn(
                           'ml-3 w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0 transition-colors',
                           isSelectedForSuperset
-                            ? 'bg-[#C87533] text-white'
+                            ? 'bg-[#C87533] text-[#0E0F10]'
                             : 'bg-[#0E0F10] border border-[#26282C] text-[#B5B5B5]'
                         )}
                       >
@@ -2622,7 +2637,7 @@ export const TrainingTab: React.FC = () => {
                           </span>
                           <span
                             className={cn(
-                              'px-2 py-0.5 rounded-full border text-[11px] font-semibold leading-tight shrink-0',
+                              'px-2 py-0.5 rounded-full border text-[12px] font-semibold leading-tight shrink-0',
                               mediaBadge === 'Video'
                                 ? 'bg-[#C87533]/15 border-[#C87533]/50 text-[#C87533]'
                                 : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5]'
@@ -2636,7 +2651,7 @@ export const TrainingTab: React.FC = () => {
                       {allDone && !isDeleteMode && (
                         <span
                           aria-label="All sets completed"
-                          className="w-6 h-6 rounded-full bg-[#C87533] text-white flex items-center justify-center shrink-0"
+                          className="w-6 h-6 rounded-full bg-[#C87533] text-[#0E0F10] flex items-center justify-center shrink-0"
                         >
                           <Check size={14} strokeWidth={2.5} />
                         </span>
@@ -2848,7 +2863,7 @@ export const TrainingTab: React.FC = () => {
                                     className={cn(
                                       'w-[40px] h-[40px] sm:w-[44px] sm:h-[44px] rounded-full flex items-center justify-center transition-colors',
                                       row.done
-                                        ? 'bg-[#C87533] text-white'
+                                        ? 'bg-[#C87533] text-[#0E0F10]'
                                         : 'border-2 border-[#26282C] bg-transparent text-[#B5B5B5] group-hover:border-[#9A9DA3]'
                                     )}
                                   >
@@ -2999,7 +3014,7 @@ export const TrainingTab: React.FC = () => {
                                             className={cn(
                                               'min-h-[40px] min-w-[40px] px-2.5 rounded-[12px] text-[0.8125rem] font-semibold tabular-nums transition-colors inline-flex items-center justify-center',
                                               active
-                                                ? 'bg-[#C87533] text-white'
+                                                ? 'bg-[#C87533] text-[#0E0F10]'
                                                 : 'bg-[#0E0F10] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
                                             )}
                                           >
@@ -3095,7 +3110,7 @@ export const TrainingTab: React.FC = () => {
                                     evaluation.targetReps
                                   )
                                 }
-                                className="min-h-[44px] rounded-[12px] bg-[#C87533] text-white text-[0.8125rem] font-semibold flex items-center justify-center gap-1.5"
+                                className="min-h-[44px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.8125rem] font-semibold flex items-center justify-center gap-1.5"
                               >
                                 <Check size={14} strokeWidth={2.5} />
                                 <span>Accept</span>
@@ -3175,7 +3190,7 @@ export const TrainingTab: React.FC = () => {
                               className={cn(
                                 'min-h-[44px] px-3 rounded-[12px] text-[0.8125rem] font-medium inline-flex items-center',
                                 plateCalcExId === exercise.id
-                                  ? 'bg-[#C87533] text-white font-semibold'
+                                  ? 'bg-[#C87533] text-[#0E0F10] font-semibold'
                                   : 'bg-[#0E0F10] border border-[#26282C] text-[#F2F2F0]'
                               )}
                             >
@@ -3195,7 +3210,7 @@ export const TrainingTab: React.FC = () => {
                                 'min-h-[40px] h-[40px] min-w-[44px] px-3.5 rounded-full text-[0.8125rem] font-medium tabular-nums inline-flex items-center justify-center',
                                 UI_TOKENS.hitY,
                                 restSec === sec
-                                  ? 'bg-[#C87533] text-white font-semibold'
+                                  ? 'bg-[#C87533] text-[#0E0F10] font-semibold'
                                   : 'bg-[#0E0F10] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
                               )}
                             >
@@ -3236,7 +3251,7 @@ export const TrainingTab: React.FC = () => {
                                     'min-h-[40px] h-[40px] min-w-[44px] px-3.5 rounded-full text-[0.8125rem] font-medium tabular-nums inline-flex items-center justify-center',
                                     UI_TOKENS.hitY,
                                     isSelected
-                                      ? 'bg-[#C87533] text-white font-semibold'
+                                      ? 'bg-[#C87533] text-[#0E0F10] font-semibold'
                                       : 'bg-[#0E0F10] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
                                   )}
                                 >
@@ -3292,14 +3307,14 @@ export const TrainingTab: React.FC = () => {
             };
 
             return (
-              <div className="lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start">
+              <div className="space-y-3">
                 {renderBlocks.map((block, bIdx) => {
                   if (block.groupId && block.items.length >= 2) {
                     const label = supersetGroupLabels[block.groupId] || 'Superset';
                     return (
-                      <Reveal key={`${block.groupId}-${bIdx}`} index={bIdx} className="mt-0 sm:mt-2 lg:col-span-2">
+                      <Reveal key={`${block.groupId}-${bIdx}`} index={bIdx} className="mt-0 sm:mt-2">
                         <div className="flex items-center justify-between px-1 mb-1.5">
-                          <span className="text-[11px] font-semibold tracking-widest uppercase text-[#C87533]">
+                          <span className="text-[12px] font-semibold tracking-widest uppercase text-[#C87533]">
                             SUPERSET
                           </span>
                           <button
@@ -3312,7 +3327,7 @@ export const TrainingTab: React.FC = () => {
                             <span>Ungroup</span>
                           </button>
                         </div>
-                        <div className="lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start">
+                        <div className="space-y-0">
                           {block.items.map(({ exercise, globalIndex }) =>
                             renderExerciseRow(exercise, globalIndex)
                           )}
@@ -3338,7 +3353,7 @@ export const TrainingTab: React.FC = () => {
                   Workout note
                 </label>
                 <div className="flex items-center gap-3">
-                  <span className="text-[11px] text-[#B5B5B5] tabular-nums">
+                  <span className="text-[12px] text-[#B5B5B5] tabular-nums">
                     {workoutNote.length}/{WORKOUT_NOTE_MAX_LENGTH}
                   </span>
                   <button
@@ -3364,124 +3379,208 @@ export const TrainingTab: React.FC = () => {
               />
             </div>
           )}
+          </div>
 
-          {/* 9. Secondary actions */}
-          <div className="mt-0 sm:mt-3 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => setShowAddModal(true)}
-              className="h-[48px] px-4 rounded-[12px] bg-[#17181A] border border-[#26282C] text-[15px] font-medium text-[#F2F2F0] inline-flex items-center gap-1.5"
+          {/* Desktop 5-col sticky Session Summary & Sidebar (mobile uses bottom CTA) */}
+          <aside className="lg:col-span-5 min-w-0 flex flex-col gap-3 lg:sticky lg:top-[72px]">
+            <section
+              aria-label="Session summary"
+              className="hidden lg:flex flex-col gap-3 rounded-[16px] bg-[#17181A] border border-[#26282C] p-4"
             >
-              <Plus size={16} className="text-[#C87533]" />
-              <span>Add exercise</span>
-            </button>
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#C87533]">
+                    {hasActiveSession ? 'In progress' : 'Session overview'}
+                  </span>
+                  <h2 className="text-[1.0625rem] font-semibold text-[#F2F2F0] truncate">
+                    {PLAN_LABELS[activePlan]} · {formatSplitDayChipLabel(activeDay)}
+                  </h2>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-[#0E0F10] border border-[#26282C] text-[12px] font-semibold text-[#B5B5B5] shrink-0">
+                  Week {activeVariant}
+                </span>
+              </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                haptics.light();
-                setIsSupersetSelectMode(false);
-                setSupersetSelection([]);
-                setIsDeleteMode(!isDeleteMode);
-              }}
-              className={cn(
-                'h-[48px] px-4 rounded-[12px] text-[15px] font-medium inline-flex items-center',
-                isDeleteMode
-                  ? 'bg-[#C87533] text-white font-semibold'
-                  : 'bg-[#17181A] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
+              <div className="grid grid-cols-3 gap-2">
+                <div className="rounded-[12px] bg-[#0E0F10] border border-[#26282C] p-3">
+                  <div className="text-[12px] text-[#B5B5B5]">Sets</div>
+                  <div className="text-[1rem] font-semibold text-[#F2F2F0] tabular-nums mt-0.5">
+                    {totalDoneSets}/{totalSets}
+                  </div>
+                </div>
+                <div className="rounded-[12px] bg-[#0E0F10] border border-[#26282C] p-3">
+                  <div className="text-[12px] text-[#B5B5B5]">Volume</div>
+                  <div className="text-[1rem] font-semibold text-[#F2F2F0] tabular-nums mt-0.5">
+                    {totalSessionVolume.toLocaleString()} kg
+                  </div>
+                </div>
+                <div className="rounded-[12px] bg-[#0E0F10] border border-[#26282C] p-3">
+                  <div className="text-[12px] text-[#B5B5B5]">
+                    {hasActiveSession ? 'Elapsed' : 'Est. time'}
+                  </div>
+                  <div className="text-[1rem] font-semibold text-[#F2F2F0] tabular-nums mt-0.5">
+                    {hasActiveSession ? formatElapsed(workoutElapsedTime) : `${estimatedMinutes} min`}
+                  </div>
+                </div>
+              </div>
+
+              {!hasActiveSession && lastFinishedSummary && (
+                <button
+                  type="button"
+                  onClick={() => openLastFinishedSummary(lastFinishedSummary)}
+                  className="w-full h-[44px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[#F2F2F0] text-[13px] font-medium flex items-center justify-between px-3"
+                >
+                  <span className="truncate">
+                    Last summary: {lastFinishedSummary.session.name || 'Workout'}
+                  </span>
+                  <span className="text-[#C87533] font-semibold shrink-0 ml-2">View</span>
+                </button>
               )}
-            >
-              {isDeleteMode ? 'Done editing' : 'Manage split'}
-            </button>
 
-            {dayExercises.length >= 2 && (
+              {!hasActiveSession ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptics.success();
+                    setHasInProgressEdits(true);
+                    startWorkoutTimer();
+                  }}
+                  className="w-full min-h-[52px] h-[52px] rounded-[12px] bg-[#FF6B6B] text-[#0E0F10] text-[15px] font-semibold flex items-center justify-center active:scale-[0.98] transition-transform duration-120 ease-out"
+                >
+                  Start Workout
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptics.medium();
+                    setShowFinishConfirm(true);
+                  }}
+                  className="w-full min-h-[52px] h-[52px] rounded-[12px] bg-[#FF6B6B] text-[#0E0F10] text-[15px] font-semibold flex items-center justify-center active:scale-[0.98] transition-transform duration-120 ease-out"
+                >
+                  Finish
+                </button>
+              )}
+            </section>
+
+            {/* 9. Secondary actions */}
+            <div className="mt-0 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(true)}
+                className="h-[48px] px-4 rounded-[12px] bg-[#17181A] border border-[#26282C] text-[15px] font-medium text-[#F2F2F0] inline-flex items-center gap-1.5"
+              >
+                <Plus size={16} className="text-[#C87533]" />
+                <span>Add exercise</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => {
                   haptics.light();
-                  setIsDeleteMode(false);
+                  setIsSupersetSelectMode(false);
                   setSupersetSelection([]);
-                  setIsSupersetSelectMode((v) => !v);
+                  setIsDeleteMode(!isDeleteMode);
                 }}
                 className={cn(
-                  'h-[48px] px-4 rounded-[12px] text-[15px] font-medium inline-flex items-center gap-1.5',
-                  isSupersetSelectMode
-                    ? 'bg-[#C87533] text-white font-semibold'
+                  'h-[48px] px-4 rounded-[12px] text-[15px] font-medium inline-flex items-center',
+                  isDeleteMode
+                    ? 'bg-[#C87533] text-[#0E0F10] font-semibold'
                     : 'bg-[#17181A] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
                 )}
               >
-                <Link2 size={16} aria-hidden="true" />
-                <span>{isSupersetSelectMode ? 'Cancel superset' : 'Group superset'}</span>
+                {isDeleteMode ? 'Done editing' : 'Manage split'}
               </button>
-            )}
 
-            {dayExercises.length > 0 && !showWorkoutNoteEditor && !workoutNote && (
-              <button
-                type="button"
-                onClick={() => setShowWorkoutNoteEditor(true)}
-                className="h-[48px] px-4 rounded-[12px] bg-[#17181A] border border-[#26282C] text-[15px] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center gap-1.5"
-              >
-                <FileText size={16} aria-hidden="true" />
-                <span>Workout note</span>
-              </button>
-            )}
+              {dayExercises.length >= 2 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptics.light();
+                    setIsDeleteMode(false);
+                    setSupersetSelection([]);
+                    setIsSupersetSelectMode((v) => !v);
+                  }}
+                  className={cn(
+                    'h-[48px] px-4 rounded-[12px] text-[15px] font-medium inline-flex items-center gap-1.5',
+                    isSupersetSelectMode
+                      ? 'bg-[#C87533] text-[#0E0F10] font-semibold'
+                      : 'bg-[#17181A] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
+                  )}
+                >
+                  <Link2 size={16} aria-hidden="true" />
+                  <span>{isSupersetSelectMode ? 'Cancel superset' : 'Group superset'}</span>
+                </button>
+              )}
 
-            {!isRestDay(activeDay) && totalDoneSets === 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  haptics.medium();
-                  setSplitDayRestOverride(activePlan, activeDay, true);
-                  setLoggedRestDay(todayDateKey, true);
-                  showToast(`${formatSplitDayChipLabel(activeDay)} marked as rest day`, 'success');
-                }}
-                className="h-[48px] px-4 rounded-[12px] bg-[#17181A] border border-[#26282C] text-[15px] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center"
-              >
-                Mark rest day
-              </button>
-            )}
-            {(hasActiveSession || hasInProgressEdits) && (
-              <button
-                type="button"
-                onClick={handleDiscardActiveWorkout}
-                className="h-[48px] px-4 rounded-[12px] bg-[#17181A] border border-[#26282C] text-[15px] font-medium text-[#C87533] inline-flex items-center gap-1.5"
-              >
-                <Trash2 size={16} aria-hidden="true" />
-                <span>Discard workout</span>
-              </button>
-            )}
-          </div>
+              {dayExercises.length > 0 && !showWorkoutNoteEditor && !workoutNote && (
+                <button
+                  type="button"
+                  onClick={() => setShowWorkoutNoteEditor(true)}
+                  className="h-[48px] px-4 rounded-[12px] bg-[#17181A] border border-[#26282C] text-[15px] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center gap-1.5"
+                >
+                  <FileText size={16} aria-hidden="true" />
+                  <span>Workout note</span>
+                </button>
+              )}
 
-          {quickLogTiles.length > 0 && (
-            <div className="mt-3 flex gap-2 overflow-x-auto no-scrollbar py-0 sm:py-0.5 items-center scroll-smooth">
-              <span className="text-[11px] text-[#B5B5B5] shrink-0">Recent:</span>
-              {quickLogTiles.map((exId) => {
-                const ex = getExerciseById(exId, allExercises);
-                if (!ex) return null;
-                return (
-                  <button
-                    key={exId}
-                    type="button"
-                    onClick={() => {
-                      haptics.light();
-                      setDetailExerciseId(exId);
-                    }}
-                    className={cn(
-                      'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full bg-[#17181A] border border-[#26282C] text-[13px] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center justify-center'
-                    )}
-                  >
-                    {ex.name}
-                  </button>
-                );
-              })}
+              {!isRestDay(activeDay) && totalDoneSets === 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptics.medium();
+                    setSplitDayRestOverride(activePlan, activeDay, true);
+                    setLoggedRestDay(todayDateKey, true);
+                    showToast(`${formatSplitDayChipLabel(activeDay)} marked as rest day`, 'success');
+                  }}
+                  className="h-[48px] px-4 rounded-[12px] bg-[#17181A] border border-[#26282C] text-[15px] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center"
+                >
+                  Mark rest day
+                </button>
+              )}
+              {(hasActiveSession || hasInProgressEdits) && (
+                <button
+                  type="button"
+                  onClick={handleDiscardActiveWorkout}
+                  className="h-[48px] px-4 rounded-[12px] bg-[#17181A] border border-[#26282C] text-[15px] font-medium text-[#C87533] inline-flex items-center gap-1.5"
+                >
+                  <Trash2 size={16} aria-hidden="true" />
+                  <span>Discard workout</span>
+                </button>
+              )}
             </div>
-          )}
+
+            {quickLogTiles.length > 0 && (
+              <ScrollFadeStrip fadeColor="#0E0F10" scrollerClassName="flex gap-2 py-0 sm:py-0.5 items-center scroll-smooth">
+                <span className="text-[12px] text-[#B5B5B5] shrink-0">Recent:</span>
+                {quickLogTiles.map((exId) => {
+                  const ex = getExerciseById(exId, allExercises);
+                  if (!ex) return null;
+                  return (
+                    <button
+                      key={exId}
+                      type="button"
+                      onClick={() => {
+                        haptics.light();
+                        setDetailExerciseId(exId);
+                      }}
+                      className={cn(
+                        'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full bg-[#17181A] border border-[#26282C] text-[13px] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center justify-center'
+                      )}
+                    >
+                      {ex.name}
+                    </button>
+                  );
+                })}
+              </ScrollFadeStrip>
+            )}
+          </aside>
         </div>
       )}
 
-      {/* 8. Sticky bottom CTA (above bottom nav / safe-area) */}
+      {/* 8. Mobile sticky bottom CTA (above bottom nav / safe-area) */}
       {(!isViewingRestDay || hasActiveSession) && (
-        <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))] z-30 pt-2 pb-2 bg-[#0E0F10] space-y-2">
+        <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))] z-30 pt-2 pb-2 bg-[#0E0F10] space-y-2 lg:hidden">
           {!hasActiveSession && lastFinishedSummary && (
             <button
               type="button"
@@ -3502,7 +3601,7 @@ export const TrainingTab: React.FC = () => {
                 setHasInProgressEdits(true);
                 startWorkoutTimer();
               }}
-              className="w-full min-h-[52px] h-[52px] rounded-[12px] bg-[#FF6B6B] text-white text-[15px] font-semibold flex items-center justify-center active:scale-[0.98] transition-transform duration-120 ease-out"
+              className="w-full min-h-[52px] h-[52px] rounded-[12px] bg-[#FF6B6B] text-[#0E0F10] text-[15px] font-semibold flex items-center justify-center active:scale-[0.98] transition-transform duration-120 ease-out"
             >
               Start Workout
             </button>
@@ -3514,7 +3613,7 @@ export const TrainingTab: React.FC = () => {
                 haptics.medium();
                 setShowFinishConfirm(true);
               }}
-              className="w-full min-h-[52px] h-[52px] rounded-[12px] bg-[#FF6B6B] text-white text-[15px] font-semibold flex items-center justify-center active:scale-[0.98] transition-transform duration-120 ease-out"
+              className="w-full min-h-[52px] h-[52px] rounded-[12px] bg-[#FF6B6B] text-[#0E0F10] text-[15px] font-semibold flex items-center justify-center active:scale-[0.98] transition-transform duration-120 ease-out"
             >
               Finish
             </button>
@@ -3587,7 +3686,7 @@ export const TrainingTab: React.FC = () => {
           >
             <motion.div
               {...SHEET_MOTION_PROPS}
-              className="h-[80vh] max-w-2xl md:max-w-3xl lg:max-w-[1120px] w-full mx-auto bg-[#17181A] border-t border-[#26282C] rounded-t-[16px] flex flex-col p-4 md:px-6 lg:px-8 pt-2 pb-[max(env(safe-area-inset-bottom),16px)] gap-3"
+              className="h-[80vh] max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border w-full mx-auto bg-[#17181A] border-t border-[#26282C] rounded-t-[16px] flex flex-col p-4 md:px-6 pt-2 pb-[max(env(safe-area-inset-bottom),16px)] gap-3"
             >
               <div className={UI_TOKENS.sheetHandle} aria-hidden="true" />
               <div className="flex items-center justify-between gap-2">
@@ -3596,7 +3695,7 @@ export const TrainingTab: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowCustomExerciseModal(true)}
-                    className="h-[48px] px-3.5 rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold flex items-center gap-1.5"
+                    className="h-[48px] px-3.5 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold flex items-center gap-1.5"
                   >
                     <Plus size={16} aria-hidden="true" />
                     <span>New custom</span>
@@ -3662,13 +3761,13 @@ export const TrainingTab: React.FC = () => {
                                   <div className="mt-0.5 flex items-center gap-1.5 text-[0.75rem] text-[#B5B5B5] min-w-0">
                                     <span className="truncate">{exercise.category} · {exercise.equipment}</span>
                                     {exercise.isCustom && (
-                                      <span className="px-2 py-0.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[11px] font-semibold text-[#C87533] shrink-0">
+                                      <span className="px-2 py-0.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[12px] font-semibold text-[#C87533] shrink-0">
                                         Custom
                                       </span>
                                     )}
                                     <span
                                       className={cn(
-                                        'px-2 py-0.5 rounded-full border text-[11px] font-semibold leading-tight shrink-0',
+                                        'px-2 py-0.5 rounded-full border text-[12px] font-semibold leading-tight shrink-0',
                                         mediaBadge === 'Video'
                                           ? 'bg-[#C87533]/15 border-[#C87533]/50 text-[#C87533]'
                                           : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5]'
@@ -3730,7 +3829,7 @@ export const TrainingTab: React.FC = () => {
                     setShowFinishConfirm(false);
                     finishWorkout();
                   }}
-                  className="w-full h-[48px] bg-[#C87533] text-white rounded-[12px] font-semibold text-[0.9375rem]"
+                  className="w-full h-[48px] bg-[#C87533] text-[#0E0F10] rounded-[12px] font-semibold text-[0.9375rem]"
                 >
                   {totalDoneSets > 0 ? 'Finish and save' : 'End workout'}
                 </button>
@@ -3774,7 +3873,7 @@ export const TrainingTab: React.FC = () => {
                 <button
                   type="button"
                   onClick={confirmDeleteExercise}
-                  className="w-full h-[48px] bg-[#C87533] text-white rounded-[12px] font-semibold text-[0.9375rem]"
+                  className="w-full h-[48px] bg-[#C87533] text-[#0E0F10] rounded-[12px] font-semibold text-[0.9375rem]"
                 >
                   Remove
                 </button>
@@ -3836,7 +3935,7 @@ export const TrainingTab: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleContinueStaleSession}
-                  className="w-full h-[48px] bg-[#C87533] text-white rounded-[12px] font-semibold text-[0.9375rem]"
+                  className="w-full h-[48px] bg-[#C87533] text-[#0E0F10] rounded-[12px] font-semibold text-[0.9375rem]"
                 >
                   Continue workout
                 </button>

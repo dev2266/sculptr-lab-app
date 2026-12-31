@@ -184,7 +184,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
               type="button"
               onClick={this.handleReload}
               aria-label="Reload app"
-              className="w-full min-h-[48px] px-4 flex items-center justify-center gap-2 bg-[#C87533] text-white rounded-[12px] font-semibold text-[0.9375rem] cursor-pointer transition-opacity disabled:opacity-40"
+              className="w-full min-h-[48px] px-4 flex items-center justify-center gap-2 bg-[#C87533] text-[#0E0F10] rounded-[12px] font-semibold text-[0.9375rem] cursor-pointer transition-opacity disabled:opacity-40"
             >
               <RefreshCw size={16} aria-hidden="true" />
               <span>Reload</span>

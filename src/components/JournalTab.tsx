@@ -484,7 +484,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                   type="button"
                   disabled={isSavingEdit}
                   onClick={handleSaveEditedWorkout}
-                  className="h-[48px] rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold disabled:opacity-40"
+                  className="h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold disabled:opacity-40"
                 >
                   {isSavingEdit ? 'Saving...' : 'Save changes'}
                 </button>
@@ -519,7 +519,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
             className={cn(
               'min-h-[44px] min-w-[50px] px-3.5 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap inline-flex items-center justify-center',
               viewMode === 'day'
-                ? 'bg-[#C87533] text-white'
+                ? 'bg-[#C87533] text-[#0E0F10]'
                 : 'bg-transparent text-[#B5B5B5] hover:text-[#F2F2F0]'
             )}
           >
@@ -536,7 +536,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
             className={cn(
               'min-h-[44px] min-w-[50px] px-3.5 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap inline-flex items-center justify-center',
               viewMode === 'all'
-                ? 'bg-[#C87533] text-white'
+                ? 'bg-[#C87533] text-[#0E0F10]'
                 : 'bg-transparent text-[#B5B5B5] hover:text-[#F2F2F0]'
             )}
           >
@@ -546,52 +546,81 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
       </div>
 
       {viewMode === 'all' ? (
-        <div className="space-y-3">
-          {isLoading ? (
-            <div className="space-y-3">
-              <div className="h-[72px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
-              <div className="h-[72px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
-            </div>
-          ) : groupedWorkouts.length === 0 ? (
-            <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex flex-col items-center text-center gap-3">
-              <div className="w-11 h-11 rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-center justify-center">
-                <Dumbbell size={18} className="text-[#B5B5B5]" />
-              </div>
-              <div className="space-y-1">
-                <h2 className="text-[0.9375rem] font-semibold text-[#F2F2F0]">No workouts yet</h2>
-                <p className="text-[0.75rem] text-[#B5B5B5]">
-                  Finish a session to see your history, volume, and notes here.
+        <div className="space-y-4 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start lg:space-y-0">
+          {!isLoading && groupedWorkouts.length > 0 && (
+            <aside className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 space-y-3 lg:col-span-4 lg:sticky lg:top-[76px] min-w-0">
+              <div>
+                <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">
+                  Training log summary
+                </h2>
+                <p className="text-[0.8125rem] text-[#B5B5B5] mt-0.5">
+                  All recorded sessions grouped by date
                 </p>
               </div>
-              {onTabChange && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    haptics.medium();
-                    onTabChange('training');
-                  }}
-                  className="h-[48px] px-5 rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold inline-flex items-center justify-center gap-2"
-                >
-                  <Play size={14} fill="currentColor" />
-                  Start a workout
-                </button>
-              )}
-            </div>
-          ) : (
-            groupedWorkouts.map((group, gIdx) => (
-              <Reveal key={group.key} index={gIdx} className="space-y-2">
-                <div className="flex items-center justify-between px-0.5">
-                  <span className="text-[0.75rem] font-semibold text-[#B5B5B5] uppercase tracking-[0.04em]">
-                    {group.label}
-                  </span>
-                  <span className="text-[0.75rem] text-[#B5B5B5] tabular-nums">
-                    {group.items.length} {group.items.length === 1 ? 'session' : 'sessions'}
+              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#26282C] tabular-nums">
+                <div>
+                  <span className="text-[0.75rem] text-[#B5B5B5] block">Sessions</span>
+                  <span className="text-[1.0625rem] font-semibold text-[#F2F2F0]">
+                    {workouts.length}
                   </span>
                 </div>
-                <div className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">{group.items.map(renderWorkoutCard)}</div>
-              </Reveal>
-            ))
+                <div>
+                  <span className="text-[0.75rem] text-[#B5B5B5] block">Total sets</span>
+                  <span className="text-[1.0625rem] font-semibold text-[#C87533]">
+                    {workouts.reduce((acc, w) => acc + getWorkoutMetrics(w).setCount, 0)}
+                  </span>
+                </div>
+              </div>
+            </aside>
           )}
+
+          <div className={cn('space-y-3 min-w-0', !isLoading && groupedWorkouts.length > 0 ? 'lg:col-span-8' : 'lg:col-span-12')}>
+            {isLoading ? (
+              <div className="space-y-3">
+                <div className="h-[72px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
+                <div className="h-[72px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
+              </div>
+            ) : groupedWorkouts.length === 0 ? (
+              <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex flex-col items-center text-center gap-3">
+                <div className="w-11 h-11 rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-center justify-center">
+                  <Dumbbell size={18} className="text-[#B5B5B5]" />
+                </div>
+                <div className="space-y-1">
+                  <h2 className="text-[0.9375rem] font-semibold text-[#F2F2F0]">No workouts yet</h2>
+                  <p className="text-[0.75rem] text-[#B5B5B5]">
+                    Finish a session to see your history, volume, and notes here.
+                  </p>
+                </div>
+                {onTabChange && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      haptics.medium();
+                      onTabChange('training');
+                    }}
+                    className="h-[48px] px-5 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold inline-flex items-center justify-center gap-2"
+                  >
+                    <Play size={14} fill="currentColor" />
+                    Start a workout
+                  </button>
+                )}
+              </div>
+            ) : (
+              groupedWorkouts.map((group, gIdx) => (
+                <Reveal key={group.key} index={gIdx} className="space-y-2">
+                  <div className="flex items-center justify-between px-0.5">
+                    <span className="text-[0.75rem] font-semibold text-[#B5B5B5] uppercase tracking-[0.04em]">
+                      {group.label}
+                    </span>
+                    <span className="text-[0.75rem] text-[#B5B5B5] tabular-nums">
+                      {group.items.length} {group.items.length === 1 ? 'session' : 'sessions'}
+                    </span>
+                  </div>
+                  <div className="space-y-2">{group.items.map(renderWorkoutCard)}</div>
+                </Reveal>
+              ))
+            )}
+          </div>
         </div>
       ) : (
         <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start lg:space-y-0">
@@ -661,7 +690,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                     className={cn(
                       'min-w-[44px] min-h-[44px] w-full flex flex-col items-center justify-center gap-1 transition-colors rounded-[12px]',
                       isSelected
-                        ? 'bg-[#C87533] text-white'
+                        ? 'bg-[#C87533] text-[#0E0F10]'
                         : isFuture
                         ? 'bg-transparent text-[#B5B5B5]/40 cursor-not-allowed opacity-40'
                         : 'bg-transparent text-[#B5B5B5] hover:bg-[#0E0F10] hover:text-[#F2F2F0]',
@@ -776,7 +805,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                             haptics.medium();
                             onTabChange('training');
                           }}
-                          className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold inline-flex items-center justify-center gap-2"
+                          className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold inline-flex items-center justify-center gap-2"
                         >
                           <Play size={14} fill="currentColor" />
                           Start a workout
@@ -929,7 +958,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                 type="button"
                 disabled={isDeletingWorkout}
                 onClick={handleConfirmDeleteWorkout}
-                className="h-[48px] rounded-[12px] bg-[#C87533] text-[0.9375rem] font-semibold text-white disabled:opacity-40"
+                className="h-[48px] rounded-[12px] bg-[#C87533] text-[0.9375rem] font-semibold text-[#0E0F10] disabled:opacity-40"
               >
                 {isDeletingWorkout ? 'Deleting...' : 'Delete'}
               </button>

@@ -20,6 +20,11 @@ import { computeBodyRecoveryScore } from '../lib/calculations';
 import { MetricSourceData, buildRecoveryScoreSource } from '../lib/metricSources';
 import { MetricSourceSheet } from './MetricSourceSheet';
 import {
+  FirstSaveExportReminder,
+  LastExportedBadge,
+  LocalOnlyNotice,
+} from './BackupTrustNotices';
+import {
   BACKUP_STORE_LABELS,
   BACKUP_STORE_NAMES,
   BackupStoreCounts,
@@ -452,6 +457,15 @@ export const FoundationTab: React.FC = () => {
         </span>
       </div>
 
+      <FirstSaveExportReminder
+        onExportClick={() => setActiveOverlay('vault')}
+        actionLabel="Backup & export"
+      />
+      <LocalOnlyNotice
+        onAction={() => setActiveOverlay('vault')}
+        actionLabel="Backup & export"
+      />
+
       <div className="w-full space-y-3 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start lg:space-y-0">
         <div className="space-y-3">
           <Reveal as="section" delay={0} className="w-full rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
@@ -639,8 +653,8 @@ export const FoundationTab: React.FC = () => {
 
       {activeOverlay === 'vault' && (
         <div className="fixed inset-0 z-[200] bg-[#0E0F10] flex flex-col animate-sheet-slide-up">
-          <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto flex flex-col flex-1 min-h-0">
-            <div className="flex justify-between items-center px-4 md:px-6 lg:px-8 h-[56px] pt-[env(safe-area-inset-top)] bg-[#0E0F10] border-b border-[#26282C]">
+          <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto flex flex-col flex-1 min-h-0">
+            <div className="flex justify-between items-center px-4 md:px-6 h-[56px] pt-[env(safe-area-inset-top)] bg-[#0E0F10] border-b border-[#26282C]">
               <div>
                 <p className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-[#B5B5B5] leading-none">Local data</p>
                 <h3 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight mt-0.5">Backup &amp; export</h3>
@@ -649,13 +663,13 @@ export const FoundationTab: React.FC = () => {
                 type="button"
                 onClick={() => setActiveOverlay(null)}
                 aria-label="Close"
-                className="w-[44px] h-[44px] flex items-center justify-center bg-black/40 border border-white/15 backdrop-blur-md rounded-full text-[#F2F2F0] active:scale-[0.98] transition-transform"
+                className="w-[44px] h-[44px] flex items-center justify-center bg-black/50 border border-white/20 backdrop-blur-md rounded-full text-[#F2F2F0] active:scale-[0.98] transition-transform"
               >
                 <X size={20} />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto space-y-3 no-scrollbar p-4 md:px-6 lg:px-8 pb-[max(env(safe-area-inset-bottom),16px)]">
+            <div className="flex-1 overflow-y-auto space-y-3 no-scrollbar p-4 md:px-6 pb-[max(env(safe-area-inset-bottom),16px)]">
               <input
                 ref={importFileRef}
                 type="file"
@@ -663,6 +677,11 @@ export const FoundationTab: React.FC = () => {
                 onChange={handleImportFile}
                 className="text-[16px] hidden"
               />
+              <LocalOnlyNotice />
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-[#17181A] border border-[#26282C] px-4 py-3">
+                <span className="text-[0.8125rem] font-medium text-[#B5B5B5]">Backup status</span>
+                <LastExportedBadge />
+              </div>
               <p className="text-[0.8125rem] text-[#B5B5B5]">
                 Export or restore all workouts, nutrition, and recovery logs as JSON, download a PDF training summary, or clear local storage.
               </p>
@@ -769,7 +788,7 @@ export const FoundationTab: React.FC = () => {
                     <button
                       type="button"
                       onClick={confirmImport}
-                      className="flex-1 h-[48px] bg-[#C87533] text-white rounded-[12px] text-[0.9375rem] font-semibold"
+                      className="flex-1 h-[48px] bg-[#C87533] text-[#0E0F10] rounded-[12px] text-[0.9375rem] font-semibold"
                     >
                       Restore
                     </button>
@@ -820,7 +839,7 @@ export const FoundationTab: React.FC = () => {
                       type="button"
                       onClick={handleReset}
                       disabled={!isDeleteConfirmationValid(deleteConfirmText)}
-                      className="flex-1 h-[48px] bg-[#C87533] text-white rounded-[12px] text-[0.9375rem] font-semibold disabled:opacity-40"
+                      className="flex-1 h-[48px] bg-[#C87533] text-[#0E0F10] rounded-[12px] text-[0.9375rem] font-semibold disabled:opacity-40"
                     >
                       Delete data
                     </button>

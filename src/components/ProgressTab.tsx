@@ -10,6 +10,7 @@ import { dbService } from '../lib/db';
 import { EXERCISE_MEDIA, getExerciseMediaBadge } from '../lib/exerciseMedia';
 import { UI_TOKENS } from '../lib/uiTokens';
 import { Reveal } from './Reveal';
+import { ScrollFadeStrip } from './ScrollFadeStrip';
 import { ExerciseThumbnail } from './ExerciseThumbnail';
 import {
   MetricSourceData,
@@ -251,7 +252,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                   haptics.medium();
                   onTabChange('training');
                 }}
-                className="h-[48px] px-4 rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold inline-flex items-center justify-center mt-1"
+                className="h-[48px] px-4 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold inline-flex items-center justify-center mt-1"
               >
                 Start a workout
               </button>
@@ -274,7 +275,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                     <CartesianGrid strokeDasharray="3 3" stroke="#26282C" vertical={false} />
                     <XAxis
                       dataKey="label"
-                      fontSize={11}
+                      fontSize={12}
                       axisLine={false}
                       tickLine={false}
                       padding={{ left: 12, right: 12 }}
@@ -282,7 +283,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                       tick={{ fill: '#9A9DA3', fontWeight: 500 }}
                     />
                     <YAxis
-                      fontSize={11}
+                      fontSize={12}
                       axisLine={false}
                       tickLine={false}
                       domain={['auto', 'auto']}
@@ -296,7 +297,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                         borderRadius: '12px',
                       }}
                       itemStyle={{ color: '#C87533', fontSize: '0.8125rem', fontWeight: 600 }}
-                      labelStyle={{ color: '#9A9DA3', fontSize: '0.6875rem', marginBottom: '2px' }}
+                      labelStyle={{ color: '#9A9DA3', fontSize: '0.75rem', marginBottom: '2px' }}
                       formatter={(val: number) => [`${val} kg`, 'Max weight']}
                     />
                     <Line
@@ -320,7 +321,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
         <div className="space-y-2.5">
           <div className="text-[0.8125rem] font-medium text-[#B5B5B5]">Session history</div>
             <>
-              <div className="flex gap-2 overflow-x-auto no-scrollbar px-0 py-1 scroll-smooth snap-x">
+              <ScrollFadeStrip fadeColor="#0E0F10" scrollerClassName="flex gap-2 px-0 py-1 scroll-smooth snap-x">
                 {Array.from(new Set(history.map((s) => new Date(s.timestamp).toDateString()))).map((dateStr, i) => {
                   const date = new Date(dateStr);
                   const isSelected = selectedHistoryDate === dateStr;
@@ -335,7 +336,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                       className={cn(
                         'shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] border flex flex-row items-center justify-center gap-1.5 snap-start transition-colors font-medium active:scale-[0.98]',
                         isSelected
-                          ? 'bg-[#C87533] border-[#C87533] text-white'
+                          ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
                           : 'bg-[#17181A] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
                       )}
                     >
@@ -346,7 +347,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                     </button>
                   );
                 })}
-              </div>
+              </ScrollFadeStrip>
 
               <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C]">
                 {filteredHistory.map((set, i) => {
@@ -459,7 +460,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                 haptics.medium();
                 onTabChange?.('training');
               }}
-              className="h-[48px] px-4 rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold inline-flex items-center justify-center whitespace-nowrap flex-1"
+              className="h-[48px] px-4 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold inline-flex items-center justify-center whitespace-nowrap flex-1"
             >
               Start a workout
             </button>
@@ -490,7 +491,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
             />
           </div>
           {hasAnyData && !search.trim() && (
-            <div className="flex gap-2 overflow-x-auto no-scrollbar px-0 py-1 scroll-smooth snap-x">
+            <ScrollFadeStrip fadeColor="#0E0F10" scrollerClassName="flex gap-2 px-0 py-1 scroll-smooth snap-x">
               <button
                 type="button"
                 onClick={() => {
@@ -500,7 +501,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                 className={cn(
                   'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-semibold border transition-colors inline-flex items-center justify-center snap-start active:scale-[0.98]',
                   !showAllEmpty
-                    ? 'bg-[#C87533] border-[#C87533] text-white'
+                    ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
                     : 'bg-[#17181A] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
                 )}
               >
@@ -515,13 +516,13 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                 className={cn(
                   'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-semibold border transition-colors inline-flex items-center justify-center snap-start active:scale-[0.98]',
                   showAllEmpty
-                    ? 'bg-[#C87533] border-[#C87533] text-white'
+                    ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
                     : 'bg-[#17181A] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
                 )}
               >
                 All ({allExercises.length})
               </button>
-            </div>
+            </ScrollFadeStrip>
           )}
         </div>
       )}
@@ -577,7 +578,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                     <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                       <span className="text-[15px] font-medium text-[#F2F2F0] leading-snug break-words">{exercise.name}</span>
                       {exercise.isCustom && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[11px] font-semibold text-[#C87533] shrink-0">
+                        <span className="px-2 py-0.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[12px] font-semibold text-[#C87533] shrink-0">
                           Custom
                         </span>
                       )}
@@ -586,7 +587,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                       <span className="text-[12px] text-[#B5B5B5] leading-tight truncate">{exercise.category}</span>
                       <span
                         className={cn(
-                          'px-2 py-0.5 rounded-full border text-[11px] font-semibold leading-tight shrink-0',
+                          'px-2 py-0.5 rounded-full border text-[12px] font-semibold leading-tight shrink-0',
                           mediaBadge === 'Video'
                             ? 'bg-[#C87533]/15 border-[#C87533]/50 text-[#C87533]'
                             : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5]'
@@ -611,7 +612,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                           Est. 1RM {exStats.est1RM > 0 ? `${exStats.est1RM.toLocaleString()} kg` : '—'}
                         </span>
                         {exStats.est1RM > 0 && exStats.est1RMUnreliable && (
-                          <span className="text-[11px] text-[#C87533] leading-tight">
+                          <span className="text-[12px] text-[#C87533] leading-tight">
                             estimate unreliable
                           </span>
                         )}

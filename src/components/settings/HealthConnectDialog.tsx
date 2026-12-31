@@ -56,7 +56,7 @@ export const HealthConnectDialog: React.FC<HealthConnectDialogProps> = ({ onClos
         <button
           type="button"
           onClick={onClose}
-          className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-white font-semibold text-[0.9375rem]"
+          className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] font-semibold text-[0.9375rem]"
         >
           Close
         </button>

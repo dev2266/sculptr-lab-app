@@ -61,7 +61,7 @@ export const ExerciseThumbnail: React.FC<ExerciseThumbnailProps> = ({
           size={13}
           className={exercise.isCustom ? 'text-[#C87533]' : 'text-[#9A9DA3]'}
         />
-        <span className="text-[11px] font-semibold tracking-tight leading-none text-[#E5E5E5]">
+        <span className="text-[12px] font-semibold tracking-tight leading-none text-[#E5E5E5]">
           {initials}
         </span>
       </div>

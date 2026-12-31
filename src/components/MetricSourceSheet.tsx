@@ -143,7 +143,7 @@ export const MetricSourceSheet: React.FC<MetricSourceSheetProps> = ({ source, on
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold"
+                className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold"
               >
                 Done
               </button>

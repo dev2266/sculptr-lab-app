@@ -162,7 +162,7 @@ export const PumpMode: React.FC<PumpModeProps> = ({ onClose }) => {
               aria-label="Capture photo"
               className="w-16 h-16 bg-[#C87533] rounded-full flex items-center justify-center"
             >
-              <CameraIcon size={24} className="text-white" />
+              <CameraIcon size={24} className="text-[#0E0F10]" />
             </button>
             <div className="w-12" />
           </>
@@ -197,7 +197,7 @@ export const PumpMode: React.FC<PumpModeProps> = ({ onClose }) => {
             <button
               type="button"
               onClick={onClose}
-              className="w-full h-[48px] bg-[#C87533] text-white rounded-[12px] font-semibold text-[0.9375rem]"
+              className="w-full h-[48px] bg-[#C87533] text-[#0E0F10] rounded-[12px] font-semibold text-[0.9375rem]"
             >
               Done
             </button>

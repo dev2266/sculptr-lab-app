@@ -104,6 +104,10 @@ export const LOCAL_STORAGE_KEYS_TO_CLEAR = [
   'sculptr_custom_exercises_cache',
   'nutritionEntries',
   'last_backup_time',
+  'sculptr_local_notice_dismissed',
+  'sculptr_first_save_recorded',
+  'sculptr_export_reminder_dismissed',
+  'sculptr_last_export_at',
 ] as const;
 
 export const SESSION_STORAGE_KEYS_TO_CLEAR = [

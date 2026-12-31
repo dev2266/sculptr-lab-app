@@ -229,7 +229,7 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                 className={cn(
                   'w-8 h-8 rounded-[12px] flex items-center justify-center text-[0.8125rem] font-semibold tabular-nums border',
                   isActive
-                    ? 'bg-[#C87533] text-white border-[#C87533]'
+                    ? 'bg-[#C87533] text-[#0E0F10] border-[#C87533]'
                     : 'bg-[#0E0F10] text-[#B5B5B5] border-[#26282C]'
                 )}
               >
@@ -308,7 +308,7 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                       className={cn(
                         'min-w-[44px] h-[44px] rounded-full border flex items-center justify-center',
                         isEditingThis
-                          ? 'bg-[#C87533] border-[#C87533] text-white'
+                          ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
                           : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
                       )}
                     >
@@ -339,7 +339,7 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                       <button
                         type="button"
                         onClick={() => handleDeleteWorkout(workout.id)}
-                        className="h-[48px] px-3 rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold"
+                        className="h-[48px] px-3 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold"
                       >
                         Delete
                       </button>
@@ -543,7 +543,7 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                       type="button"
                       disabled={isSavingEdit}
                       onClick={handleSaveEditedWorkout}
-                      className="h-[48px] rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold disabled:opacity-40"
+                      className="h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold disabled:opacity-40"
                     >
                       {isSavingEdit ? 'Saving...' : 'Save changes'}
                     </button>

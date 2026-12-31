@@ -59,7 +59,7 @@ export const RestTimer: React.FC<RestTimerProps> = ({
         aria-label="Rest timer"
         className="fixed left-0 right-0 bottom-[calc(env(safe-area-inset-bottom)+64px)] z-[420] bg-[#0E0F10] border-t border-[#26282C] pointer-events-auto"
       >
-        <div className="relative h-[56px] max-h-[56px] max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto px-4 md:px-6 lg:px-8 py-2 flex items-center justify-between gap-2">
+        <div className="relative h-[56px] max-h-[56px] max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto px-4 md:px-6 py-2 flex items-center justify-between gap-2">
           <div className="absolute top-0 left-0 right-0 h-[2px] bg-[#26282C]">
             <div
               style={{ width: isDone ? '100%' : `${progress}%` }}
@@ -85,7 +85,7 @@ export const RestTimer: React.FC<RestTimerProps> = ({
                 FOCUS_RING,
                 isActive
                   ? 'bg-[#17181A] border border-[#26282C] text-[#C87533]'
-                  : 'bg-[#C87533] text-white'
+                  : 'bg-[#C87533] text-[#0E0F10]'
               )}
             >
               {isDone ? <Check size={18} /> : isActive ? <Pause size={16} /> : <Play size={16} fill="currentColor" />}
@@ -148,7 +148,7 @@ export const RestTimer: React.FC<RestTimerProps> = ({
                 'min-h-[44px] min-w-[44px] px-3.5 rounded-full text-[0.75rem] font-semibold flex items-center justify-center transition-colors',
                 FOCUS_RING,
                 isDone
-                  ? 'bg-[#C87533] text-white'
+                  ? 'bg-[#C87533] text-[#0E0F10]'
                   : 'bg-[#17181A] border border-[#26282C] text-[#C87533]'
               )}
             >

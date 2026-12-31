@@ -12,10 +12,21 @@ import { haptics } from '../lib/haptics';
 import { dbService } from '../lib/db';
 import { UI_TOKENS } from '../lib/uiTokens';
 import { Reveal } from './Reveal';
+import { ScrollFadeStrip } from './ScrollFadeStrip';
 
-export const LibraryTab: React.FC = () => {
+interface LibraryTabProps {
+  selectedExerciseId?: string | null;
+  onSelectExerciseId?: (id: string | null) => void;
+}
+
+export const LibraryTab: React.FC<LibraryTabProps> = ({
+  selectedExerciseId = null,
+  onSelectExerciseId,
+}) => {
   const [search, setSearch] = useState('');
-  const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
+  const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(() =>
+    selectedExerciseId ? getAllExercises().find((e) => e.id === selectedExerciseId) || null : null
+  );
   const { startTimer } = useTimer();
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [exercises, setExercises] = useState<Exercise[]>(() => getAllExercises());
@@ -83,7 +94,7 @@ export const LibraryTab: React.FC = () => {
     }));
     setExercises(merged);
 
-    const targetId = preferredSelectedId ?? selectedExercise?.id;
+    const targetId = preferredSelectedId ?? selectedExerciseId ?? selectedExercise?.id;
     if (targetId) {
       const updated = merged.find((e) => e.id === targetId) || null;
       setSelectedExercise(updated);
@@ -91,13 +102,24 @@ export const LibraryTab: React.FC = () => {
   };
 
   useEffect(() => {
-    loadLibraryData();
+    loadLibraryData(selectedExerciseId ?? undefined);
     const onDataChanged = () => {
-      loadLibraryData();
+      loadLibraryData(selectedExerciseId ?? undefined);
     };
     window.addEventListener('sculptr-data-changed', onDataChanged);
     return () => window.removeEventListener('sculptr-data-changed', onDataChanged);
   }, []);
+
+  useEffect(() => {
+    if (!selectedExerciseId) {
+      setSelectedExercise(null);
+      return;
+    }
+    const found = exercises.find((e) => e.id === selectedExerciseId) || null;
+    if (found) {
+      setSelectedExercise(found);
+    }
+  }, [selectedExerciseId, exercises]);
 
   const handleDeleteImage = async () => {
     if (!selectedExercise) return;
@@ -129,6 +151,7 @@ export const LibraryTab: React.FC = () => {
       haptics.medium();
       if (selectedExercise?.id === deleteTarget.exercise.id) {
         setSelectedExercise(null);
+        onSelectExerciseId?.(null);
       }
       setDeleteTarget(null);
       await loadLibraryData();
@@ -187,7 +210,7 @@ export const LibraryTab: React.FC = () => {
       : 0;
 
   return (
-    <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto bg-[#0E0F10] px-4 md:px-6 lg:px-8 pt-2 pb-[calc(164px+env(safe-area-inset-bottom))] flex flex-col gap-2.5 no-scrollbar">
+    <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto bg-[#0E0F10] px-4 md:px-6 pt-2 pb-[calc(164px+env(safe-area-inset-bottom))] flex flex-col gap-2.5 no-scrollbar">
       <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="text-[16px] hidden" />
 
       <div className="space-y-2">
@@ -214,50 +237,47 @@ export const LibraryTab: React.FC = () => {
           />
         </div>
 
-        <div className="relative">
-          <div className="flex gap-2 overflow-x-auto no-scrollbar px-0 py-0.5 scroll-smooth snap-x">
+        <ScrollFadeStrip scrollerClassName="flex gap-2 px-0 py-0.5 scroll-smooth snap-x">
+          <button
+            type="button"
+            onClick={() => { haptics.light(); setActiveCategory(null); }}
+            className={cn(
+              'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-medium border transition-colors flex items-center justify-center snap-start',
+              !activeCategory
+                ? 'bg-[#C87533] text-[#0E0F10] font-semibold border-[#C87533]'
+                : 'bg-[#17181A] text-[#B5B5B5] border-[#26282C] hover:text-[#F2F2F0]'
+            )}
+          >
+            All
+          </button>
+          <button
+            type="button"
+            onClick={() => { haptics.light(); setActiveCategory('__custom__'); }}
+            className={cn(
+              'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-medium border transition-colors flex items-center justify-center snap-start',
+              activeCategory === '__custom__'
+                ? 'bg-[#C87533] text-[#0E0F10] font-semibold border-[#C87533]'
+                : 'bg-[#17181A] text-[#B5B5B5] border-[#26282C] hover:text-[#F2F2F0]'
+            )}
+          >
+            Custom{customCount > 0 ? ` (${customCount})` : ''}
+          </button>
+          {categories.map((cat) => (
             <button
+              key={cat}
               type="button"
-              onClick={() => { haptics.light(); setActiveCategory(null); }}
+              onClick={() => { haptics.light(); setActiveCategory(cat); }}
               className={cn(
                 'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-medium border transition-colors flex items-center justify-center snap-start',
-                !activeCategory
-                  ? 'bg-[#C87533] text-white border-[#C87533]'
+                activeCategory === cat
+                  ? 'bg-[#C87533] text-[#0E0F10] font-semibold border-[#C87533]'
                   : 'bg-[#17181A] text-[#B5B5B5] border-[#26282C] hover:text-[#F2F2F0]'
               )}
             >
-              All
+              {cat}
             </button>
-            <button
-              type="button"
-              onClick={() => { haptics.light(); setActiveCategory('__custom__'); }}
-              className={cn(
-                'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-medium border transition-colors flex items-center justify-center snap-start',
-                activeCategory === '__custom__'
-                  ? 'bg-[#C87533] text-white border-[#C87533]'
-                  : 'bg-[#17181A] text-[#B5B5B5] border-[#26282C] hover:text-[#F2F2F0]'
-              )}
-            >
-              Custom{customCount > 0 ? ` (${customCount})` : ''}
-            </button>
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => { haptics.light(); setActiveCategory(cat); }}
-                className={cn(
-                  'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-medium border transition-colors flex items-center justify-center snap-start',
-                  activeCategory === cat
-                    ? 'bg-[#C87533] text-white border-[#C87533]'
-                    : 'bg-[#17181A] text-[#B5B5B5] border-[#26282C] hover:text-[#F2F2F0]'
-                )}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-          <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[#0E0F10] to-transparent pointer-events-none" />
-        </div>
+          ))}
+        </ScrollFadeStrip>
       </div>
 
       {!selectedExercise && activeCategory && activeCategory !== '__custom__' && (
@@ -339,14 +359,14 @@ export const LibraryTab: React.FC = () => {
                 setEditingCustom(null);
                 setShowCustomModal(true);
               }}
-              className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold"
+              className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold"
             >
               Create custom exercise
             </button>
           )}
         </div>
       ) : (
-        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden lg:grid lg:grid-cols-2 lg:divide-y-0 lg:gap-3 lg:bg-transparent lg:border-0 lg:overflow-visible">
+        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden lg:grid lg:grid-cols-2 lg:divide-y-0 lg:gap-4 lg:bg-transparent lg:border-0 lg:overflow-visible">
           {filtered.map((exercise, idx) => {
             const thumbSrc = exercise.customAnatomyImage || EXERCISE_MEDIA[exercise.id]?.muscleImage;
             const mediaBadge = getExerciseMediaBadge(exercise.id);
@@ -357,7 +377,11 @@ export const LibraryTab: React.FC = () => {
               <Reveal key={exercise.id} index={idx}>
               <button
                 type="button"
-                onClick={() => { haptics.medium(); setSelectedExercise(exercise); }}
+                onClick={() => {
+                  haptics.medium();
+                  setSelectedExercise(exercise);
+                  onSelectExerciseId?.(exercise.id);
+                }}
                 className="w-full min-h-[76px] py-2.5 px-4 flex items-center justify-between gap-3 text-left hover:bg-[#0E0F10]/60 transition-colors rounded-[16px] lg:bg-[#17181A] lg:border lg:border-[#26282C]"
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -368,7 +392,7 @@ export const LibraryTab: React.FC = () => {
                         {exercise.name}
                       </span>
                       {exercise.isCustom && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[11px] font-semibold text-[#C87533] shrink-0">
+                        <span className="px-2 py-0.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[12px] font-semibold text-[#C87533] shrink-0">
                           Custom
                         </span>
                       )}
@@ -381,7 +405,7 @@ export const LibraryTab: React.FC = () => {
                 <div className="flex items-center gap-2 shrink-0">
                   <span
                     className={cn(
-                      'px-2 py-0.5 rounded-full border text-[11px] font-semibold leading-tight shrink-0',
+                      'px-2 py-0.5 rounded-full border text-[12px] font-semibold leading-tight shrink-0',
                       mediaBadge === 'Video'
                         ? 'bg-[#C87533]/15 border-[#C87533]/50 text-[#C87533]'
                         : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5]'
@@ -404,6 +428,7 @@ export const LibraryTab: React.FC = () => {
           onClose={() => {
             haptics.light();
             setSelectedExercise(null);
+            onSelectExerciseId?.(null);
           }}
           customMuscleImage={
             selectedExercise.id !== 'lateral-raise'
@@ -532,7 +557,7 @@ export const LibraryTab: React.FC = () => {
                 type="button"
                 onClick={confirmDeleteCustom}
                 disabled={isDeleting}
-                className="h-[48px] rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold disabled:opacity-40"
+                className="h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold disabled:opacity-40"
               >
                 {isDeleting ? 'Deleting...' : 'Delete'}
               </button>
@@ -542,7 +567,7 @@ export const LibraryTab: React.FC = () => {
       )}
       {!selectedExercise && !showCustomModal && !deleteTarget && (
         <div className={UI_TOKENS.navBottomBar}>
-          <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto px-4 md:px-6 lg:px-8">
+          <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto px-4 md:px-6">
             <button
               type="button"
               onClick={() => {
@@ -550,7 +575,7 @@ export const LibraryTab: React.FC = () => {
                 setEditingCustom(null);
                 setShowCustomModal(true);
               }}
-              className="w-full h-[48px] px-4 rounded-[12px] bg-[#C87533] text-white text-[15px] font-semibold flex items-center justify-center gap-1.5 focus:outline-none active:scale-[0.98] transition-transform duration-120 ease-out"
+              className="w-full h-[48px] px-4 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[15px] font-semibold flex items-center justify-center gap-1.5 focus:outline-none active:scale-[0.98] transition-transform duration-120 ease-out"
             >
               <Plus size={16} aria-hidden="true" />
               <span>New custom</span>

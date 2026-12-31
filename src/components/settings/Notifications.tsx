@@ -128,7 +128,7 @@ export const Notifications: React.FC<NotificationsProps> = () => {
   const nextLabel = formatNextReminderLabel(nextAt);
 
   return (
-    <div className="px-4 md:px-6 lg:px-8 pt-3 pb-[max(env(safe-area-inset-bottom),16px)] flex flex-col gap-3 max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto w-full">
+    <div className="px-4 md:px-6 pt-3 pb-[max(env(safe-area-inset-bottom),16px)] flex flex-col gap-3 max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto w-full">
       {/* Main toggle card */}
       <div className="rounded-[16px] border border-[#26282C] bg-[#17181A] p-4 min-h-[64px] flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
@@ -251,7 +251,7 @@ export const Notifications: React.FC<NotificationsProps> = () => {
                 className={cn(
                   'min-w-[44px] min-h-[44px] flex-1 px-2 rounded-[12px] border text-[0.8125rem] font-semibold flex items-center justify-center transition-colors',
                   selected
-                    ? 'bg-[#C87533] border-[#C87533] text-white'
+                    ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
                     : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
                 )}
               >

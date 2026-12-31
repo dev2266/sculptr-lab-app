@@ -90,7 +90,7 @@ export const ChronoWave: React.FC<ChronoWaveProps> = ({
           'w-full h-[48px] rounded-[12px] font-semibold text-[0.9375rem] flex items-center justify-center gap-2 transition-colors',
           isActive
             ? 'bg-[#17181A] border border-[#C87533] text-[#C87533]'
-            : 'bg-[#C87533] text-white'
+            : 'bg-[#C87533] text-[#0E0F10]'
         )}
       >
         {isActive ? <RotateCcw size={18} /> : <Play size={18} />}

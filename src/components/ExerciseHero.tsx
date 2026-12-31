@@ -339,7 +339,7 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
               'h-full min-w-[44px] px-3.5 rounded-full text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center justify-center',
               FOCUS_RING,
               mode === 'movement'
-                ? 'bg-[#C87533] text-white'
+                ? 'bg-[#C87533] text-[#0E0F10]'
                 : 'text-[#B5B5B5] hover:text-[#F2F2F0]'
             )}
           >
@@ -358,7 +358,7 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
               'h-full min-w-[44px] px-3.5 rounded-full text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center justify-center',
               FOCUS_RING,
               mode === 'muscles'
-                ? 'bg-[#C87533] text-white'
+                ? 'bg-[#C87533] text-[#0E0F10]'
                 : 'text-[#B5B5B5] hover:text-[#F2F2F0]'
             )}
           >

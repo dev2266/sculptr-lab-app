@@ -15,6 +15,7 @@ import { widgetService } from '../lib/widget';
 import { toLocalDateKey } from '../lib/splitTemplates';
 import { computeMacroTotals, validateOptionalMacro } from '../lib/validators';
 import { UI_TOKENS } from '../lib/uiTokens';
+import { ScrollFadeStrip } from './ScrollFadeStrip';
 import { BACKDROP_MOTION_PROPS, SHEET_MOTION_PROPS } from '../lib/motion';
 import {
   DEFAULT_BODY_WEIGHT_KG,
@@ -655,7 +656,7 @@ export const AnabolicNutrientTracker: React.FC<{
       <div className="grid grid-cols-3 divide-x divide-[#26282C] border-t border-[#26282C] pt-2">
         {macroCards.map((m, idx) => (
           <div key={m.label} className={cn('min-w-0', idx > 0 ? 'pl-2.5' : '', idx < 2 ? 'pr-2.5' : '')}>
-            <span className="text-[11px] font-medium text-[#B5B5B5] block">{m.label}</span>
+            <span className="text-[12px] font-medium text-[#B5B5B5] block">{m.label}</span>
             <div className="text-[0.9375rem] font-semibold text-[#F2F2F0] tabular-nums mt-0.5">
               {m.data.total === null ? '—' : `${m.data.total}g`}
               <span className="text-[0.75rem] font-normal text-[#B5B5B5]"> / {m.target}g</span>
@@ -727,7 +728,7 @@ export const AnabolicNutrientTracker: React.FC<{
                 },
               ].map((m) => (
                 <div key={m.label} className="min-w-0">
-                  <span className="text-[11px] font-medium text-[#B5B5B5] leading-none block">
+                  <span className="text-[12px] font-medium text-[#B5B5B5] leading-none block">
                     {m.label}
                   </span>
                   <div className="text-[15px] font-semibold text-[#F2F2F0] tabular-nums leading-tight mt-1 whitespace-normal break-words">
@@ -771,12 +772,12 @@ export const AnabolicNutrientTracker: React.FC<{
                 },
               ].map((m) => (
                 <div key={m.label} className="min-w-0">
-                  <span className="text-[11px] font-medium text-[#B5B5B5] leading-none block">
+                  <span className="text-[12px] font-medium text-[#B5B5B5] leading-none block">
                     {m.label}
                   </span>
                   <div className="text-[13px] sm:text-[15px] font-semibold text-[#F2F2F0] tabular-nums leading-tight mt-0.5 whitespace-normal">
                     {m.value}
-                    <span className="text-[11px] font-normal text-[#B5B5B5]"> / {m.target}</span>
+                    <span className="text-[12px] font-normal text-[#B5B5B5]"> / {m.target}</span>
                   </div>
                   <div className="h-[6px] w-full bg-[#26282C] rounded-full overflow-hidden mt-1">
                     <div className="h-full bg-[#C87533] rounded-full transition-[width] duration-200" style={{ width: `${m.pct}%` }} />
@@ -909,7 +910,7 @@ export const AnabolicNutrientTracker: React.FC<{
 
           <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#26282C] border-t border-[#26282C]">
             <div className="py-2.5 sm:py-0 sm:pt-2.5 sm:pr-3">
-              <div className="flex justify-between text-[11px] text-[#B5B5B5] mb-1.5">
+              <div className="flex justify-between text-[12px] text-[#B5B5B5] mb-1.5">
                 <span>Protein</span>
                 <span className="text-[15px] font-semibold text-[#F2F2F0] tabular-nums">
                   {Math.round(totalProtein).toLocaleString()}g / {Number(targets.protein).toLocaleString()}g
@@ -924,7 +925,7 @@ export const AnabolicNutrientTracker: React.FC<{
             </div>
 
             <div className="py-2.5 sm:py-0 sm:pt-2.5 sm:pl-3">
-              <div className="flex justify-between text-[11px] text-[#B5B5B5] mb-1.5">
+              <div className="flex justify-between text-[12px] text-[#B5B5B5] mb-1.5">
                 <span>Calories</span>
                 <span className="text-[15px] font-semibold text-[#F2F2F0] tabular-nums">
                   {Math.round(totalCalories).toLocaleString()} / {Number(targets.calories).toLocaleString()} kcal
@@ -944,7 +945,7 @@ export const AnabolicNutrientTracker: React.FC<{
           {quickLogTiles.length > 0 && (
             <div className="space-y-1.5 border-t border-[#26282C] pt-2.5">
               <div className="text-[0.75rem] font-medium text-[#B5B5B5]">Quick add</div>
-              <div className="flex gap-2 overflow-x-auto no-scrollbar px-0 py-1 scroll-smooth snap-x">
+              <ScrollFadeStrip fadeColor="#17181A" scrollerClassName="flex gap-2 px-0 py-1 scroll-smooth snap-x">
                 {quickLogTiles.map((foodName) => {
                   const food: Partial<FoodItem> | undefined =
                     customFoods.find((f) => f.name === foodName) ||
@@ -983,7 +984,7 @@ export const AnabolicNutrientTracker: React.FC<{
                     </button>
                   );
                 })}
-              </div>
+              </ScrollFadeStrip>
             </div>
           )}
 
@@ -1026,7 +1027,7 @@ export const AnabolicNutrientTracker: React.FC<{
                       setConfirmClearDay(false);
                       showToast(`Cleared ${activeDateLabel.toLowerCase()}'s entries`, 'info');
                     }}
-                    className="h-[48px] px-3 rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold"
+                    className="h-[48px] px-3 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold"
                   >
                     Clear
                   </button>
@@ -1094,7 +1095,7 @@ export const AnabolicNutrientTracker: React.FC<{
               resetDraftFood();
               setIsAdding(true);
             }}
-            className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-white font-semibold text-[0.9375rem] flex items-center justify-center gap-2"
+            className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] font-semibold text-[0.9375rem] flex items-center justify-center gap-2"
           >
             <Plus size={16} />
             Log food
@@ -1286,7 +1287,7 @@ export const AnabolicNutrientTracker: React.FC<{
                 </button>
                 <button
                   type="submit"
-                  className="h-[48px] rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold"
+                  className="h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold"
                 >
                   Save targets
                 </button>
@@ -1302,367 +1303,375 @@ export const AnabolicNutrientTracker: React.FC<{
         createPortal(
           <AnimatePresence>
             {isAdding && (
-              <motion.div
-                {...SHEET_MOTION_PROPS}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="log-food-sheet-title"
-                className="fixed inset-0 z-[9999] bg-[#0E0F10] [font-family:-apple-system,BlinkMacSystemFont,'SF_Pro_Text',sans-serif] flex flex-col overflow-hidden"
-              >
-            <div className="w-full sm:max-w-lg sm:mx-auto flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-[env(safe-area-inset-top)] pb-[max(env(safe-area-inset-bottom),24px)]">
-              {/* Top bar: Cancel left (copper, 15px, regular), Add right (copper when valid, grey when disabled, 15px, font-semibold) */}
-              <div className="h-[48px] flex items-center justify-between">
-                <button
-                  type="button"
-                  onClick={() => {
-                    resetDraftFood();
-                    setIsAdding(false);
-                  }}
-                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-start bg-transparent text-[0.9375rem] font-normal text-[#C87533] focus:outline-none focus-visible:underline cursor-pointer"
+              <div className="fixed inset-0 z-[9999] lg:bg-black/75 lg:flex lg:items-center lg:justify-center lg:p-6">
+                <motion.div
+                  {...SHEET_MOTION_PROPS}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="log-food-sheet-title"
+                  className="fixed inset-0 lg:static lg:w-full lg:max-w-[720px] lg:max-h-[88vh] lg:rounded-[16px] lg:border lg:border-[#26282C] bg-[#0E0F10] [font-family:-apple-system,BlinkMacSystemFont,'SF_Pro_Text',sans-serif] flex flex-col overflow-hidden"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  disabled={!isDraftSaveable}
-                  aria-disabled={!isDraftSaveable}
-                  onClick={handleFinalize}
-                  className={cn(
-                    'min-h-[44px] min-w-[44px] inline-flex items-center justify-end bg-transparent text-[0.9375rem] font-semibold focus:outline-none focus-visible:underline',
-                    isDraftSaveable ? 'text-[#C87533] cursor-pointer' : 'text-[#B5B5B5] cursor-not-allowed'
-                  )}
-                >
-                  {editingEntryId ? 'Save' : 'Add'}
-                </button>
-              </div>
-
-              {/* Large title 'Log Food' + today's date */}
-              <h1
-                id="log-food-sheet-title"
-                className="mt-2 text-[1.375rem] font-bold text-[#F2F2F0] leading-tight tracking-[-0.02em]"
-              >
-                Log Food
-              </h1>
-              <p className="mt-0.5 text-[0.8125rem] text-[#B5B5B5]">{logFoodDateLabel}</p>
-
-              {/* Search field */}
-              <div className="mt-4 h-[48px] rounded-[12px] bg-[#17181A] border border-[#26282C] px-3.5 flex items-center gap-2.5">
-                <Search size={18} aria-hidden="true" className="text-[#B5B5B5] shrink-0" />
-                <input
-                  id="log-food-search"
-                  type="text"
-                  placeholder="Search food"
-                  aria-label="Search food"
-                  value={searchQuery}
-                  onChange={(e) => handleSearchChange(e.target.value)}
-                  className="w-full h-full bg-transparent border-0 outline-none text-[0.9375rem] text-[#F2F2F0] placeholder:text-[#B5B5B5] focus:outline-none"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchQuery('');
-                      setSuggestions([]);
-                      setShowSearchResults(false);
-                    }}
-                    aria-label="Clear search"
-                    className="w-[44px] h-[44px] -mr-2 inline-flex items-center justify-center bg-transparent text-[#B5B5B5] hover:text-[#F2F2F0] shrink-0 focus:outline-none"
-                  >
-                    <X size={18} />
-                  </button>
-                )}
-              </div>
-
-              {/* Live search results in grouped inset style */}
-              {showSearchResults && searchQuery.trim().length > 0 && (
-                <div className="mt-3 rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden max-h-[224px] overflow-y-auto no-scrollbar">
-                  {suggestions.length === 0 ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFormError(null);
-                        setNewFood((prev) => ({ ...prev, name: searchQuery.trim() }));
-                        setSearchQuery('');
-                        setShowSearchResults(false);
-                      }}
-                      className="w-full min-h-[56px] px-4 text-left flex items-center justify-between gap-3 bg-transparent focus:outline-none"
-                    >
-                      <span className="text-[0.9375rem] text-[#F2F2F0] truncate">
-                        Use &ldquo;{searchQuery.trim()}&rdquo;
-                      </span>
-                      <span className="text-[0.8125rem] text-[#B5B5B5] shrink-0">Custom</span>
-                    </button>
-                  ) : (
-                    suggestions.map((s: any, idx) => (
+                  <div className="w-full sm:max-w-lg sm:mx-auto lg:max-w-none flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 lg:px-6 pt-[env(safe-area-inset-top)] lg:pt-4 pb-[max(env(safe-area-inset-bottom),24px)] lg:pb-6">
+                    {/* Top bar: Cancel left (copper, 15px, regular), Add right (copper when valid, grey when disabled, 15px, font-semibold) */}
+                    <div className="h-[48px] flex items-center justify-between">
                       <button
-                        key={`${s.name}-${idx}`}
                         type="button"
                         onClick={() => {
-                          haptics.light();
-                          selectSuggestion(s);
+                          resetDraftFood();
+                          setIsAdding(false);
                         }}
-                        className="w-full min-h-[56px] px-4 text-left flex items-center justify-between gap-3 bg-transparent focus:outline-none"
+                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-start bg-transparent text-[0.9375rem] font-normal text-[#C87533] focus:outline-none focus-visible:underline cursor-pointer"
                       >
-                        <span className="text-[0.9375rem] text-[#F2F2F0] truncate min-w-0">{s.name}</span>
-                        <span className="text-[0.8125rem] text-[#B5B5B5] tabular-nums shrink-0">
-                          {s.calories} kcal · {s.protein}g
-                        </span>
+                        Cancel
                       </button>
-                    ))
-                  )}
-                </div>
-              )}
-
-              {/* Quick-add typical value chips (prefill only — never save immediately) */}
-              <div className="mt-4 space-y-2">
-                <p className="text-[0.75rem] font-medium text-[#B5B5B5] px-0.5">
-                  Typical values — edit before saving
-                </p>
-                <div
-                  className="flex flex-wrap gap-2"
-                  role="group"
-                  aria-label="Quick add typical foods"
-                >
-                  {QUICK_ADD_TYPICAL_FOODS.map((chip) => {
-                    const isSelected = selectedQuickChipId === chip.id;
-                    return (
                       <button
-                        key={chip.id}
                         type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => handleApplyQuickAddChip(chip)}
+                        disabled={!isDraftSaveable}
+                        aria-disabled={!isDraftSaveable}
+                        onClick={handleFinalize}
                         className={cn(
-                          'min-h-[44px] px-3 py-1.5 rounded-[12px] border text-left transition-colors inline-flex flex-col justify-center max-w-full',
-                          isSelected
-                            ? 'bg-[#17181A] border-[#C87533] text-[#F2F2F0]'
-                            : 'bg-[#17181A] border-[#26282C] text-[#F2F2F0] hover:border-[#C87533]/60'
+                          'min-h-[44px] min-w-[44px] inline-flex items-center justify-end bg-transparent text-[0.9375rem] font-semibold focus:outline-none focus-visible:underline',
+                          isDraftSaveable ? 'text-[#C87533] cursor-pointer' : 'text-[#B5B5B5] cursor-not-allowed'
                         )}
                       >
-                        <span className="text-[0.8125rem] font-medium leading-tight">{chip.label}</span>
-                        <span className="text-[0.75rem] text-[#B5B5B5] tabular-nums leading-tight">
-                          {chip.protein}g P · {chip.calories} kcal
-                          {typeof chip.carbs === 'number' ? ` · ${chip.carbs}g C` : ''}
-                          {typeof chip.fat === 'number' ? ` · ${chip.fat}g F` : ''}
-                        </span>
+                        {editingEntryId ? 'Save' : 'Add'}
                       </button>
-                    );
-                  })}
-                </div>
-              </div>
+                    </div>
 
-              {/* Grouped inset list 1: Food name, Meal, Amount + unit */}
-              <div className="mt-4 rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
-                <div className="h-[56px] px-4 flex items-center justify-between gap-3">
-                  <label htmlFor="log-food-name" className="text-[0.9375rem] text-[#F2F2F0] shrink-0">
-                    Food name
-                  </label>
-                  <input
-                    id="log-food-name"
-                    type="text"
-                    placeholder="Required"
-                    value={newFood.name}
-                    onChange={(e) => {
-                      setFormError(null);
-                      setNewFood({ ...newFood, name: e.target.value });
-                    }}
-                    className="flex-1 min-w-[110px] h-[48px] text-right bg-transparent border-0 outline-none text-[0.9375rem] text-[#B5B5B5] placeholder:text-[#B5B5B5]/60 focus:outline-none focus:text-[#F2F2F0]"
-                  />
-                </div>
-
-                <div className="h-[56px] px-4 flex items-center justify-between gap-3">
-                  <label htmlFor="log-food-meal" className="text-[0.9375rem] text-[#F2F2F0] shrink-0">
-                    Meal
-                  </label>
-                  <div className="relative inline-flex items-center justify-end gap-1.5 min-h-[44px]">
-                    <span className="text-[0.9375rem] text-[#B5B5B5] pointer-events-none">{selectedMeal}</span>
-                    <ChevronDown size={16} aria-hidden="true" className="text-[#B5B5B5] pointer-events-none shrink-0" />
-                    <select
-                      id="log-food-meal"
-                      aria-label="Meal"
-                      value={selectedMeal}
-                      onChange={(e) => {
-                        haptics.light();
-                        setSelectedMeal(e.target.value as MealOption);
-                      }}
-                      className="absolute inset-0 w-full h-full opacity-0 bg-transparent cursor-pointer focus:outline-none"
+                    {/* Large title 'Log Food' + today's date */}
+                    <h1
+                      id="log-food-sheet-title"
+                      className="mt-2 text-[1.375rem] font-bold text-[#F2F2F0] leading-tight tracking-[-0.02em]"
                     >
-                      {MEAL_OPTIONS.map((meal) => (
-                        <option key={meal} value={meal}>
-                          {meal}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
+                      Log Food
+                    </h1>
+                    <p className="mt-0.5 text-[0.8125rem] text-[#B5B5B5]">{logFoodDateLabel}</p>
 
-                <div className="h-[56px] px-4 flex items-center justify-between gap-3">
-                  <label htmlFor="log-food-amount" className="text-[0.9375rem] text-[#F2F2F0] shrink-0">
-                    Amount
-                  </label>
-                  <div className="flex items-center justify-end gap-2 min-w-0">
-                    <input
-                      id="log-food-amount"
-                      type="text"
-                      inputMode="decimal"
-                      aria-label="Amount"
-                      placeholder="100"
-                      value={amountParts.amount}
-                      onChange={(e) => {
-                        const nextAmt = e.target.value;
-                        const sep =
-                          amountParts.unit === 'g' || amountParts.unit === 'ml' || amountParts.unit === 'oz'
-                            ? ''
-                            : ' ';
-                        handleQtyChange(nextAmt.trim() ? `${nextAmt}${sep}${amountParts.unit}` : '');
-                      }}
-                      className="w-[110px] h-[48px] text-right bg-transparent border-0 outline-none text-[0.9375rem] tabular-nums text-[#B5B5B5] placeholder:text-[#B5B5B5]/60 focus:outline-none focus:text-[#F2F2F0]"
-                    />
-                    <div className="relative inline-flex items-center gap-1 min-h-[44px] shrink-0">
-                      <span className="text-[0.9375rem] text-[#B5B5B5] pointer-events-none">{amountParts.unit}</span>
-                      <ChevronDown size={14} aria-hidden="true" className="text-[#B5B5B5] pointer-events-none shrink-0" />
-                      <select
-                        id="log-food-unit"
-                        aria-label="Amount unit"
-                        value={amountParts.unit}
-                        onChange={(e) => {
-                          const nextUnit = e.target.value;
-                          const amt = amountParts.amount || '1';
-                          const sep = nextUnit === 'g' || nextUnit === 'ml' || nextUnit === 'oz' ? '' : ' ';
-                          handleQtyChange(`${amt}${sep}${nextUnit}`);
-                        }}
-                        className="absolute inset-0 w-full h-full opacity-0 bg-transparent cursor-pointer focus:outline-none"
-                      >
-                        {!AMOUNT_UNITS.includes(amountParts.unit as any) && (
-                          <option value={amountParts.unit}>{amountParts.unit}</option>
+                    <div className="lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start lg:mt-4">
+                      <div className="min-w-0">
+                        {/* Search field */}
+                        <div className="mt-4 lg:mt-0 h-[48px] rounded-[12px] bg-[#17181A] border border-[#26282C] px-3.5 flex items-center gap-2.5">
+                          <Search size={18} aria-hidden="true" className="text-[#B5B5B5] shrink-0" />
+                          <input
+                            id="log-food-search"
+                            type="text"
+                            placeholder="Search food"
+                            aria-label="Search food"
+                            value={searchQuery}
+                            onChange={(e) => handleSearchChange(e.target.value)}
+                            className="w-full h-full bg-transparent border-0 outline-none text-[0.9375rem] text-[#F2F2F0] placeholder:text-[#B5B5B5] focus:outline-none"
+                          />
+                          {searchQuery && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSearchQuery('');
+                                setSuggestions([]);
+                                setShowSearchResults(false);
+                              }}
+                              aria-label="Clear search"
+                              className="w-[44px] h-[44px] -mr-2 inline-flex items-center justify-center bg-transparent text-[#B5B5B5] hover:text-[#F2F2F0] shrink-0 focus:outline-none"
+                            >
+                              <X size={18} />
+                            </button>
+                          )}
+                        </div>
+
+                        {/* Live search results in grouped inset style */}
+                        {showSearchResults && searchQuery.trim().length > 0 && (
+                          <div className="mt-3 rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden max-h-[224px] overflow-y-auto no-scrollbar">
+                            {suggestions.length === 0 ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setFormError(null);
+                                  setNewFood((prev) => ({ ...prev, name: searchQuery.trim() }));
+                                  setSearchQuery('');
+                                  setShowSearchResults(false);
+                                }}
+                                className="w-full min-h-[56px] px-4 text-left flex items-center justify-between gap-3 bg-transparent focus:outline-none"
+                              >
+                                <span className="text-[0.9375rem] text-[#F2F2F0] truncate">
+                                  Use &ldquo;{searchQuery.trim()}&rdquo;
+                                </span>
+                                <span className="text-[0.8125rem] text-[#B5B5B5] shrink-0">Custom</span>
+                              </button>
+                            ) : (
+                              suggestions.map((s: any, idx) => (
+                                <button
+                                  key={`${s.name}-${idx}`}
+                                  type="button"
+                                  onClick={() => {
+                                    haptics.light();
+                                    selectSuggestion(s);
+                                  }}
+                                  className="w-full min-h-[56px] px-4 text-left flex items-center justify-between gap-3 bg-transparent focus:outline-none"
+                                >
+                                  <span className="text-[0.9375rem] text-[#F2F2F0] truncate min-w-0">{s.name}</span>
+                                  <span className="text-[0.8125rem] text-[#B5B5B5] tabular-nums shrink-0">
+                                    {s.calories} kcal · {s.protein}g
+                                  </span>
+                                </button>
+                              ))
+                            )}
+                          </div>
                         )}
-                        {AMOUNT_UNITS.map((u) => (
-                          <option key={u} value={u}>
-                            {u}
-                          </option>
-                        ))}
-                      </select>
+
+                        {/* Quick-add typical value chips (prefill only — never save immediately) */}
+                        <div className="mt-4 space-y-2">
+                          <p className="text-[0.75rem] font-medium text-[#B5B5B5] px-0.5">
+                            Typical values — edit before saving
+                          </p>
+                          <div
+                            className="flex flex-wrap gap-2"
+                            role="group"
+                            aria-label="Quick add typical foods"
+                          >
+                            {QUICK_ADD_TYPICAL_FOODS.map((chip) => {
+                              const isSelected = selectedQuickChipId === chip.id;
+                              return (
+                                <button
+                                  key={chip.id}
+                                  type="button"
+                                  aria-pressed={isSelected}
+                                  onClick={() => handleApplyQuickAddChip(chip)}
+                                  className={cn(
+                                    'min-h-[44px] px-3 py-1.5 rounded-[12px] border text-left transition-colors inline-flex flex-col justify-center max-w-full',
+                                    isSelected
+                                      ? 'bg-[#17181A] border-[#C87533] text-[#F2F2F0]'
+                                      : 'bg-[#17181A] border-[#26282C] text-[#F2F2F0] hover:border-[#C87533]/60'
+                                  )}
+                                >
+                                  <span className="text-[0.8125rem] font-medium leading-tight">{chip.label}</span>
+                                  <span className="text-[0.75rem] text-[#B5B5B5] tabular-nums leading-tight">
+                                    {chip.protein}g P · {chip.calories} kcal
+                                    {typeof chip.carbs === 'number' ? ` · ${chip.carbs}g C` : ''}
+                                    {typeof chip.fat === 'number' ? ` · ${chip.fat}g F` : ''}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        {/* Grouped inset list 1: Food name, Meal, Amount + unit */}
+                        <div className="mt-4 rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+                          <div className="h-[56px] px-4 flex items-center justify-between gap-3">
+                            <label htmlFor="log-food-name" className="text-[0.9375rem] text-[#F2F2F0] shrink-0">
+                              Food name
+                            </label>
+                            <input
+                              id="log-food-name"
+                              type="text"
+                              placeholder="Required"
+                              value={newFood.name}
+                              onChange={(e) => {
+                                setFormError(null);
+                                setNewFood({ ...newFood, name: e.target.value });
+                              }}
+                              className="flex-1 min-w-[110px] h-[48px] text-right bg-transparent border-0 outline-none text-[0.9375rem] text-[#B5B5B5] placeholder:text-[#B5B5B5]/60 focus:outline-none focus:text-[#F2F2F0]"
+                            />
+                          </div>
+
+                          <div className="h-[56px] px-4 flex items-center justify-between gap-3">
+                            <label htmlFor="log-food-meal" className="text-[0.9375rem] text-[#F2F2F0] shrink-0">
+                              Meal
+                            </label>
+                            <div className="relative inline-flex items-center justify-end gap-1.5 min-h-[44px]">
+                              <span className="text-[0.9375rem] text-[#B5B5B5] pointer-events-none">{selectedMeal}</span>
+                              <ChevronDown size={16} aria-hidden="true" className="text-[#B5B5B5] pointer-events-none shrink-0" />
+                              <select
+                                id="log-food-meal"
+                                aria-label="Meal"
+                                value={selectedMeal}
+                                onChange={(e) => {
+                                  haptics.light();
+                                  setSelectedMeal(e.target.value as MealOption);
+                                }}
+                                className="absolute inset-0 w-full h-full opacity-0 bg-transparent cursor-pointer focus:outline-none"
+                              >
+                                {MEAL_OPTIONS.map((meal) => (
+                                  <option key={meal} value={meal}>
+                                    {meal}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+
+                          <div className="h-[56px] px-4 flex items-center justify-between gap-3">
+                            <label htmlFor="log-food-amount" className="text-[0.9375rem] text-[#F2F2F0] shrink-0">
+                              Amount
+                            </label>
+                            <div className="flex items-center justify-end gap-2 min-w-0">
+                              <input
+                                id="log-food-amount"
+                                type="text"
+                                inputMode="decimal"
+                                aria-label="Amount"
+                                placeholder="100"
+                                value={amountParts.amount}
+                                onChange={(e) => {
+                                  const nextAmt = e.target.value;
+                                  const sep =
+                                    amountParts.unit === 'g' || amountParts.unit === 'ml' || amountParts.unit === 'oz'
+                                      ? ''
+                                      : ' ';
+                                  handleQtyChange(nextAmt.trim() ? `${nextAmt}${sep}${amountParts.unit}` : '');
+                                }}
+                                className="w-[110px] h-[48px] text-right bg-transparent border-0 outline-none text-[0.9375rem] tabular-nums text-[#B5B5B5] placeholder:text-[#B5B5B5]/60 focus:outline-none focus:text-[#F2F2F0]"
+                              />
+                              <div className="relative inline-flex items-center gap-1 min-h-[44px] shrink-0">
+                                <span className="text-[0.9375rem] text-[#B5B5B5] pointer-events-none">{amountParts.unit}</span>
+                                <ChevronDown size={14} aria-hidden="true" className="text-[#B5B5B5] pointer-events-none shrink-0" />
+                                <select
+                                  id="log-food-unit"
+                                  aria-label="Amount unit"
+                                  value={amountParts.unit}
+                                  onChange={(e) => {
+                                    const nextUnit = e.target.value;
+                                    const amt = amountParts.amount || '1';
+                                    const sep = nextUnit === 'g' || nextUnit === 'ml' || nextUnit === 'oz' ? '' : ' ';
+                                    handleQtyChange(`${amt}${sep}${nextUnit}`);
+                                  }}
+                                  className="absolute inset-0 w-full h-full opacity-0 bg-transparent cursor-pointer focus:outline-none"
+                                >
+                                  {!AMOUNT_UNITS.includes(amountParts.unit as any) && (
+                                    <option value={amountParts.unit}>{amountParts.unit}</option>
+                                  )}
+                                  {AMOUNT_UNITS.map((u) => (
+                                    <option key={u} value={u}>
+                                      {u}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="min-w-0">
+                        {/* Section label 'Nutrition' */}
+                        <div className="mt-4 lg:mt-0 mb-2 px-4 text-[0.8125rem] text-[#B5B5B5] uppercase tracking-wide">
+                          Nutrition
+                        </div>
+
+                        {/* Nutrition grouped inset list */}
+                        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+                          {[
+                            {
+                              id: 'log-food-protein',
+                              label: 'Protein g',
+                              placeholder: '0',
+                              value: newFood.protein,
+                              onChange: (val: string) => setNewFood({ ...newFood, protein: val }),
+                            },
+                            {
+                              id: 'log-food-calories',
+                              label: 'Calories kcal',
+                              placeholder: '0',
+                              value: newFood.calories,
+                              onChange: (val: string) => setNewFood({ ...newFood, calories: val }),
+                            },
+                            {
+                              id: 'log-food-carbs',
+                              label: 'Carbs g',
+                              placeholder: '—',
+                              value: newFood.carbs,
+                              onChange: (val: string) => setNewFood({ ...newFood, carbs: val }),
+                            },
+                            {
+                              id: 'log-food-fat',
+                              label: 'Fat g',
+                              placeholder: '—',
+                              value: newFood.fat,
+                              onChange: (val: string) => setNewFood({ ...newFood, fat: val }),
+                            },
+                            {
+                              id: 'log-food-fibre',
+                              label: 'Fibre g',
+                              placeholder: '—',
+                              value: newFood.fibre,
+                              onChange: (val: string) => setNewFood({ ...newFood, fibre: val }),
+                            },
+                          ].map((row) => (
+                            <div key={row.id} className="h-[56px] px-4 flex items-center justify-between gap-3">
+                              <label htmlFor={row.id} className="text-[0.9375rem] text-[#F2F2F0] shrink-0">
+                                {row.label}
+                              </label>
+                              <input
+                                id={row.id}
+                                type="text"
+                                inputMode="decimal"
+                                placeholder={row.placeholder}
+                                value={row.value}
+                                onChange={(e) => {
+                                  setFormError(null);
+                                  row.onChange(e.target.value);
+                                }}
+                                className="w-[110px] h-[48px] text-right bg-transparent border-0 outline-none text-[0.9375rem] tabular-nums text-[#B5B5B5] placeholder:text-[#B5B5B5]/60 focus:outline-none focus:text-[#F2F2F0]"
+                              />
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Save to library row — green ONLY on this toggle switch */}
+                        <div className="mt-4 rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
+                          <div className="h-[56px] px-4 flex items-center justify-between gap-3">
+                            <label
+                              htmlFor="save-to-library-switch"
+                              className="text-[0.9375rem] text-[#F2F2F0] cursor-pointer select-none truncate"
+                            >
+                              Save to library
+                            </label>
+                            <button
+                              id="save-to-library-switch"
+                              type="button"
+                              role="switch"
+                              aria-label="Save to library"
+                              aria-checked={saveToLibrary}
+                              onClick={() => {
+                                haptics.light();
+                                setSaveToLibrary((prev) => !prev);
+                              }}
+                              className="min-w-[51px] min-h-[44px] inline-flex items-center justify-end shrink-0 rounded-full bg-transparent cursor-pointer"
+                            >
+                              <span
+                                className={cn(
+                                  'w-[51px] h-[31px] rounded-full p-[2px] transition-colors flex items-center',
+                                  saveToLibrary ? 'bg-[#34C759]' : 'bg-[#26282C]'
+                                )}
+                              >
+                                <span
+                                  className={cn(
+                                    'w-[27px] h-[27px] rounded-full bg-[#F2F2F0] transition-transform',
+                                    saveToLibrary ? 'translate-x-[20px]' : 'translate-x-0'
+                                  )}
+                                />
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Summary grouped inset row */}
+                        <div className="mt-4 rounded-[16px] bg-[#17181A] border border-[#26282C] h-[56px] px-4 flex items-center justify-between gap-3">
+                          <span className="text-[1.0625rem] text-[#C87533]">Total</span>
+                          <span className="text-[1.0625rem] font-semibold tabular-nums text-[#C87533]">
+                            {liveTotalKcal} kcal
+                          </span>
+                        </div>
+
+                        {(formError || liveMacroWarning) && (
+                          <p role="alert" className="mt-3 px-4 text-[0.8125rem] text-[#C87533]">
+                            {formError || liveMacroWarning}
+                          </p>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
+                </motion.div>
               </div>
-
-              {/* Section label 'Nutrition' */}
-              <div className="mt-4 mb-2 px-4 text-[0.8125rem] text-[#B5B5B5] uppercase tracking-wide">
-                Nutrition
-              </div>
-
-              {/* Nutrition grouped inset list */}
-              <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
-                {[
-                  {
-                    id: 'log-food-protein',
-                    label: 'Protein g',
-                    placeholder: '0',
-                    value: newFood.protein,
-                    onChange: (val: string) => setNewFood({ ...newFood, protein: val }),
-                  },
-                  {
-                    id: 'log-food-calories',
-                    label: 'Calories kcal',
-                    placeholder: '0',
-                    value: newFood.calories,
-                    onChange: (val: string) => setNewFood({ ...newFood, calories: val }),
-                  },
-                  {
-                    id: 'log-food-carbs',
-                    label: 'Carbs g',
-                    placeholder: '—',
-                    value: newFood.carbs,
-                    onChange: (val: string) => setNewFood({ ...newFood, carbs: val }),
-                  },
-                  {
-                    id: 'log-food-fat',
-                    label: 'Fat g',
-                    placeholder: '—',
-                    value: newFood.fat,
-                    onChange: (val: string) => setNewFood({ ...newFood, fat: val }),
-                  },
-                  {
-                    id: 'log-food-fibre',
-                    label: 'Fibre g',
-                    placeholder: '—',
-                    value: newFood.fibre,
-                    onChange: (val: string) => setNewFood({ ...newFood, fibre: val }),
-                  },
-                ].map((row) => (
-                  <div key={row.id} className="h-[56px] px-4 flex items-center justify-between gap-3">
-                    <label htmlFor={row.id} className="text-[0.9375rem] text-[#F2F2F0] shrink-0">
-                      {row.label}
-                    </label>
-                    <input
-                      id={row.id}
-                      type="text"
-                      inputMode="decimal"
-                      placeholder={row.placeholder}
-                      value={row.value}
-                      onChange={(e) => {
-                        setFormError(null);
-                        row.onChange(e.target.value);
-                      }}
-                      className="w-[110px] h-[48px] text-right bg-transparent border-0 outline-none text-[0.9375rem] tabular-nums text-[#B5B5B5] placeholder:text-[#B5B5B5]/60 focus:outline-none focus:text-[#F2F2F0]"
-                    />
-                  </div>
-                ))}
-              </div>
-
-              {/* Save to library row — green ONLY on this toggle switch */}
-              <div className="mt-4 rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
-                <div className="h-[56px] px-4 flex items-center justify-between gap-3">
-                  <label
-                    htmlFor="save-to-library-switch"
-                    className="text-[0.9375rem] text-[#F2F2F0] cursor-pointer select-none truncate"
-                  >
-                    Save to library
-                  </label>
-                  <button
-                    id="save-to-library-switch"
-                    type="button"
-                    role="switch"
-                    aria-label="Save to library"
-                    aria-checked={saveToLibrary}
-                    onClick={() => {
-                      haptics.light();
-                      setSaveToLibrary((prev) => !prev);
-                    }}
-                    className="min-w-[51px] min-h-[44px] inline-flex items-center justify-end shrink-0 rounded-full bg-transparent cursor-pointer"
-                  >
-                    <span
-                      className={cn(
-                        'w-[51px] h-[31px] rounded-full p-[2px] transition-colors flex items-center',
-                        saveToLibrary ? 'bg-[#34C759]' : 'bg-[#26282C]'
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          'w-[27px] h-[27px] rounded-full bg-[#F2F2F0] transition-transform',
-                          saveToLibrary ? 'translate-x-[20px]' : 'translate-x-0'
-                        )}
-                      />
-                    </span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Summary grouped inset row */}
-              <div className="mt-4 rounded-[16px] bg-[#17181A] border border-[#26282C] h-[56px] px-4 flex items-center justify-between gap-3">
-                <span className="text-[1.0625rem] text-[#C87533]">Total</span>
-                <span className="text-[1.0625rem] font-semibold tabular-nums text-[#C87533]">
-                  {liveTotalKcal} kcal
-                </span>
-              </div>
-
-              {(formError || liveMacroWarning) && (
-                <p role="alert" className="mt-3 px-4 text-[0.8125rem] text-[#C87533]">
-                  {formError || liveMacroWarning}
-                </p>
-              )}
-            </div>
-          </motion.div>
             )}
           </AnimatePresence>,
           document.body

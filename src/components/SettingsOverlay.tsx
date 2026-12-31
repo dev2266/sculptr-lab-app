@@ -42,7 +42,7 @@ export const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
       className="fixed inset-0 z-[500] bg-[#0E0F10] flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] overflow-x-hidden"
     >
       <div className="border-b border-[#26282C] bg-[#0E0F10] shrink-0">
-        <div className="flex items-center justify-between gap-2 px-4 md:px-6 lg:px-8 h-[56px] max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto w-full">
+        <div className="flex items-center justify-between gap-2 px-4 md:px-6 h-[56px] max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto w-full">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             {activeView !== 'main' && (
               <button

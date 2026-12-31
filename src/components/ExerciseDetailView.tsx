@@ -33,9 +33,10 @@ import { MetricSourceSheet } from './MetricSourceSheet';
 import { TEMPO_OPTIONS, TempoCode, getExerciseTempo, setExerciseTempo, haptics } from '../lib/haptics';
 import { UI_TOKENS } from '../lib/uiTokens';
 import { Reveal } from './Reveal';
+import { ScrollFadeStrip } from './ScrollFadeStrip';
 
 export const EXERCISE_UI = {
-  page: 'w-full max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto px-4 md:px-6 lg:px-8 pt-2 pb-3 flex flex-col gap-3 bg-[#0E0F10]',
+  page: 'w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto px-4 md:px-6 pt-2 pb-3 flex flex-col gap-3 bg-[#0E0F10]',
   section: 'space-y-2.5',
   sectionHeading: 'text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#B5B5B5]',
   card: 'rounded-[16px] bg-[#17181A] border border-[#26282C]',
@@ -44,7 +45,7 @@ export const EXERCISE_UI = {
   divider: 'border-t border-[#26282C]',
   focusRing: 'focus:outline-none focus:border-[#C87533]',
   chipPrimary:
-    'inline-flex items-center h-[32px] px-3 rounded-full bg-[#C87533] text-white text-[0.8125rem] font-semibold leading-none whitespace-nowrap',
+    'inline-flex items-center h-[32px] px-3 rounded-full bg-[#C87533] text-[#0E0F10] text-[0.8125rem] font-semibold leading-none whitespace-nowrap',
   chipSecondary:
     'inline-flex items-center h-[32px] px-3 rounded-full bg-[#0E0F10] border border-[#26282C] text-[#B5B5B5] text-[0.8125rem] font-medium leading-none whitespace-nowrap',
   primaryDot: 'inline-block w-2 h-2 rounded-full bg-[#C87533] shrink-0',
@@ -75,7 +76,7 @@ export const ExerciseDetailHeader: React.FC<ExerciseDetailHeaderProps> = ({
   align = 'left',
 }) => (
   <header className="shrink-0 pt-[env(safe-area-inset-top)] bg-[#0E0F10] border-b border-[#26282C]">
-    <div className="min-h-[56px] py-1.5 max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto px-4 md:px-6 lg:px-8 flex items-center justify-between gap-2">
+    <div className="min-h-[56px] py-1.5 max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto px-4 md:px-6 flex items-center justify-between gap-2">
       {align === 'center' ? (
         <>
           <button
@@ -519,14 +520,14 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
       className="fixed inset-0 z-[400] bg-[#0E0F10] flex flex-col animate-sheet-slide-up"
     >
       <div className="sticky top-0 z-30 shrink-0 pt-[env(safe-area-inset-top)] bg-[#0E0F10] border-b border-[#26282C]">
-        <div className="h-[56px] max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto px-4 md:px-6 lg:px-8 flex items-center justify-between gap-2">
+        <div className="h-[56px] max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto px-4 md:px-6 flex items-center justify-between gap-2">
           <div className="flex-1 min-w-0 pr-2">
             <div className="flex items-center gap-2">
               <div className="text-[1.0625rem] font-semibold text-[#F2F2F0] leading-tight truncate">
                 {exercise.name}
               </div>
               {exercise.isCustom && (
-                <span className="inline-flex items-center h-[20px] px-2 rounded-full bg-[#17181A] border border-[#26282C] text-[11px] font-semibold text-[#C87533] shrink-0">
+                <span className="inline-flex items-center h-[20px] px-2 rounded-full bg-[#17181A] border border-[#26282C] text-[12px] font-semibold text-[#C87533] shrink-0">
                   Custom
                 </span>
               )}
@@ -535,7 +536,7 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
                 return (
                   <span
                     className={cn(
-                      'inline-flex items-center h-[20px] px-2 rounded-full border text-[11px] font-semibold shrink-0',
+                      'inline-flex items-center h-[20px] px-2 rounded-full border text-[12px] font-semibold shrink-0',
                       badge === 'Video'
                         ? 'bg-[#C87533]/15 border-[#C87533]/50 text-[#C87533]'
                         : 'bg-[#17181A] border-[#26282C] text-[#B5B5B5]'
@@ -566,11 +567,11 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
           </div>
         </div>
 
-        <div className="border-t border-[#26282C] px-4 md:px-6 lg:px-8 py-2">
+        <div className="border-t border-[#26282C] px-4 md:px-6 py-2">
           <div
             role="tablist"
             aria-label="Exercise detail sections"
-            className="max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto grid grid-cols-3 gap-1 p-1 rounded-full bg-[#17181A] border border-[#26282C]"
+            className="max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto grid grid-cols-3 gap-1 p-1 rounded-full bg-[#17181A] border border-[#26282C]"
           >
             {(
               [
@@ -591,7 +592,7 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
                     'min-h-[44px] min-w-[44px] rounded-full text-[0.8125rem] font-semibold transition-colors inline-flex items-center justify-center',
                     EXERCISE_UI.focusRing,
                     selected
-                      ? 'bg-[#C87533] text-white'
+                      ? 'bg-[#C87533] text-[#0E0F10]'
                       : 'text-[#B5B5B5] hover:text-[#F2F2F0]'
                   )}
                 >
@@ -677,7 +678,7 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Progress chart</h3>
                 {chartData.length >= 2 && (
-                  <div className="flex gap-2 overflow-x-auto no-scrollbar px-0 py-1 scroll-smooth snap-x">
+                  <ScrollFadeStrip fadeColor="#17181A" scrollerClassName="flex gap-2 px-0 py-1 scroll-smooth snap-x">
                     {(['1M', '3M', '6M', 'All'] as const).map((r) => (
                       <button
                         key={r}
@@ -686,19 +687,19 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
                         className={cn(
                           'shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-semibold transition-colors inline-flex items-center justify-center border snap-start active:scale-[0.98]',
                           range === r
-                            ? 'bg-[#C87533] border-[#C87533] text-white'
+                            ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
                             : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
                         )}
                       >
                         {r}
                       </button>
                     ))}
-                  </div>
+                  </ScrollFadeStrip>
                 )}
               </div>
 
               {chartData.length >= 2 && (
-                <div className="flex gap-2 overflow-x-auto no-scrollbar px-0 py-1 scroll-smooth snap-x">
+                <ScrollFadeStrip fadeColor="#17181A" scrollerClassName="flex gap-2 px-0 py-1 scroll-smooth snap-x">
                   {(
                     [
                       { id: 'weight', label: 'Weight' },
@@ -714,14 +715,14 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
                       className={cn(
                         'shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-semibold transition-colors inline-flex items-center justify-center border snap-start active:scale-[0.98]',
                         metric === m.id
-                          ? 'bg-[#C87533] border-[#C87533] text-white'
+                          ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
                           : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
                       )}
                     >
                       {m.label}
                     </button>
                   ))}
-                </div>
+                </ScrollFadeStrip>
               )}
 
               {chartData.length >= 2 ? (
@@ -732,14 +733,14 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
                         <CartesianGrid stroke="#26282C" strokeDasharray="3 3" vertical={false} />
                         <XAxis
                           dataKey="label"
-                          tick={{ fill: '#B5B5B5', fontSize: 11 }}
+                          tick={{ fill: '#B5B5B5', fontSize: 12 }}
                           axisLine={{ stroke: '#26282C' }}
                           tickLine={false}
                           minTickGap={24}
                           padding={{ left: 12, right: 12 }}
                         />
                         <YAxis
-                          tick={{ fill: '#B5B5B5', fontSize: 11 }}
+                          tick={{ fill: '#B5B5B5', fontSize: 12 }}
                           axisLine={false}
                           tickLine={false}
                           width={44}
@@ -796,7 +797,7 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
                     {TEMPO_OPTIONS.find((o) => o.code === tempoCode)?.label || 'Standard'}
                   </div>
                 </div>
-                <div className="flex gap-2 overflow-x-auto no-scrollbar px-0 py-1 scroll-smooth snap-x" role="radiogroup" aria-label={`${exercise.name} tempo`}>
+                <ScrollFadeStrip fadeColor="#17181A" role="radiogroup" ariaLabel={`${exercise.name} tempo`} scrollerClassName="flex gap-2 px-0 py-1 scroll-smooth snap-x">
                   {TEMPO_OPTIONS.map((opt) => {
                     const selected = tempoCode === opt.code;
                     return (
@@ -813,7 +814,7 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
                         className={cn(
                           'shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-semibold tabular-nums border transition-colors inline-flex items-center justify-center snap-start active:scale-[0.98]',
                           selected
-                            ? 'bg-[#C87533] border-[#C87533] text-white'
+                            ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
                             : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
                         )}
                       >
@@ -821,7 +822,7 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
                       </button>
                     );
                   })}
-                </div>
+                </ScrollFadeStrip>
               </Reveal>
             )}
 

@@ -47,7 +47,7 @@ export const LoginScreen: React.FC = () => {
           <button
             type="button"
             onClick={signIn}
-            className="w-full h-[48px] flex items-center justify-center gap-2 px-4 bg-[#C87533] text-white rounded-[12px] font-semibold text-[0.9375rem] transition-colors"
+            className="w-full h-[48px] flex items-center justify-center gap-2 px-4 bg-[#C87533] text-[#0E0F10] rounded-[12px] font-semibold text-[0.9375rem] transition-colors"
           >
             <LogIn size={16} />
             <span>Sign in with Google</span>
