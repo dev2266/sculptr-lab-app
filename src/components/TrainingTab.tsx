@@ -103,6 +103,7 @@ import {
   setLoggedRestDay,
   toLocalDateKey,
 } from '../lib/splitTemplates';
+import { getDefaultRestSeconds } from '../lib/exercises';
 
 const PLANS: SplitPlan[] = ['4-Day Elite Growth', '3-Day Full Body', '6-Day PPL', '5-Day Bro Split'];
 const PLAN_LABELS: Record<SplitPlan, string> = {
@@ -116,7 +117,7 @@ const STALE_ACK_KEY = 'sculptr_stale_session_ack';
 const REST_PREFS_KEY = 'sculptr_exercise_rest_prefs';
 const SUPERSET_GROUPS_KEY = 'sculptr_superset_groups';
 const SESSION_STALE_MS = 3 * 60 * 60 * 1000;
-const REST_PRESETS = [45, 60, 90, 120, 180];
+const REST_PRESETS = [30, 60, 90, 120, 150, 180];
 
 interface PersistedSession {
   session: WorkoutLog | null;
@@ -240,13 +241,15 @@ function formatElapsed(seconds: number): string {
 }
 
 function isZeroWeightAllowed(exercise: Exercise): boolean {
+  if (exercise.category === 'Warmup') return true;
   const eq = exercise.equipment.toLowerCase();
   return (
     eq === 'bodyweight' ||
     eq.includes('band') ||
     eq.includes('pull-up bar') ||
     eq.includes('dip bars') ||
-    eq.includes('bodyweight + weight')
+    eq.includes('bodyweight + weight') ||
+    eq.includes('weight plate')
   );
 }
 
@@ -313,10 +316,13 @@ function validateSetInputs(
   const wTrim = weightRaw.trim();
   const rTrim = repsRaw.trim();
 
+  const isWarmupCategory = exercise?.category === 'Warmup';
   if (wTrim === '') {
-    return { weight: null, reps: null, error: 'Weight is required.' };
+    if (!isWarmupCategory) {
+      return { weight: null, reps: null, error: 'Weight is required.' };
+    }
   }
-  const weightNum = Number(wTrim);
+  const weightNum = wTrim === '' ? 0 : Number(wTrim);
   if (!Number.isFinite(weightNum) || weightNum < 0) {
     return { weight: null, reps: null, error: 'Enter a valid weight (0 or more).' };
   }
@@ -1006,8 +1012,10 @@ export const TrainingTab: React.FC = () => {
           }
 
           const loggedEx = currentSession?.exercises.find((e) => e.exerciseId === ex.id);
+          const isWarmupEx = ex.category === 'Warmup';
           const defaultReps = getDefaultTargetReps(ex);
-          const rowCount = Math.max(3, prevSets.length, loggedEx?.sets.length ?? 0);
+          const defaultCount = isWarmupEx ? 2 : 3;
+          const rowCount = Math.max(defaultCount, prevSets.length, loggedEx?.sets.length ?? 0);
           const rows: SetRow[] = [];
           for (let i = 0; i < rowCount; i++) {
             const doneSet = loggedEx?.sets[i];
@@ -1017,15 +1025,15 @@ export const TrainingTab: React.FC = () => {
                 id: `${ex.id}-row-${i}-${Date.now()}`,
                 weight: doneSet.weight,
                 reps: doneSet.reps,
-                weightInput: String(doneSet.weight),
+                weightInput: isWarmupEx && doneSet.weight === 0 ? '' : String(doneSet.weight),
                 repsInput: String(doneSet.reps),
                 prevWeight: prevSet?.weight,
                 prevReps: prevSet?.reps,
-                isWarmup: false,
+                isWarmup: isWarmupEx,
                 done: true,
                 rpe: normalizeRpe(doneSet.rpe),
               });
-            } else if (pending) {
+            } else if (pending && !isWarmupEx) {
               const w = pending.weight ?? 0;
               const r = pending.reps ?? defaultReps;
               rows.push({
@@ -1048,7 +1056,7 @@ export const TrainingTab: React.FC = () => {
                 repsInput: '',
                 prevWeight: prevSet?.weight,
                 prevReps: prevSet?.reps,
-                isWarmup: false,
+                isWarmup: isWarmupEx,
                 done: false,
               });
             }
@@ -1068,12 +1076,8 @@ export const TrainingTab: React.FC = () => {
   const getExerciseRest = (exerciseId: string): number => {
     if (restPrefs[exerciseId]) return restPrefs[exerciseId];
     const exercise = getExerciseById(exerciseId, allExercises);
-    const type = getWorkoutTypeForDay(activeDay);
-    if (!exercise) return type === 'Mechanical Tension' ? 180 : 90;
-    const largeMuscles = ['Legs', 'Back', 'Chest'];
-    const isLarge = largeMuscles.includes(exercise.category);
-    if (type === 'Mechanical Tension') return isLarge ? 180 : 120;
-    return isLarge ? 90 : 60;
+    if (!exercise) return 90;
+    return getDefaultRestSeconds(exercise);
   };
 
   const setExerciseRestPref = (exerciseId: string, seconds: number) => {
@@ -2556,10 +2560,11 @@ export const TrainingTab: React.FC = () => {
               const doneCount = rows.filter((r) => r.done).length;
               const allDone = rows.length > 0 && doneCount === rows.length;
 
+              const isWarmupEx = exercise.category === 'Warmup';
               const workingRows = rows.filter((r) => !r.isWarmup);
               const sampleRow = workingRows[0] || rows[0];
-              const setCount = rows.length || 3;
-              const repSample = sampleRow?.reps ?? 10;
+              const setCount = rows.length || (isWarmupEx ? 2 : 3);
+              const repSample = sampleRow?.reps ?? (isWarmupEx ? 15 : 10);
               const hasSampleWeight = Boolean(
                 sampleRow && (sampleRow.done || sampleRow.weightInput.trim() !== '')
               );
@@ -2570,6 +2575,8 @@ export const TrainingTab: React.FC = () => {
                   : isZeroWeightAllowed(exercise)
                   ? 'Bodyweight'
                   : ''
+                : isWarmupEx
+                ? 'Bodyweight'
                 : '';
               const summaryLine = summaryWeight
                 ? `${setCount} sets × ${repSample} reps · ${summaryWeight}`
@@ -2875,7 +2882,7 @@ export const TrainingTab: React.FC = () => {
                               <div className="mt-1.5 grid grid-cols-2 gap-2">
                                 <div className="flex flex-col gap-0.5 min-w-0">
                                   <span className="text-[0.75rem] font-medium uppercase tracking-wider text-[#B5B5B5] px-0.5">
-                                    Weight (kg)
+                                    {exercise.category === 'Warmup' ? 'Weight (opt)' : 'Weight (kg)'}
                                   </span>
                                   <div
                                     className={cn(
@@ -2901,9 +2908,17 @@ export const TrainingTab: React.FC = () => {
                                       step="2.5"
                                       autoComplete="off"
                                       placeholder={
-                                        row.prevWeight !== undefined ? String(row.prevWeight) : 'kg'
+                                        row.prevWeight !== undefined && row.prevWeight > 0
+                                          ? String(row.prevWeight)
+                                          : exercise.category === 'Warmup'
+                                          ? 'BW'
+                                          : 'kg'
                                       }
-                                      aria-label={`${exercise.name} set ${rIdx + 1} weight in kg`}
+                                      aria-label={
+                                        exercise.category === 'Warmup'
+                                          ? `${exercise.name} set ${rIdx + 1} optional load in kg`
+                                          : `${exercise.name} set ${rIdx + 1} weight in kg`
+                                      }
                                       value={row.weightInput}
                                       onFocus={(e) => {
                                         setActiveSetKey(rowKey);

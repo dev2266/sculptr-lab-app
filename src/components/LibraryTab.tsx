@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { EXERCISE_MEDIA, getExerciseMediaBadge } from '../lib/exerciseMedia';
 import { getAllExercises } from '../lib/customExercises';
+import { getCanonicalCategoryRank } from '../lib/exercises';
 import { useTimer } from '../contexts/TimerContext';
 import { Search, ChevronRight, Camera, Trash2, Loader2, Plus, Pencil, AlertTriangle } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -164,8 +165,8 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
 
   const categories = Array.from(new Set(exercises.map((e) => e.category))) as string[];
   categories.sort((a, b) => {
-    if (a === 'Warmup') return -1;
-    if (b === 'Warmup') return 1;
+    const rankDiff = getCanonicalCategoryRank(a) - getCanonicalCategoryRank(b);
+    if (rankDiff !== 0) return rankDiff;
     return a.localeCompare(b);
   });
 

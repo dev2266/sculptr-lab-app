@@ -27,6 +27,7 @@ import { deriveExerciseStatsFromWorkouts, evaluate1RM, filterValidLoggedSets } f
 import { parseValidSetReps, parseValidSetWeight } from '../lib/calculations';
 import { ExerciseHero } from './ExerciseHero';
 import { cn } from '../lib/utils';
+import { getDefaultRestSeconds } from '../lib/exercises';
 import { useSettings } from '../contexts/SettingsContext';
 import { MetricSourceData, findBestPBSource } from '../lib/metricSources';
 import { MetricSourceSheet } from './MetricSourceSheet';
@@ -383,7 +384,7 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
     return () => window.removeEventListener('sculptr-tempo-changed', handleTempoChange);
   }, [exercise.id, settings?.tempoSignature]);
 
-  const restSec = defaultRestSeconds ?? (exercise.type === 'Mechanical Tension' ? 180 : 60);
+  const restSec = defaultRestSeconds ?? getDefaultRestSeconds(exercise);
 
   const [sharedExerciseStats, setSharedExerciseStats] = useState<{
     bestWeight: number;
