@@ -53,6 +53,7 @@ export interface SetLog {
   velocityState: 'High' | 'Medium' | 'Low';
   timestamp: number;
   rpe?: number; // 6-10 in 0.5 steps
+  isWarmup?: boolean;
 }
 
 export interface ExerciseLog {
@@ -107,6 +108,7 @@ export interface FoodItem {
   carbs?: number;
   fat?: number;
   fibre?: number;
+  isEstimate?: boolean;
 }
 
 export interface BodyMeasurementEntry {
@@ -137,9 +139,12 @@ export interface RecoveryLog {
   bodyWeightKg: number;
 }
 
+export type BiologicalSex = 'male' | 'female';
+export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active';
+
 export interface UserSettings {
-  targetProteinPerKg: number; // default 1.8 g/kg
-  targetSleepHours: number; // 7 - 9
+  targetProteinPerKg: number; // default 1.8 g/kg (ISSN exercising range 1.4-2.0 g/kg)
+  targetSleepHours: number; // 7 - 9 (CDC/NSF adult guidance)
   targetCalories?: number;
   targetCarbsGrams?: number;
   targetFatGrams?: number;
@@ -159,6 +164,10 @@ export interface UserSettings {
   fitnessGoal?: 'build_muscle' | 'lose_fat' | 'strength';
   targetDaysPerWeek?: 3 | 4 | 5 | 6;
   bodyWeightKg?: number;
+  heightCm?: number;
+  ageYears?: number;
+  sex?: BiologicalSex;
+  activityLevel?: ActivityLevel;
   onboardingProteinTargetGrams?: number;
   onboardingCompletedVersion?: number;
 }

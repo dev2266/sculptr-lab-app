@@ -4,7 +4,7 @@ import { Plus, X, Search, RefreshCw, SlidersHorizontal, Pencil, Trash2, ChevronL
 import { healthService } from '../lib/health';
 import { dbService } from '../lib/db';
 import { cn } from '../lib/utils';
-import { WorkoutLog, NutrientEntry, FoodItem } from '../types';
+import { WorkoutLog, NutrientEntry, FoodItem, BiologicalSex, ActivityLevel } from '../types';
 import { foodDatabase } from '../lib/foodDatabase';
 import { haptics } from '../lib/haptics';
 import { useToast } from '../contexts/ToastContext';
@@ -18,9 +18,12 @@ import { UI_TOKENS } from '../lib/uiTokens';
 import { ScrollFadeStrip } from './ScrollFadeStrip';
 import { BACKDROP_MOTION_PROPS, SHEET_MOTION_PROPS } from '../lib/motion';
 import {
+  ACTIVITY_MULTIPLIERS,
   DEFAULT_BODY_WEIGHT_KG,
   PROTEIN_GRAMS_PER_KG,
+  computeFibreTargetGrams,
   computeMacroTargets,
+  computeProfileMacroTargets,
 } from '../lib/calculations';
 import {
   QUICK_ADD_TYPICAL_FOODS,
@@ -114,6 +117,18 @@ export const AnabolicNutrientTracker: React.FC<{
     };
   });
   const [targetEditMode, setTargetEditMode] = useState<'grams' | 'calories'>('grams');
+  const [fibreEditedManually, setFibreEditedManually] = useState(false);
+  const [showProfileEstimator, setShowProfileEstimator] = useState(false);
+  const [profileSex, setProfileSex] = useState<BiologicalSex>(() => settings?.sex ?? 'male');
+  const [profileAge, setProfileAge] = useState<string>(() =>
+    typeof settings?.ageYears === 'number' && settings.ageYears > 0 ? String(settings.ageYears) : '28'
+  );
+  const [profileHeightCm, setProfileHeightCm] = useState<string>(() =>
+    typeof settings?.heightCm === 'number' && settings.heightCm > 0 ? String(settings.heightCm) : '175'
+  );
+  const [profileActivity, setProfileActivity] = useState<ActivityLevel>(
+    () => settings?.activityLevel ?? 'moderate'
+  );
   const [targetError, setTargetError] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -191,9 +206,13 @@ export const AnabolicNutrientTracker: React.FC<{
       computeMacroTargets({
         bodyWeightKg: weight,
         proteinPerKg: settings?.targetProteinPerKg,
-        carbsGrams: settings?.targetCarbsGrams,
         fatGrams: settings?.targetFatGrams,
         fibreGrams: settings?.targetFibreGrams,
+        ...(typeof settings?.targetCarbsGrams === 'number'
+          ? { carbsGrams: settings.targetCarbsGrams }
+          : typeof settings?.targetCalories === 'number'
+          ? { calorieGoal: settings.targetCalories }
+          : {}),
       })
     );
   }, [activeDateKey, todayKey, settings]);
@@ -532,9 +551,59 @@ export const AnabolicNutrientTracker: React.FC<{
       fat: String(targets.fat),
       fibre: String(targets.fibre),
     });
+    setProfileSex(settings?.sex ?? 'male');
+    setProfileAge(
+      typeof settings?.ageYears === 'number' && settings.ageYears > 0 ? String(settings.ageYears) : '28'
+    );
+    setProfileHeightCm(
+      typeof settings?.heightCm === 'number' && settings.heightCm > 0 ? String(settings.heightCm) : '175'
+    );
+    setProfileActivity(settings?.activityLevel ?? 'moderate');
+    setShowProfileEstimator(false);
+    setFibreEditedManually(typeof settings?.targetFibreGrams === 'number');
     setTargetEditMode('grams');
     setTargetError(null);
     setIsEditingTargets(true);
+  };
+
+  const handleApplyProfileEstimate = () => {
+    const ageNum = Number(profileAge);
+    const heightNum = Number(profileHeightCm);
+    if (!Number.isFinite(ageNum) || ageNum < 14 || ageNum > 100) {
+      setTargetError('Enter a valid age (14–100 years) to estimate BMR/TDEE.');
+      return;
+    }
+    if (!Number.isFinite(heightNum) || heightNum < 100 || heightNum > 250) {
+      setTargetError('Enter a valid height (100–250 cm) to estimate BMR/TDEE.');
+      return;
+    }
+    const protNum = Number(targetDraft.proteinPerKg);
+    const estimated = computeProfileMacroTargets({
+      sex: profileSex,
+      weightKg: bodyWeightSource.weight,
+      heightCm: heightNum,
+      ageYears: ageNum,
+      activityLevel: profileActivity,
+      goal: settings?.fitnessGoal,
+      proteinPerKg: Number.isFinite(protNum) && protNum > 0 ? protNum : PROTEIN_GRAMS_PER_KG,
+    });
+    if (!estimated) {
+      setTargetError('Could not compute profile estimate from inputs.');
+      return;
+    }
+    setTargetError(null);
+    setTargetEditMode('calories');
+    setFibreEditedManually(false);
+    setTargetDraft({
+      calories: String(estimated.calories),
+      proteinPerKg: String(
+        Math.round((estimated.protein / Math.max(1, bodyWeightSource.weight)) * 10) / 10
+      ),
+      carbs: String(estimated.carbs),
+      fat: String(estimated.fat),
+      fibre: String(estimated.fibre),
+    });
+    haptics.light();
   };
 
   const handleSaveTargets = async (e: React.FormEvent) => {
@@ -575,12 +644,26 @@ export const AnabolicNutrientTracker: React.FC<{
       ...(targetEditMode === 'calories' ? { calorieGoal: cal } : { carbsGrams: carbs }),
     });
 
+    const parsedAge = Number(profileAge);
+    const parsedHeight = Number(profileHeightCm);
     await updateSettings({
       targetCalories: reconciled.calories,
       targetProteinPerKg: roundedRatio,
       targetCarbsGrams: reconciled.carbs,
       targetFatGrams: reconciled.fat,
       targetFibreGrams: reconciled.fibre,
+      ...(showProfileEstimator
+        ? {
+            sex: profileSex,
+            activityLevel: profileActivity,
+            ...(Number.isFinite(parsedAge) && parsedAge >= 14 && parsedAge <= 100
+              ? { ageYears: Math.round(parsedAge) }
+              : {}),
+            ...(Number.isFinite(parsedHeight) && parsedHeight >= 100 && parsedHeight <= 250
+              ? { heightCm: Math.round(parsedHeight * 10) / 10 }
+              : {}),
+          }
+        : {}),
     });
     setIsEditingTargets(false);
     setTargetError(null);
@@ -1157,7 +1240,12 @@ export const AnabolicNutrientTracker: React.FC<{
                           fatGrams: Number.isFinite(fatNum) && fatNum >= 0 ? fatNum : targets.fat,
                           calorieGoal: calNum,
                         });
-                        setTargetDraft({ ...targetDraft, calories: val, carbs: String(preview.carbs) });
+                        setTargetDraft({
+                          ...targetDraft,
+                          calories: val,
+                          carbs: String(preview.carbs),
+                          ...(fibreEditedManually ? {} : { fibre: String(computeFibreTargetGrams(preview.calories)) }),
+                        });
                       } else {
                         setTargetDraft({ ...targetDraft, calories: val });
                       }
@@ -1188,7 +1276,12 @@ export const AnabolicNutrientTracker: React.FC<{
                           carbsGrams: Number.isFinite(carbsNum) && carbsNum >= 0 ? carbsNum : targets.carbs,
                           fatGrams: Number.isFinite(fatNum) && fatNum >= 0 ? fatNum : targets.fat,
                         });
-                        setTargetDraft({ ...targetDraft, proteinPerKg: val, calories: String(preview.calories) });
+                        setTargetDraft({
+                          ...targetDraft,
+                          proteinPerKg: val,
+                          calories: String(preview.calories),
+                          ...(fibreEditedManually ? {} : { fibre: String(computeFibreTargetGrams(preview.calories)) }),
+                        });
                       } else {
                         setTargetDraft({ ...targetDraft, proteinPerKg: val });
                       }
@@ -1218,7 +1311,12 @@ export const AnabolicNutrientTracker: React.FC<{
                           carbsGrams: carbsNum,
                           fatGrams: Number.isFinite(fatNum) && fatNum >= 0 ? fatNum : targets.fat,
                         });
-                        setTargetDraft({ ...targetDraft, carbs: val, calories: String(preview.calories) });
+                        setTargetDraft({
+                          ...targetDraft,
+                          carbs: val,
+                          calories: String(preview.calories),
+                          ...(fibreEditedManually ? {} : { fibre: String(computeFibreTargetGrams(preview.calories)) }),
+                        });
                       } else {
                         setTargetDraft({ ...targetDraft, carbs: val });
                       }
@@ -1248,7 +1346,12 @@ export const AnabolicNutrientTracker: React.FC<{
                           carbsGrams: Number.isFinite(carbsNum) && carbsNum >= 0 ? carbsNum : targets.carbs,
                           fatGrams: fatNum,
                         });
-                        setTargetDraft({ ...targetDraft, fat: val, calories: String(preview.calories) });
+                        setTargetDraft({
+                          ...targetDraft,
+                          fat: val,
+                          calories: String(preview.calories),
+                          ...(fibreEditedManually ? {} : { fibre: String(computeFibreTargetGrams(preview.calories)) }),
+                        });
                       } else {
                         setTargetDraft({ ...targetDraft, fat: val });
                       }
@@ -1258,18 +1361,116 @@ export const AnabolicNutrientTracker: React.FC<{
                 </div>
                 <div className="col-span-2 space-y-1">
                   <label htmlFor="target-fibre" className="text-[0.75rem] font-medium text-[#B5B5B5]">
-                    Fibre (g)
+                    Fibre (g) · ~14 g / 1000 kcal
                   </label>
                   <input
                     id="target-fibre"
                     type="number"
                     inputMode="numeric"
                     value={targetDraft.fibre}
-                    onChange={(e) => setTargetDraft({ ...targetDraft, fibre: e.target.value })}
+                    onChange={(e) => {
+                      setFibreEditedManually(true);
+                      setTargetDraft({ ...targetDraft, fibre: e.target.value });
+                    }}
                     className="w-full h-[48px] px-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0]"
                   />
                 </div>
               </div>
+
+              <div className="rounded-[12px] bg-[#0E0F10] border border-[#26282C] p-3 space-y-2">
+                <button
+                  type="button"
+                  onClick={() => setShowProfileEstimator((v) => !v)}
+                  className="w-full flex items-center justify-between gap-2 text-left text-[0.8125rem] font-medium text-[#F2F2F0]"
+                >
+                  <span>Estimate from profile (Mifflin-St Jeor)</span>
+                  <ChevronDown
+                    size={16}
+                    className={cn(
+                      'text-[#B5B5B5] transition-transform',
+                      showProfileEstimator && 'rotate-180'
+                    )}
+                  />
+                </button>
+                {showProfileEstimator && (
+                  <div className="space-y-2 pt-1 border-t border-[#26282C]">
+                    <p className="text-[0.75rem] text-[#B5B5B5] tabular-nums">
+                      Uses {bodyWeightSource.weight} kg body weight · energy deltas are estimates
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setProfileSex('male')}
+                        className={cn(
+                          'h-[40px] rounded-[10px] border text-[0.8125rem] font-medium',
+                          profileSex === 'male'
+                            ? 'bg-[#C87533] text-[#0E0F10] border-[#C87533] font-semibold'
+                            : 'bg-[#17181A] text-[#B5B5B5] border-[#26282C]'
+                        )}
+                      >
+                        Male
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setProfileSex('female')}
+                        className={cn(
+                          'h-[40px] rounded-[10px] border text-[0.8125rem] font-medium',
+                          profileSex === 'female'
+                            ? 'bg-[#C87533] text-[#0E0F10] border-[#C87533] font-semibold'
+                            : 'bg-[#17181A] text-[#B5B5B5] border-[#26282C]'
+                        )}
+                      >
+                        Female
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        aria-label="Age in years"
+                        placeholder="Age"
+                        value={profileAge}
+                        onChange={(e) => setProfileAge(e.target.value)}
+                        className="h-[42px] px-2.5 rounded-[10px] bg-[#17181A] border border-[#26282C] text-[0.875rem] text-[#F2F2F0] tabular-nums"
+                      />
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        aria-label="Height in cm"
+                        placeholder="Height cm"
+                        value={profileHeightCm}
+                        onChange={(e) => setProfileHeightCm(e.target.value)}
+                        className="h-[42px] px-2.5 rounded-[10px] bg-[#17181A] border border-[#26282C] text-[0.875rem] text-[#F2F2F0] tabular-nums"
+                      />
+                    </div>
+                    <select
+                      aria-label="Activity level"
+                      value={profileActivity}
+                      onChange={(e) => setProfileActivity(e.target.value as ActivityLevel)}
+                      className="w-full h-[42px] px-2.5 rounded-[10px] bg-[#17181A] border border-[#26282C] text-[0.8125rem] text-[#F2F2F0]"
+                    >
+                      {(Object.keys(ACTIVITY_MULTIPLIERS) as ActivityLevel[]).map((lvl) => (
+                        <option key={lvl} value={lvl}>
+                          {lvl === 'very_active'
+                            ? 'Very active (×1.9)'
+                            : `${lvl.charAt(0).toUpperCase() + lvl.slice(1)} (×${ACTIVITY_MULTIPLIERS[lvl]})`}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={handleApplyProfileEstimate}
+                      className="w-full h-[40px] rounded-[10px] bg-[#17181A] border border-[#C87533] text-[#C87533] text-[0.8125rem] font-semibold"
+                    >
+                      Apply estimate
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <p className="text-[0.75rem] text-[#B5B5B5] leading-snug">
+                Target estimates (ISSN 1.4–2.0 g/kg protein · Atwater 4/4/9). Fat floor ≥ 0.5 g/kg recommended unless overridden.
+              </p>
 
               {targetError && (
                 <p role="alert" className="text-[0.8125rem] text-[#C87533]">
@@ -1409,7 +1610,7 @@ export const AnabolicNutrientTracker: React.FC<{
                                 >
                                   <span className="text-[0.9375rem] text-[#F2F2F0] truncate min-w-0">{s.name}</span>
                                   <span className="text-[0.8125rem] text-[#B5B5B5] tabular-nums shrink-0">
-                                    {s.calories} kcal · {s.protein}g
+                                    {s.calories} kcal · {s.protein}g{s.isEstimate ? ' · Est.' : ''}
                                   </span>
                                 </button>
                               ))
@@ -1420,7 +1621,7 @@ export const AnabolicNutrientTracker: React.FC<{
                         {/* Quick-add typical value chips (prefill only — never save immediately) */}
                         <div className="mt-4 space-y-2">
                           <p className="text-[0.75rem] font-medium text-[#B5B5B5] px-0.5">
-                            Typical values — edit before saving
+                            Reference values (USDA / IFCT; est. = variable recipe) — edit before saving
                           </p>
                           <div
                             className="flex flex-wrap gap-2"

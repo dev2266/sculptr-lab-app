@@ -388,6 +388,7 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
 
   const [sharedExerciseStats, setSharedExerciseStats] = useState<{
     bestWeight: number;
+    bestReps: number;
     best1RM: number;
     best1RMUnreliable: boolean;
     totalVolume: number;
@@ -448,6 +449,7 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
           derived.totalSets > 0
             ? {
                 bestWeight: derived.maxWeight,
+                bestReps: derived.maxReps,
                 best1RM: derived.est1RM,
                 best1RMUnreliable: derived.est1RMUnreliable,
                 totalVolume: derived.totalVolume,
@@ -638,18 +640,32 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
               ) : stats ? (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div className={cn(EXERCISE_UI.card, 'p-4')}>
-                    <div className="text-[0.75rem] text-[#B5B5B5]">Best weight</div>
+                    <div className="text-[0.75rem] text-[#B5B5B5]">
+                      {exercise.id === 'weighted-pullups' || exercise.id === 'dips'
+                        ? 'Best added load'
+                        : 'Best weight'}
+                    </div>
                     <div className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] tabular-nums mt-0.5">
-                      {stats.bestWeight} kg
+                      {pb ? `${pb.weight} kg × ${pb.reps}` : `${stats.bestWeight} kg`}
+                    </div>
+                    <div className="text-[0.75rem] text-[#B5B5B5] tabular-nums mt-0.5">
+                      Rep PB: {stats.bestReps} reps
                     </div>
                   </div>
                   <div className={cn(EXERCISE_UI.card, 'p-4')}>
-                    <div className="text-[0.75rem] text-[#B5B5B5]">Est. 1RM</div>
+                    <div className="text-[0.75rem] text-[#B5B5B5]">Est. 1RM (Epley)</div>
                     <div className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] tabular-nums mt-0.5">
                       {stats.best1RM > 0 ? `${stats.best1RM} kg` : '—'}
                     </div>
-                    {stats.best1RM > 0 && stats.best1RMUnreliable && (
-                      <div className="text-[0.75rem] text-[#C87533] mt-0.5">estimate unreliable</div>
+                    {stats.best1RM > 0 && (
+                      <div
+                        className={cn(
+                          'text-[0.75rem] mt-0.5',
+                          stats.best1RMUnreliable ? 'text-[#C87533]' : 'text-[#B5B5B5]'
+                        )}
+                      >
+                        {stats.best1RMUnreliable ? 'unreliable (>12 reps)' : 'estimate'}
+                      </div>
                     )}
                   </div>
                   <div className={cn(EXERCISE_UI.card, 'p-4')}>
@@ -657,12 +673,14 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
                     <div className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] tabular-nums mt-0.5">
                       {stats.totalVolume.toLocaleString()} kg
                     </div>
+                    <div className="text-[0.75rem] text-[#B5B5B5] mt-0.5">Working sets</div>
                   </div>
                   <div className={cn(EXERCISE_UI.card, 'p-4')}>
                     <div className="text-[0.75rem] text-[#B5B5B5]">Logged sets</div>
                     <div className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] tabular-nums mt-0.5">
                       {stats.totalSets}
                     </div>
+                    <div className="text-[0.75rem] text-[#B5B5B5] mt-0.5">Working sets</div>
                   </div>
                 </div>
               ) : (

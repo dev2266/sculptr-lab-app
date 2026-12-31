@@ -430,15 +430,15 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
                 <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 space-y-1">
                   <div className="text-[0.75rem] font-semibold uppercase tracking-[0.12em] text-[#B5B5B5]">
-                    Daily protein target
+                    Daily protein target (estimate)
                   </div>
                   {liveProteinTarget !== null ? (
                     <p className="text-[0.9375rem] font-semibold text-[#F2F2F0] tabular-nums">
-                      Protein target: {liveProteinTarget} g/day ({PROTEIN_GRAMS_PER_KG} g/kg)
+                      Protein target: {liveProteinTarget} g/day ({PROTEIN_GRAMS_PER_KG} g/kg · ISSN 1.4–2.0 g/kg guidance)
                     </p>
                   ) : (
                     <p className="text-[0.8125rem] text-[#B5B5B5]">
-                      Calculated at {PROTEIN_GRAMS_PER_KG} g/kg bodyweight once entered.
+                      Estimated at {PROTEIN_GRAMS_PER_KG} g/kg bodyweight (ISSN 1.4–2.0 g/kg guidance) once entered.
                     </p>
                   )}
                 </div>

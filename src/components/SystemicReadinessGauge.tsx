@@ -17,9 +17,9 @@ export const SystemicReadinessGauge: React.FC<Props> = ({ readinessScore, mpsWin
 
   const getStatusText = () => {
     if (!hasData) return 'No data';
-    if (isOptimal) return 'Recovered';
-    if (isFatigued) return 'Fatigued';
-    return 'Moderate recovery';
+    if (isOptimal) return 'Recovered · est.';
+    if (isFatigued) return 'Fatigued · est.';
+    return 'Moderate recovery · est.';
   };
 
   const getStatusColor = () => {

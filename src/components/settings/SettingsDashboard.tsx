@@ -666,7 +666,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
               </div>
               <div className="py-3 space-y-1">
                 <div className="text-[0.9375rem] font-semibold text-[#F2F2F0]">Automatic target progression</div>
-                <p>Hit or exceed your target weight and reps on working sets and your next session load increases by 2.5 kg.</p>
+                <p>Hit or exceed your target reps across working sets for two consecutive sessions (ACSM guidance) to receive a ~2–10% load progression suggestion.</p>
               </div>
               <div className="py-3 space-y-1">
                 <div className="text-[0.9375rem] font-semibold text-[#F2F2F0]">Rest timers &amp; warm-up sets</div>

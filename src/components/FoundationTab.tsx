@@ -224,18 +224,18 @@ export const FoundationTab: React.FC = () => {
       setLocalProtein(recoveryData.proteinGrams !== null ? recoveryData.proteinGrams.toString() : '');
       return;
     }
-    const num = parseInt(trimmed, 10);
+    const num = parseFloat(trimmed);
     if (isNaN(num) || num < 0 || num > 500) {
       setValidationError('Protein must be between 0 and 500 g.');
       setLocalProtein(recoveryData.proteinGrams !== null ? recoveryData.proteinGrams.toString() : '');
       return;
     }
     setValidationError(null);
-    handleManualUpdate('proteinGrams', num);
+    handleManualUpdate('proteinGrams', Math.round(num * 10) / 10);
   };
 
   const handleManualUpdate = async (field: keyof RecoveryData, val: number) => {
-    const roundedVal = field === 'weight' ? Math.round(val) : Math.round(val * 10) / 10;
+    const roundedVal = Math.round(val * 10) / 10;
     const newData = { ...recoveryData, [field]: roundedVal };
     setRecoveryData(newData);
     setSaveState('saving');
@@ -434,7 +434,7 @@ export const FoundationTab: React.FC = () => {
   return (
     <div className={UI_TOKENS.pageShell}>
       <div className="w-full flex items-center justify-between gap-2">
-        <p className="text-[0.75rem] font-normal text-[#B5B5B5]">Recovery score &amp; daily check-in</p>
+        <p className="text-[0.75rem] font-normal text-[#B5B5B5]">Recovery estimate &amp; daily check-in</p>
         <span
           role="status"
           aria-live="polite"
@@ -504,7 +504,7 @@ export const FoundationTab: React.FC = () => {
                 <div className="flex items-baseline justify-between gap-3 w-full">
                   <div>
                     <span className="text-[0.75rem] text-[#B5B5B5] inline-flex items-center gap-1">
-                      Recovery score
+                      Recovery estimate
                       <Info size={12} className="text-[#C87533] shrink-0" aria-hidden="true" />
                     </span>
                     <h2 className={cn('text-[1.0625rem] font-semibold tracking-[-0.02em] mt-0.5', scoreStatusColor)}>
@@ -529,12 +529,12 @@ export const FoundationTab: React.FC = () => {
 
                 <p className="text-[0.75rem] text-[#B5B5B5]">
                   {recoveryScore === null
-                    ? 'Log at least 2 of weight, sleep, and protein to see your recovery score.'
+                    ? 'Log at least 2 of weight, sleep (CDC/NSF 7–9 h), and protein to estimate recovery.'
                     : recoveryScore > 80
-                    ? 'Well rested and ready for hard training.'
+                    ? 'Estimate: well rested and ready for hard training.'
                     : recoveryScore > 60
-                    ? 'Recovery is underway. Keep sleep and protein steady.'
-                    : 'High recent workload. Consider extra rest or lighter sets.'}
+                    ? 'Estimate: recovery underway. Aim for 7–9 h sleep and steady protein.'
+                    : 'Estimate: high recent workload. Consider extra rest or lighter sets.'}
                 </p>
               </button>
             )}

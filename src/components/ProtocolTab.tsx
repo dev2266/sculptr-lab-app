@@ -235,14 +235,14 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
     if (hoursSince < 36) {
       return {
         status: 'recovering' as const,
-        label: `Recently trained (${timeAgoText})`,
+        label: `Recently trained (${timeAgoText}) · recovery est.`,
         detail: avgSleep !== null ? `Avg sleep ${avgSleep.toFixed(1)}h` : '',
       };
     }
 
     return {
       status: 'ready' as const,
-      label: `Ready · last trained ${timeAgoText}`,
+      label: `Ready (recovery est.) · last trained ${timeAgoText}`,
       detail: avgSleep !== null ? `Avg sleep ${avgSleep.toFixed(1)}h` : '',
     };
   }, [isRest, targetMuscles, workouts, recoveryHistory, allExercises]);
@@ -548,7 +548,8 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
           {!isRest && sessionExercises.length > 0 ? (
             <div className="flex flex-col gap-0.5 min-w-0">
               <p className="text-[0.8125rem] text-[#B5B5B5] leading-tight truncate tabular-nums">
-                {sessionExercises.length} exercises · {sessionExercises.length * 3} sets
+                {sessionExercises.length} exercises ·{' '}
+                {sessionExercises.reduce((acc, ex) => acc + (ex.category === 'Warmup' ? 2 : 3), 0)} sets
                 {targetMuscles.length > 0 ? ` · ${targetMuscles.join(', ')}` : ''}
               </p>
               <p

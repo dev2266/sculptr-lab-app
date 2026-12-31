@@ -188,19 +188,29 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
           <div className="grid grid-cols-4 gap-2">
             {[
               {
-                label: '1RM',
+                label: 'Est. 1RM',
                 value: stats.totalSets > 0 && stats.est1RM > 0 ? `${stats.est1RM.toLocaleString()} kg` : '—',
-                note: stats.totalSets > 0 && stats.est1RM > 0 && stats.est1RMUnreliable ? 'estimate unreliable' : null,
+                note: stats.totalSets > 0 && stats.est1RM > 0 && stats.est1RMUnreliable ? 'Epley est. (>12 reps unreliable)' : 'Epley est.',
                 isPb: false,
               },
               {
-                label: 'Max',
+                label: 'Max PB',
                 value: stats.totalSets > 0 && stats.maxWeight > 0 ? `${stats.maxWeight.toLocaleString()} kg` : '—',
-                note: null,
+                note:
+                  selectedExercise.id === 'weighted-pullups' || selectedExercise.id === 'dips'
+                    ? 'added load'
+                    : stats.pb
+                    ? `× ${stats.pb.reps} reps`
+                    : null,
                 isPb: true,
               },
-              { label: 'Sets', value: stats.totalSets > 0 ? stats.totalSets : '—', note: null, isPb: false },
-              { label: 'Reps', value: stats.totalSets > 0 ? stats.totalReps : '—', note: null, isPb: false },
+              {
+                label: 'Rep PB',
+                value: stats.totalSets > 0 && stats.maxReps > 0 ? `${stats.maxReps}` : '—',
+                note: stats.totalSets > 0 ? `${stats.totalSets} sets` : null,
+                isPb: false,
+              },
+              { label: 'Total reps', value: stats.totalSets > 0 ? stats.totalReps : '—', note: null, isPb: false },
             ].map((stat) =>
               stat.isPb ? (
                 <button
@@ -220,6 +230,11 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                   <span className="text-[0.9375rem] font-semibold tabular-nums break-words w-full leading-tight text-[#F2F2F0]">
                     {stat.value}
                   </span>
+                  {stat.note && (
+                    <span className="text-[0.75rem] text-[#B5B5B5] leading-tight mt-0.5">
+                      {stat.note}
+                    </span>
+                  )}
                 </button>
               ) : (
                 <div key={stat.label} className="flex flex-col items-center text-center min-w-0 justify-center">
@@ -228,7 +243,12 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                     {stat.value}
                   </span>
                   {stat.note && (
-                    <span className="text-[0.75rem] text-[#C87533] leading-tight mt-0.5">
+                    <span
+                      className={cn(
+                        'text-[0.75rem] leading-tight mt-0.5',
+                        stat.note.includes('unreliable') ? 'text-[#C87533]' : 'text-[#B5B5B5]'
+                      )}
+                    >
                       {stat.note}
                     </span>
                   )}

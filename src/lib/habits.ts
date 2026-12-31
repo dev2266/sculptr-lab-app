@@ -24,10 +24,14 @@ export interface ProgressionRowLike {
 
 export interface ProgressionEvaluation {
   eligible: boolean;
+  mode: 'weight' | 'reps' | null;
   currentWeight: number | null;
   suggestedWeight: number | null;
+  suggestedReps: number | null;
+  incrementKg: number;
   targetReps: number;
   workingSetCount: number;
+  consecutiveSessionsMet: boolean;
 }
 
 export const PROGRESSION_INCREMENT_KG = 2.5;
@@ -41,83 +45,114 @@ export interface ProgressionStateMap {
 }
 
 /**
- * Evaluates whether an exercise qualifies for an explicit "+2.5 kg" next-session suggestion.
- * Rules:
+ * Computes an ACSM-aligned proportional load increment (~2-10% rounded to practical increments):
+ * smaller increments for light/isolation lifts and upper-body dumbbells, standard 2.5 kg for heavier compounds.
+ * Reference: ACSM Progression Models in Resistance Training (2009, doi:10.1249/MSS.0b013e3181915670).
+ */
+export function computeProgressionIncrementKg(
+  currentWeight: number,
+  equipment?: string
+): number {
+  if (!Number.isFinite(currentWeight) || currentWeight <= 0) return 0;
+  const eq = (equipment || '').toLowerCase();
+  const isLightOrIsolation =
+    currentWeight < 40 || eq.includes('dumbbell') || eq.includes('cable') || eq.includes('machine');
+  const candidate = isLightOrIsolation ? 1.25 : 2.5;
+  // Cap relative jump to <= 10% (unless weight is very light, e.g. < 12.5 kg -> 1 kg)
+  if (currentWeight < 12.5) {
+    return 1;
+  }
+  if (candidate / currentWeight > 0.1) {
+    return 1.25;
+  }
+  return candidate;
+}
+
+/**
+ * Evaluates whether an exercise qualifies for next-session progression (ACSM 2009):
  * - Excludes warm-up sets (`isWarmup === true`).
- * - Requires at least 1 working set.
- * - ALL working sets must be completed (`done === true`), error-free, and hit >= `targetReps`
- *   (the top of the exercise's prescribed rep target).
- * - For non-bodyweight exercises, working weights must be > 0.
- * - Never mutates inputs or targets; caller decides when user taps Accept or Dismiss.
+ * - Requires at least 1 completed, error-free working set meeting `targetReps`.
+ * - When `previousSessionSets` is provided, requires a qualifying prior session (2-consecutive-session check)
+ *   before suggesting a load increase.
+ * - Uses ~2-10% proportional weight increments (`computeProgressionIncrementKg`), or rep progression when bodyweight (0 kg).
  */
 export function evaluateProgressionSuggestion(params: {
   rows: readonly ProgressionRowLike[];
   targetReps: number;
   allowZeroWeight?: boolean;
+  previousSessionSets?: readonly { weight?: number; reps?: number; isWarmup?: boolean }[];
+  equipment?: string;
 }): ProgressionEvaluation {
   const targetReps = Math.max(1, Math.round(params.targetReps));
   const workingRows = params.rows.filter((r) => !r.isWarmup);
 
+  const ineligible = (consecutiveSessionsMet: boolean): ProgressionEvaluation => ({
+    eligible: false,
+    mode: null,
+    currentWeight: null,
+    suggestedWeight: null,
+    suggestedReps: null,
+    incrementKg: 0,
+    targetReps,
+    workingSetCount: workingRows.length,
+    consecutiveSessionsMet,
+  });
+
   if (workingRows.length === 0) {
-    return {
-      eligible: false,
-      currentWeight: null,
-      suggestedWeight: null,
-      targetReps,
-      workingSetCount: 0,
-    };
+    return ineligible(false);
   }
 
   for (const row of workingRows) {
-    if (!row.done || row.errorMsg) {
-      return {
-        eligible: false,
-        currentWeight: null,
-        suggestedWeight: null,
-        targetReps,
-        workingSetCount: workingRows.length,
-      };
-    }
+    if (!row.done || row.errorMsg) return ineligible(false);
     const reps = parseValidSetReps(row.reps);
-    if (reps === null || reps < targetReps) {
-      return {
-        eligible: false,
-        currentWeight: null,
-        suggestedWeight: null,
-        targetReps,
-        workingSetCount: workingRows.length,
-      };
-    }
-    if (!Number.isFinite(row.weight) || row.weight < 0) {
-      return {
-        eligible: false,
-        currentWeight: null,
-        suggestedWeight: null,
-        targetReps,
-        workingSetCount: workingRows.length,
-      };
-    }
-    if (!params.allowZeroWeight && row.weight <= 0) {
-      return {
-        eligible: false,
-        currentWeight: null,
-        suggestedWeight: null,
-        targetReps,
-        workingSetCount: workingRows.length,
-      };
+    if (reps === null || reps < targetReps) return ineligible(false);
+    if (!Number.isFinite(row.weight) || row.weight < 0) return ineligible(false);
+    if (!params.allowZeroWeight && row.weight <= 0) return ineligible(false);
+  }
+
+  // ACSM 2-consecutive-session rule when prior session history is supplied
+  let consecutiveSessionsMet = true;
+  if (params.previousSessionSets !== undefined) {
+    const priorWorking = filterValidLoggedSets(params.previousSessionSets);
+    const priorQualified =
+      priorWorking.length > 0 &&
+      priorWorking.every((s) => (parseValidSetReps(s.reps) ?? 0) >= targetReps);
+    consecutiveSessionsMet = priorQualified;
+    if (!priorQualified) {
+      return ineligible(false);
     }
   }
 
   const maxWorkingWeight = Math.max(...workingRows.map((r) => r.weight));
   const currentWeight = Math.round(maxWorkingWeight * 100) / 100;
-  const suggestedWeight = Math.round((currentWeight + PROGRESSION_INCREMENT_KG) * 100) / 100;
+
+  if (currentWeight === 0 && params.allowZeroWeight) {
+    return {
+      eligible: true,
+      mode: 'reps',
+      currentWeight: 0,
+      suggestedWeight: 0,
+      suggestedReps: targetReps + 2,
+      incrementKg: 0,
+      targetReps,
+      workingSetCount: workingRows.length,
+      consecutiveSessionsMet,
+    };
+  }
+
+  const incrementKg = computeProgressionIncrementKg(currentWeight, params.equipment);
+  const suggestedWeight = Math.round((currentWeight + incrementKg) * 100) / 100;
 
   return {
     eligible: true,
+    mode: 'weight',
     currentWeight,
     suggestedWeight,
+    suggestedReps: targetReps,
+    incrementKg,
     targetReps,
     workingSetCount: workingRows.length,
+    consecutiveSessionsMet,
   };
 }
 
@@ -301,7 +336,7 @@ export function computeWeeklyInsight(params: {
   let benchTrend: BenchPerformanceTrend | null = null;
   const candidateExercises: Array<{ id: string; label: string }> = [
     { id: 'bench-press', label: 'Barbell Bench Press' },
-    { id: 'db-bench-press', label: 'DB Bench Press' },
+    { id: 'incline-db-press', label: 'Incline DB Press' },
   ];
 
   const windows: Array<{ spanDays: number; label: string }> = [

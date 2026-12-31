@@ -197,12 +197,12 @@ export function buildRecoveryScoreSource(params: {
       : PROTEIN_GRAMS_PER_KG;
   const proteinTarget = computeProteinTargetGrams(params.bodyWeightKg, effectiveRatio);
 
-  const formula = `Weighted average of sleep (30%, target 8h, capped at 120%), protein (30%, target ${proteinTarget} g at ${effectiveRatio} g/kg, capped at 120%), and time since last workout (40%, full at 72h). Requires at least 2 logged signals.`;
+  const formula = `Estimate combining sleep logged (30%, CDC/NSF 7–9 h range, 8h benchmark, capped at 100%), protein intake vs target (30%, target ${proteinTarget} g at ${effectiveRatio} g/kg, capped at 100%), and time since last workout (40%, full at 72h). Requires at least 2 logged signals.`;
 
   if (params.recoveryScore === null) {
     return {
       kind: 'recovery',
-      title: 'Recovery score',
+      title: 'Recovery estimate',
       valueDisplay: 'No data',
       subtitle: 'Log at least 2 of weight, sleep, and protein to calculate.',
       formula,

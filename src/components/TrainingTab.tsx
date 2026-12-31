@@ -253,12 +253,15 @@ function isZeroWeightAllowed(exercise: Exercise): boolean {
   );
 }
 
-function getDefaultTargetReps(exercise: Exercise): number {
+function getDefaultTargetReps(
+  exercise: Exercise,
+  fitnessGoal?: 'build_muscle' | 'lose_fat' | 'strength'
+): number {
+  if (exercise.category === 'Warmup') return 10;
   const eq = exercise.equipment.toLowerCase();
   const isCompoundUpper = [
     'bench-press',
     'incline-db-press',
-    'db-bench-press',
     'barbell-rows',
     'overhead-press',
     'close-grip-bench',
@@ -271,14 +274,19 @@ function getDefaultTargetReps(exercise: Exercise): number {
     'rdl',
     'hack-squat',
     'bulgarian-split-squat',
-    'goblet-squat',
   ].includes(exercise.id);
 
-  if (exercise.id === 'weighted-pullups' || exercise.id === 'dips' || exercise.id === 'hanging-leg-raises') {
-    return exercise.type === 'Mechanical Tension' ? 8 : 12;
-  }
   if (exercise.id === 'weighted-plank') {
     return 45;
+  }
+  if (fitnessGoal === 'strength') {
+    if (isCompoundLower || isCompoundUpper) return 5;
+    if (exercise.id === 'weighted-pullups' || exercise.id === 'dips') return 6;
+    if (eq === 'bodyweight' || eq.includes('band')) return 10;
+    return 8;
+  }
+  if (exercise.id === 'weighted-pullups' || exercise.id === 'dips' || exercise.id === 'hanging-leg-raises') {
+    return exercise.type === 'Mechanical Tension' ? 8 : 12;
   }
   if (eq === 'bodyweight' || eq.includes('band')) {
     return exercise.type === 'Mechanical Tension' ? 10 : 15;
@@ -301,6 +309,15 @@ function getDefaultTargetReps(exercise: Exercise): number {
     return 10;
   }
   return exercise.type === 'Mechanical Tension' ? 8 : 12;
+}
+
+const WARMUP_RAMP_PERCENTS = [0.4, 0.6, 0.8] as const;
+
+function computeWarmupRampWeight(workingWeightKg: number, warmupIdx: number, isBarbell: boolean): number {
+  const pct = WARMUP_RAMP_PERCENTS[Math.min(warmupIdx, WARMUP_RAMP_PERCENTS.length - 1)];
+  const rounded = Math.round((workingWeightKg * pct) / 2.5) * 2.5;
+  const floor = isBarbell ? 20 : 2.5;
+  return Math.max(floor, rounded);
 }
 
 function isBarbellExercise(exercise: Exercise): boolean {
@@ -1013,7 +1030,7 @@ export const TrainingTab: React.FC = () => {
 
           const loggedEx = currentSession?.exercises.find((e) => e.exerciseId === ex.id);
           const isWarmupEx = ex.category === 'Warmup';
-          const defaultReps = getDefaultTargetReps(ex);
+          const defaultReps = getDefaultTargetReps(ex, settings?.fitnessGoal);
           const defaultCount = isWarmupEx ? 2 : 3;
           const rowCount = Math.max(defaultCount, prevSets.length, loggedEx?.sets.length ?? 0);
           const rows: SetRow[] = [];
@@ -1029,7 +1046,7 @@ export const TrainingTab: React.FC = () => {
                 repsInput: String(doneSet.reps),
                 prevWeight: prevSet?.weight,
                 prevReps: prevSet?.reps,
-                isWarmup: isWarmupEx,
+                isWarmup: Boolean(doneSet.isWarmup || isWarmupEx),
                 done: true,
                 rpe: normalizeRpe(doneSet.rpe),
               });
@@ -1071,7 +1088,7 @@ export const TrainingTab: React.FC = () => {
     return () => {
       mounted = false;
     };
-  }, [dayExercises, lastPerfMap, currentSession, readinessScore, isDeloadRequired, activeDay, getWorkoutTypeForDay]);
+  }, [dayExercises, lastPerfMap, currentSession, readinessScore, isDeloadRequired, activeDay, getWorkoutTypeForDay, settings?.fitnessGoal]);
 
   const getExerciseRest = (exerciseId: string): number => {
     if (restPrefs[exerciseId]) return restPrefs[exerciseId];
@@ -1096,7 +1113,7 @@ export const TrainingTab: React.FC = () => {
   const syncExerciseRowsToSession = useCallback(
     (exerciseId: string, updatedRows: SetRow[]) => {
       const exerciseObj = getExerciseById(exerciseId, allExercises);
-      const defaultReps = exerciseObj ? getDefaultTargetReps(exerciseObj) : 8;
+      const defaultReps = exerciseObj ? getDefaultTargetReps(exerciseObj, settings?.fitnessGoal) : 8;
       const target = targets[exerciseId] || { weight: 0, reps: defaultReps, lastRotated: Date.now() };
       const selectedTempo = getExerciseTempo(exerciseId, settings?.tempoSignature);
       const completedSets: SetLog[] = updatedRows
@@ -1112,6 +1129,7 @@ export const TrainingTab: React.FC = () => {
           velocityState: r.reps >= target.reps ? 'Low' : 'High',
           timestamp: Date.now(),
           rpe: normalizeRpe(r.rpe),
+          ...(r.isWarmup ? { isWarmup: true } : {}),
         }));
 
       const noteDraft = sanitizeNote(exerciseNotesMap[exerciseId], EXERCISE_NOTE_MAX_LENGTH);
@@ -1181,6 +1199,7 @@ export const TrainingTab: React.FC = () => {
       getWorkoutTypeForDay,
       readinessScore,
       settings?.tempoSignature,
+      settings?.fitnessGoal,
       tempoMap,
       allExercises,
       exerciseNotesMap,
@@ -1600,7 +1619,7 @@ export const TrainingTab: React.FC = () => {
     haptics.light();
     setHasInProgressEdits(true);
     const exerciseObj = getExerciseById(exerciseId, allExercises);
-    const defaultReps = exerciseObj ? getDefaultTargetReps(exerciseObj) : 8;
+    const defaultReps = exerciseObj ? getDefaultTargetReps(exerciseObj, settings?.fitnessGoal) : 8;
     const prevList = lastPerfMap[exerciseId] || [];
     const current = setRows[exerciseId] || [];
     const prevForNewIdx = prevList[current.length];
@@ -1633,12 +1652,17 @@ export const TrainingTab: React.FC = () => {
   const handleToggleWarmup = (exerciseId: string, rowIdx: number) => {
     haptics.light();
     setHasInProgressEdits(true);
-    setSetRows(prev => ({
+    const current = setRows[exerciseId] || [];
+    const nextRows = current.map((r, i) =>
+      i === rowIdx ? { ...r, isWarmup: !r.isWarmup } : r
+    );
+    setSetRows((prev) => ({
       ...prev,
-      [exerciseId]: (prev[exerciseId] || []).map((r, i) =>
-        i === rowIdx ? { ...r, isWarmup: !r.isWarmup } : r
-      ),
+      [exerciseId]: nextRows,
     }));
+    if (nextRows[rowIdx]?.done) {
+      syncExerciseRowsToSession(exerciseId, nextRows);
+    }
     setRowMenuKey(null);
   };
 
@@ -1713,7 +1737,9 @@ export const TrainingTab: React.FC = () => {
         totalCount += 1;
         if (r.done) {
           doneCount += 1;
-          volume += r.weight * r.reps;
+          if (!r.isWarmup) {
+            volume += r.weight * r.reps;
+          }
         } else if (!firstLoc) {
           firstLoc = { exerciseId: ex.id, rowIdx: idx };
         }
@@ -1790,7 +1816,8 @@ export const TrainingTab: React.FC = () => {
   const handleAcceptProgression = async (
     exercise: Exercise,
     suggestedWeight: number,
-    targetReps: number
+    targetReps: number,
+    mode: 'weight' | 'reps' = 'weight'
   ) => {
     const sessionKey = currentSession?.id || currentSplitKey;
     try {
@@ -1803,6 +1830,7 @@ export const TrainingTab: React.FC = () => {
           lastRotated: prev[exercise.id]?.lastRotated || Date.now(),
         },
       }));
+      const acceptedMarker = mode === 'reps' ? -targetReps : suggestedWeight;
       setProgressionState((prev) => {
         const currentBucket = prev[sessionKey] || {};
         const next: ProgressionStateMap = {
@@ -1811,7 +1839,7 @@ export const TrainingTab: React.FC = () => {
             ...currentBucket,
             accepted: {
               ...(currentBucket.accepted || {}),
-              [exercise.id]: suggestedWeight,
+              [exercise.id]: acceptedMarker,
             },
           },
         };
@@ -1819,7 +1847,12 @@ export const TrainingTab: React.FC = () => {
         return next;
       });
       haptics.success();
-      showToast(`Next session target set to ${suggestedWeight} kg`, 'success');
+      showToast(
+        mode === 'reps'
+          ? `Next session rep target set to ${targetReps} reps`
+          : `Next session target set to ${suggestedWeight} kg`,
+        'success'
+      );
     } catch {
       showToast('Could not save next-session target.', 'error');
     }
@@ -2758,6 +2791,58 @@ export const TrainingTab: React.FC = () => {
                           </div>
                         );
                       })()}
+                      {exercise.category === 'Warmup' ? (
+                        <p className="py-1.5 text-[0.75rem] text-[#B5B5B5]">
+                          General warm-up (~5–10 min) before heavy lifts · excluded from working volume
+                        </p>
+                      ) : rows.some((r) => r.isWarmup) ? (
+                        (() => {
+                          const refWeight =
+                            targets[exercise.id]?.weight ||
+                            rows.find((r) => !r.isWarmup && (r.prevWeight ?? 0) > 0)?.prevWeight ||
+                            rows.find((r) => !r.isWarmup && r.weight > 0)?.weight ||
+                            0;
+                          const warmupIndices = rows
+                            .map((r, i) => (r.isWarmup ? i : -1))
+                            .filter((i) => i >= 0);
+                          return (
+                            <div className="py-1.5 flex flex-wrap items-center justify-between gap-2 text-[0.75rem] text-[#B5B5B5]">
+                              <span>Warm-up ramp est. (~40% / 60% / 80%) · excluded from volume</span>
+                              {refWeight > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    haptics.light();
+                                    const rampReps = [8, 5, 3];
+                                    const nextRows = rows.map((r, idx) => {
+                                      if (!r.isWarmup || r.done) return r;
+                                      const wOrder = warmupIndices.indexOf(idx);
+                                      const wKg = computeWarmupRampWeight(
+                                        refWeight,
+                                        wOrder,
+                                        isBarbellExercise(exercise)
+                                      );
+                                      const rEst = rampReps[Math.min(wOrder, rampReps.length - 1)];
+                                      return {
+                                        ...r,
+                                        weight: wKg,
+                                        reps: rEst,
+                                        weightInput: String(wKg),
+                                        repsInput: String(rEst),
+                                        errorMsg: undefined,
+                                      };
+                                    });
+                                    setSetRows((prev) => ({ ...prev, [exercise.id]: nextRows }));
+                                  }}
+                                  className="min-h-[32px] px-2.5 rounded-[8px] bg-[#0E0F10] border border-[#26282C] text-[#C87533] font-medium shrink-0"
+                                >
+                                  Apply ramp est.
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })()
+                      ) : null}
                       {/* Header row */}
                       <div className="flex items-center justify-between gap-2 py-1.5 text-[0.75rem] font-medium uppercase tracking-wider text-[#B5B5B5]">
                         <div className="flex items-center gap-2">
@@ -3075,43 +3160,56 @@ export const TrainingTab: React.FC = () => {
                         })}
                       </div>
 
-                      {/* Progression suggestion chip (+2.5 kg, explicit Accept / Dismiss) */}
+                      {/* Progression suggestion chip (ACSM 2-consecutive-session ~2-10%, explicit Accept / Dismiss) */}
                       {(() => {
                         const progSessionKey = currentSession?.id || currentSplitKey;
                         const progBucket = progressionState[progSessionKey];
                         if (progBucket?.dismissed?.[exercise.id]) return null;
 
-                        const acceptedWeight = progBucket?.accepted?.[exercise.id];
-                        if (typeof acceptedWeight === 'number' && acceptedWeight > 0) {
+                        const acceptedMarker = progBucket?.accepted?.[exercise.id];
+                        if (typeof acceptedMarker === 'number' && acceptedMarker !== 0) {
                           return (
                             <div className="mt-3 px-3 py-2.5 rounded-[12px] bg-[#0E0F10] border border-[#C87533]/50 flex items-center justify-between gap-2">
                               <span className="text-[0.8125rem] font-medium text-[#C87533]">
                                 Next session target saved
                               </span>
                               <span className="text-[0.8125rem] font-semibold text-[#F2F2F0] tabular-nums">
-                                {acceptedWeight} kg
+                                {acceptedMarker < 0
+                                  ? `${Math.abs(acceptedMarker)} reps`
+                                  : `${acceptedMarker} kg`}
                               </span>
                             </div>
                           );
                         }
 
-                        const prescribedReps = targets[exercise.id]?.reps ?? getDefaultTargetReps(exercise);
+                        const prescribedReps =
+                          targets[exercise.id]?.reps ??
+                          getDefaultTargetReps(exercise, settings?.fitnessGoal);
                         const evaluation = evaluateProgressionSuggestion({
                           rows,
                           targetReps: prescribedReps,
                           allowZeroWeight: isZeroWeightAllowed(exercise),
+                          previousSessionSets: lastPerfMap[exercise.id] ?? [],
+                          equipment: exercise.equipment,
                         });
-                        if (!evaluation.eligible || evaluation.suggestedWeight === null) return null;
+                        if (!evaluation.eligible || evaluation.mode === null) return null;
+                        if (evaluation.mode === 'weight' && evaluation.suggestedWeight === null) return null;
+                        if (evaluation.mode === 'reps' && evaluation.suggestedReps === null) return null;
 
+                        const isRepsMode = evaluation.mode === 'reps';
                         return (
                           <div className="mt-3 p-3 rounded-[12px] bg-[#0E0F10] border border-[#C87533] flex flex-col gap-2">
                             <div className="flex items-center justify-between gap-2">
                               <div className="min-w-0">
                                 <span className="text-[0.8125rem] font-semibold text-[#F2F2F0] block">
-                                  Next session: +2.5 kg
+                                  {isRepsMode
+                                    ? 'Next session: +2 reps'
+                                    : `Next session: +${evaluation.incrementKg} kg (ACSM ~2–10%)`}
                                 </span>
                                 <span className="text-[0.75rem] text-[#B5B5B5] tabular-nums">
-                                  All {evaluation.workingSetCount} working sets hit {evaluation.targetReps}+ reps · Target {evaluation.suggestedWeight} kg
+                                  {isRepsMode
+                                    ? `2 consecutive sessions hit ${evaluation.targetReps}+ reps · Target ${evaluation.suggestedReps} reps`
+                                    : `2 consecutive sessions hit ${evaluation.targetReps}+ reps on all ${evaluation.workingSetCount} working sets · Target ${evaluation.suggestedWeight} kg`}
                                 </span>
                               </div>
                             </div>
@@ -3121,8 +3219,9 @@ export const TrainingTab: React.FC = () => {
                                 onClick={() =>
                                   handleAcceptProgression(
                                     exercise,
-                                    evaluation.suggestedWeight!,
-                                    evaluation.targetReps
+                                    isRepsMode ? 0 : evaluation.suggestedWeight!,
+                                    isRepsMode ? evaluation.suggestedReps! : evaluation.targetReps,
+                                    evaluation.mode!
                                   )
                                 }
                                 className="min-h-[44px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.8125rem] font-semibold flex items-center justify-center gap-1.5"

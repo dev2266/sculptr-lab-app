@@ -8,63 +8,82 @@ export interface QuickAddFoodChip {
   carbs?: number;
   fat?: number;
   fibre?: number;
+  isEstimate?: boolean;
 }
 
 /**
- * Typical reference values for fast food-form prefill.
+ * Reference serving values for fast food-form prefill (USDA FoodData Central / IFCT, Atwater 4/4/9 consistent).
  * Tapping a chip ONLY populates editable form fields — it never saves immediately.
  */
 export const QUICK_ADD_TYPICAL_FOODS: readonly QuickAddFoodChip[] = [
   {
     id: 'whey-30g',
     label: 'Whey 30g',
-    name: 'Whey',
+    name: 'Whey (1 scoop)',
     qty: '30g',
     protein: 24,
     calories: 120,
+    carbs: 2.5,
+    fat: 1.5,
+    fibre: 0,
+    isEstimate: true,
   },
   {
     id: 'egg-1',
-    label: 'Egg 1',
-    name: 'Egg',
+    label: 'Egg (1 large, ~50g)',
+    name: 'Whole Egg (~50g)',
     qty: '1 piece',
-    protein: 6,
+    protein: 6.3,
     calories: 70,
+    carbs: 0.4,
+    fat: 4.8,
+    fibre: 0,
   },
   {
     id: 'chicken-100g',
-    label: 'Chicken 100g',
-    name: 'Chicken',
+    label: 'Chicken 100g cooked',
+    name: 'Chicken Breast (cooked)',
     qty: '100g',
     protein: 31,
-    calories: 165,
+    calories: 156,
+    carbs: 0,
+    fat: 3.6,
+    fibre: 0,
   },
   {
     id: 'rice-100g-cooked',
     label: 'Rice 100g cooked',
-    name: 'Rice (cooked)',
+    name: 'White Rice (cooked)',
     qty: '100g',
     protein: 2.7,
-    calories: 130,
+    calories: 126,
     carbs: 28,
+    fat: 0.3,
+    fibre: 0.4,
   },
   {
     id: 'dal-100g',
-    label: 'Dal 100g',
-    name: 'Dal',
+    label: 'Dal 100g cooked (est.)',
+    name: 'Dal / Lentils (cooked)',
     qty: '100g',
     protein: 9,
-    calories: 116,
+    calories: 120,
     carbs: 20,
+    fat: 0.4,
+    fibre: 7.9,
+    isEstimate: true,
   },
   {
     id: 'paneer-100g',
-    label: 'Paneer 100g',
-    name: 'Paneer',
+    label: 'Paneer 100g (est.)',
+    name: 'Paneer (full-fat)',
     qty: '100g',
     protein: 18,
-    calories: 265,
-    fat: 20,
+    calories: 273,
+    carbs: 3,
+    fat: 21,
+    fibre: 0,
+    isEstimate: true,
   },
 ];
 

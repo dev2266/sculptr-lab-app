@@ -29,6 +29,7 @@ export interface ExercisePB {
 export interface ExerciseStats {
   totalVolume: number;
   maxWeight: number;
+  maxReps: number;
   totalSets: number;
   totalReps: number;
   est1RM: number;
@@ -64,6 +65,7 @@ export function deriveAllExerciseStatsFromWorkouts(
     {
       totalVolume: number;
       maxWeight: number;
+      maxReps: number;
       bestRepsAtMaxWeight: number;
       totalSets: number;
       totalReps: number;
@@ -82,6 +84,7 @@ export function deriveAllExerciseStatsFromWorkouts(
         acc[exLog.exerciseId] = {
           totalVolume: 0,
           maxWeight: 0,
+          maxReps: 0,
           bestRepsAtMaxWeight: 0,
           totalSets: 0,
           totalReps: 0,
@@ -97,6 +100,9 @@ export function deriveAllExerciseStatsFromWorkouts(
         bucket.totalVolume += w * r;
         bucket.totalSets += 1;
         bucket.totalReps += r;
+        if (r > bucket.maxReps) {
+          bucket.maxReps = r;
+        }
 
         if (w > bucket.maxWeight || (w === bucket.maxWeight && r > bucket.bestRepsAtMaxWeight)) {
           bucket.maxWeight = w;
@@ -119,6 +125,7 @@ export function deriveAllExerciseStatsFromWorkouts(
     out[exerciseId] = {
       totalVolume: Math.round(b.totalVolume),
       maxWeight: b.maxWeight,
+      maxReps: b.maxReps,
       totalSets: b.totalSets,
       totalReps: b.totalReps,
       est1RM: b.max1RM,
@@ -138,6 +145,7 @@ export function deriveExerciseStatsFromWorkouts(
     all[exerciseId] || {
       totalVolume: 0,
       maxWeight: 0,
+      maxReps: 0,
       totalSets: 0,
       totalReps: 0,
       est1RM: 0,
@@ -227,49 +235,66 @@ export function deriveGlobalVaultStats(workouts: WorkoutLog[]): GlobalVaultStats
   };
 }
 
+/**
+ * Converts a workout date string into a local YYYY-MM-DD key safely without UTC date-shift or DST drift.
+ */
+export function parseWorkoutDateKey(dateStr: string): string | null {
+  const trimmed = (dateStr || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const d = new Date(trimmed);
+  if (Number.isNaN(d.getTime())) return null;
+  return toLocalDateKey(d);
+}
+
+/**
+ * Computes active workout streak in local calendar days.
+ * - Multiple workouts on the same calendar day count once.
+ * - Planned or logged rest days (and today prior to workout completion) preserve streak without incrementing it.
+ * - Immune to UTC YYYY-MM-DD off-by-one shifts and DST 23h/25h days.
+ */
 export function computeTrainingStreak(
   workouts: WorkoutLog[],
   loggedRestDays: string[],
-  activePlan: SplitPlan
+  activePlan: SplitPlan,
+  nowDate: Date = new Date()
 ): number {
   if (workouts.length === 0) return 0;
 
-  const todayMidnight = new Date();
-  todayMidnight.setHours(0, 0, 0, 0);
+  const workoutDateKeys = new Set<string>();
+  for (const w of workouts) {
+    const key = parseWorkoutDateKey(w.date);
+    if (key) workoutDateKeys.add(key);
+  }
+  if (workoutDateKeys.size === 0) return 0;
 
-  const workoutDates = new Set(
-    workouts.map((w) => {
-      const d = new Date(w.date);
-      d.setHours(0, 0, 0, 0);
-      return d.getTime();
-    })
-  );
-  const earliestWorkoutMs = Math.min(...Array.from(workoutDates));
+  const sortedKeys = Array.from(workoutDateKeys).sort();
+  const earliestWorkoutKey = sortedKeys[0];
+  const todayKey = toLocalDateKey(nowDate);
   const loggedRestSet = new Set(loggedRestDays);
 
   let streak = 0;
-  const checkDate = new Date(todayMidnight);
+  const checkDate = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
   for (let step = 0; step < 365; step++) {
-    const ms = checkDate.getTime();
     const dateKey = toLocalDateKey(checkDate);
+    if (dateKey < earliestWorkoutKey) {
+      break;
+    }
+
     const splitDay = SPLIT_DAYS[(checkDate.getDay() + 6) % 7] || 'Day 1';
     const isRestDay = loggedRestSet.has(dateKey) || isEffectiveRestDay(activePlan, splitDay);
 
-    if (workoutDates.has(ms)) {
+    if (workoutDateKeys.has(dateKey)) {
       streak++;
-    } else if (isRestDay || ms === todayMidnight.getTime()) {
+    } else if (isRestDay || dateKey === todayKey) {
       // Planned or logged rest days (and today before workout completes) preserve active streaks.
     } else {
       break;
     }
 
-    if (ms <= earliestWorkoutMs && !workoutDates.has(ms)) {
+    if (dateKey === earliestWorkoutKey) {
       break;
     }
     checkDate.setDate(checkDate.getDate() - 1);
-    if (checkDate.getTime() < earliestWorkoutMs) {
-      break;
-    }
   }
   return streak;
 }

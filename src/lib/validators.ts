@@ -47,6 +47,7 @@ export function sanitizeWorkoutLog(workout: WorkoutLog): WorkoutLog {
     sets: (ex.sets || []).map((s) => ({
       ...s,
       rpe: normalizeRpe(s.rpe),
+      ...(s.isWarmup ? { isWarmup: true } : {}),
     })),
   }));
 

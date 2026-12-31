@@ -13,6 +13,13 @@ import { BodyMeasurementEntry, MeasurementSite } from '../types';
 import { dbService } from '../lib/db';
 import { toLocalDateKey } from '../lib/splitTemplates';
 import { MEASUREMENT_SITES, validateMeasurementInput } from '../lib/validators';
+import {
+  computeBMI,
+  convertCmToInches,
+  convertInchesToCm,
+  getAdultBMICategory,
+} from '../lib/calculations';
+import { useSettings } from '../contexts/SettingsContext';
 import { cn } from '../lib/utils';
 import { haptics } from '../lib/haptics';
 import { useToast } from '../contexts/ToastContext';
@@ -22,9 +29,15 @@ import { ScrollFadeStrip } from './ScrollFadeStrip';
 
 export const BodyMeasurementsSection: React.FC = () => {
   const { showToast } = useToast();
+  const { settings, updateSettings } = useSettings();
   const todayKey = toLocalDateKey(new Date());
 
   const [entries, setEntries] = useState<BodyMeasurementEntry[]>([]);
+  const [unit, setUnit] = useState<'cm' | 'in'>('cm');
+  const [heightInput, setHeightInput] = useState<string>(() =>
+    typeof settings?.heightCm === 'number' && settings.heightCm > 0 ? String(settings.heightCm) : ''
+  );
+  const [latestWeightKg, setLatestWeightKg] = useState<number | null>(null);
   const [dateInput, setDateInput] = useState(todayKey);
   const [values, setValues] = useState<Record<MeasurementSite, string>>({
     waist: '',
@@ -43,12 +56,30 @@ export const BodyMeasurementsSection: React.FC = () => {
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
 
   const loadMeasurements = async () => {
-    const list = await dbService.getBodyMeasurements();
+    const [list, recovery] = await Promise.all([
+      dbService.getBodyMeasurements(),
+      dbService.getRecovery(toLocalDateKey(new Date())),
+    ]);
     setEntries(list);
     if (list.length > 0) {
       setSaveState((prev) => (prev === 'idle' ? 'saved' : prev));
     }
+    const w =
+      recovery && Number.isFinite(recovery.bodyWeightKg) && recovery.bodyWeightKg > 0
+        ? recovery.bodyWeightKg
+        : typeof settings?.bodyWeightKg === 'number' && settings.bodyWeightKg > 0
+        ? settings.bodyWeightKg
+        : null;
+    setLatestWeightKg(w);
   };
+
+  useEffect(() => {
+    if (typeof settings?.heightCm === 'number' && settings.heightCm > 0) {
+      setHeightInput(
+        unit === 'cm' ? String(settings.heightCm) : String(convertCmToInches(settings.heightCm))
+      );
+    }
+  }, [settings?.heightCm, unit]);
 
   useEffect(() => {
     loadMeasurements();
@@ -57,7 +88,45 @@ export const BodyMeasurementsSection: React.FC = () => {
     };
     window.addEventListener('sculptr-data-changed', handleSync);
     return () => window.removeEventListener('sculptr-data-changed', handleSync);
-  }, []);
+  }, [settings?.bodyWeightKg]);
+
+  const handleUnitToggle = (nextUnit: 'cm' | 'in') => {
+    if (nextUnit === unit) return;
+    haptics.light();
+    setValues((prev) => {
+      const converted = { ...prev };
+      for (const site of MEASUREMENT_SITES) {
+        const num = parseFloat(prev[site.key]);
+        if (Number.isFinite(num) && num > 0) {
+          converted[site.key] =
+            nextUnit === 'in' ? String(convertCmToInches(num)) : String(convertInchesToCm(num));
+        }
+      }
+      return converted;
+    });
+    const hNum = parseFloat(heightInput);
+    if (Number.isFinite(hNum) && hNum > 0) {
+      setHeightInput(
+        nextUnit === 'in' ? String(convertCmToInches(hNum)) : String(convertInchesToCm(hNum))
+      );
+    }
+    setUnit(nextUnit);
+    setFormError(null);
+    setFieldErrors({});
+  };
+
+  const handleHeightBlur = async () => {
+    const trimmed = heightInput.trim();
+    if (!trimmed) return;
+    const rawNum = parseFloat(trimmed);
+    if (!Number.isFinite(rawNum) || rawNum <= 0) return;
+    const cm = unit === 'in' ? convertInchesToCm(rawNum) : Math.round(rawNum * 10) / 10;
+    if (cm < 100 || cm > 250) {
+      showToast('Height must be between 100 and 250 cm (39.4–98.4 in).', 'error');
+      return;
+    }
+    await updateSettings({ heightCm: cm });
+  };
 
   const resetForm = () => {
     setDateInput(toLocalDateKey(new Date()));
@@ -67,17 +136,26 @@ export const BodyMeasurementsSection: React.FC = () => {
     setFieldErrors({});
   };
 
+  const toCmInputString = (raw: string): string => {
+    const trimmed = raw.trim();
+    if (trimmed === '') return '';
+    if (unit === 'cm') return trimmed;
+    const num = Number(trimmed);
+    if (!Number.isFinite(num)) return trimmed;
+    return String(convertInchesToCm(num));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const currentTodayKey = toLocalDateKey(new Date());
     const result = validateMeasurementInput(
       {
         date: dateInput,
-        waist: values.waist,
-        chest: values.chest,
-        arms: values.arms,
-        thighs: values.thighs,
-        neck: values.neck,
+        waist: toCmInputString(values.waist),
+        chest: toCmInputString(values.chest),
+        arms: toCmInputString(values.arms),
+        thighs: toCmInputString(values.thighs),
+        neck: toCmInputString(values.neck),
       },
       currentTodayKey
     );
@@ -114,12 +192,16 @@ export const BodyMeasurementsSection: React.FC = () => {
     haptics.light();
     setEditingEntry(entry);
     setDateInput(entry.date);
+    const fmt = (cmVal?: number) => {
+      if (typeof cmVal !== 'number') return '';
+      return unit === 'in' ? String(convertCmToInches(cmVal)) : String(cmVal);
+    };
     setValues({
-      waist: typeof entry.waist === 'number' ? String(entry.waist) : '',
-      chest: typeof entry.chest === 'number' ? String(entry.chest) : '',
-      arms: typeof entry.arms === 'number' ? String(entry.arms) : '',
-      thighs: typeof entry.thighs === 'number' ? String(entry.thighs) : '',
-      neck: typeof entry.neck === 'number' ? String(entry.neck) : '',
+      waist: fmt(entry.waist),
+      chest: fmt(entry.chest),
+      arms: fmt(entry.arms),
+      thighs: fmt(entry.thighs),
+      neck: fmt(entry.neck),
     });
     setFormError(null);
     setFieldErrors({});
@@ -138,20 +220,51 @@ export const BodyMeasurementsSection: React.FC = () => {
 
   const selectedSiteMeta = MEASUREMENT_SITES.find((s) => s.key === selectedSite) || MEASUREMENT_SITES[0];
 
+  const sortedEntriesChrono = useMemo(() => {
+    return [...entries].sort((a, b) => {
+      const cmp = a.date.localeCompare(b.date);
+      return cmp !== 0 ? cmp : (a.timestamp || 0) - (b.timestamp || 0);
+    });
+  }, [entries]);
+
+  const prevSiteValuesById = useMemo(() => {
+    const map: Record<string, Partial<Record<MeasurementSite, number>>> = {};
+    const lastSeen: Partial<Record<MeasurementSite, number>> = {};
+    for (const entry of sortedEntriesChrono) {
+      map[entry.id] = {};
+      for (const site of MEASUREMENT_SITES) {
+        const val = entry[site.key];
+        if (typeof val === 'number') {
+          if (typeof lastSeen[site.key] === 'number') {
+            map[entry.id][site.key] = Math.round((val - (lastSeen[site.key] as number)) * 10) / 10;
+          }
+          lastSeen[site.key] = val;
+        }
+      }
+    }
+    return map;
+  }, [sortedEntriesChrono]);
+
   const chartData = useMemo(() => {
-    return [...entries]
+    return sortedEntriesChrono
       .filter((entry) => typeof entry[selectedSite] === 'number' && Number.isFinite(entry[selectedSite]))
-      .sort((a, b) => {
-        const cmp = a.date.localeCompare(b.date);
-        return cmp !== 0 ? cmp : (a.timestamp || 0) - (b.timestamp || 0);
-      })
       .map((entry) => ({
         id: entry.id,
         date: entry.date,
         shortDate: entry.date.slice(5),
         value: entry[selectedSite] as number,
       }));
-  }, [entries, selectedSite]);
+  }, [sortedEntriesChrono, selectedSite]);
+
+  const parsedHeightCm = useMemo(() => {
+    const num = parseFloat(heightInput);
+    if (!Number.isFinite(num) || num <= 0) return settings?.heightCm ?? null;
+    const cm = unit === 'in' ? convertInchesToCm(num) : num;
+    return cm >= 100 && cm <= 250 ? cm : settings?.heightCm ?? null;
+  }, [heightInput, unit, settings?.heightCm]);
+
+  const bmiValue = computeBMI(latestWeightKg, parsedHeightCm);
+  const bmiCategory = bmiValue !== null ? getAdultBMICategory(bmiValue) : null;
 
   return (
     <section className="w-full rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex flex-col gap-3">
@@ -161,28 +274,75 @@ export const BodyMeasurementsSection: React.FC = () => {
             <Ruler size={18} className="text-[#C87533]" />
             Body measurements
           </h2>
-          <p className="text-[0.75rem] text-[#B5B5B5] mt-0.5">Track circumference in centimetres (cm)</p>
+          <p className="text-[0.75rem] text-[#B5B5B5] mt-0.5">
+            Track circumference ({unit === 'cm' ? 'centimetres' : 'inches → saved as cm'})
+          </p>
         </div>
-        <span
-          role="status"
-          aria-live="polite"
-          className={cn(
-            'h-[28px] px-2.5 rounded-full border text-[0.75rem] font-medium inline-flex items-center shrink-0 tabular-nums',
-            saveState === 'unsaved' || saveState === 'saving' || saveState === 'error'
-              ? 'bg-[#0E0F10] border-[#C87533] text-[#C87533]'
-              : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5]'
-          )}
-        >
-          {saveState === 'saving'
-            ? 'Saving…'
-            : saveState === 'unsaved'
-            ? 'Unsaved changes'
-            : saveState === 'error'
-            ? 'Save failed'
-            : lastSavedAt
-            ? `Saved · ${lastSavedAt}`
-            : 'Saved'}
-        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="inline-flex rounded-full bg-[#0E0F10] border border-[#26282C] p-0.5" role="group" aria-label="Measurement unit">
+            {(['cm', 'in'] as const).map((u) => (
+              <button
+                key={u}
+                type="button"
+                aria-pressed={unit === u}
+                onClick={() => handleUnitToggle(u)}
+                className={cn(
+                  'min-h-[32px] px-2.5 rounded-full text-[0.75rem] font-semibold transition-colors',
+                  unit === u ? 'bg-[#C87533] text-[#0E0F10]' : 'text-[#B5B5B5] hover:text-[#F2F2F0]'
+                )}
+              >
+                {u}
+              </button>
+            ))}
+          </div>
+          <span
+            role="status"
+            aria-live="polite"
+            className={cn(
+              'h-[28px] px-2.5 rounded-full border text-[0.75rem] font-medium inline-flex items-center shrink-0 tabular-nums',
+              saveState === 'unsaved' || saveState === 'saving' || saveState === 'error'
+                ? 'bg-[#0E0F10] border-[#C87533] text-[#C87533]'
+                : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5]'
+            )}
+          >
+            {saveState === 'saving'
+              ? 'Saving…'
+              : saveState === 'unsaved'
+              ? 'Unsaved changes'
+              : saveState === 'error'
+              ? 'Save failed'
+              : lastSavedAt
+              ? `Saved · ${lastSavedAt}`
+              : 'Saved'}
+          </span>
+        </div>
+      </div>
+
+      {/* Height & WHO Adult BMI reference */}
+      <div className="rounded-[12px] bg-[#0E0F10] border border-[#26282C] p-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-[140px]">
+          <label htmlFor="body-height-input" className="text-[0.8125rem] font-medium text-[#B5B5B5] shrink-0">
+            Height ({unit})
+          </label>
+          <input
+            id="body-height-input"
+            type="text"
+            inputMode="decimal"
+            placeholder={unit === 'cm' ? '175' : '68.9'}
+            value={heightInput}
+            onChange={(e) => setHeightInput(e.target.value)}
+            onBlur={handleHeightBlur}
+            className="w-[76px] h-[36px] px-2 rounded-[10px] bg-[#17181A] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-center text-[0.875rem] font-semibold tabular-nums text-[#F2F2F0]"
+          />
+        </div>
+        <div className="text-right ml-auto">
+          <div className="text-[0.8125rem] font-semibold text-[#F2F2F0] tabular-nums">
+            BMI: {bmiValue !== null ? `${bmiValue} (${bmiCategory})` : '—'}
+          </div>
+          <div className="text-[0.75rem] text-[#B5B5B5]">
+            WHO adult BMI · does not distinguish muscle from fat
+          </div>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-3">
@@ -238,7 +398,7 @@ export const BodyMeasurementsSection: React.FC = () => {
                   )}
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[0.8125rem] font-medium text-[#B5B5B5] pointer-events-none">
-                  cm
+                  {unit}
                 </span>
               </div>
               {fieldErrors[site.key] && (
@@ -452,6 +612,11 @@ export const BodyMeasurementsSection: React.FC = () => {
                   {MEASUREMENT_SITES.map((site) => {
                     const val = entry[site.key];
                     if (typeof val !== 'number') return null;
+                    const delta = prevSiteValuesById[entry.id]?.[site.key];
+                    const deltaStr =
+                      typeof delta === 'number' && delta !== 0
+                        ? ` (${delta > 0 ? '+' : ''}${delta} cm)`
+                        : '';
                     return (
                       <span
                         key={site.key}
@@ -459,6 +624,7 @@ export const BodyMeasurementsSection: React.FC = () => {
                       >
                         <span className="text-[#B5B5B5]">{site.label}: </span>
                         <span className="font-semibold text-[#C87533]">{val} cm</span>
+                        {deltaStr && <span className="text-[#B5B5B5]">{deltaStr}</span>}
                       </span>
                     );
                   })}

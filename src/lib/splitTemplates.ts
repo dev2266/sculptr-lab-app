@@ -94,7 +94,7 @@ export function getPlanDayExercises(
       case 'Day 2':
         if (variant === 1) return pick(['squat', 'rdl', 'bulgarian-split-squat', 'standing-calf-raise', 'weighted-plank', 'leg-extensions', 'leg-curls']);
         if (variant === 2) return pick(['deadlift', 'hack-squat', 'leg-extensions', 'leg-curls', 'seated-calf-raise', 'hanging-leg-raises', 'glute-bridges']);
-        return pick(['hack-squat', 'goblet-squat', 'leg-curls', 'leg-extensions', 'standing-calf-raise', 'cable-crunch', 'leg-swings']);
+        return pick(['hack-squat', 'bulgarian-split-squat', 'leg-curls', 'leg-extensions', 'standing-calf-raise', 'cable-crunch', 'leg-swings']);
       case 'Day 4':
         if (variant === 1) return pick(['incline-db-press', 'lateral-raise', 'single-arm-db-row', 'preacher-curl', 'hammer-curl', 'rope-pushdowns', 'overhead-cable-extension']);
         if (variant === 2) return pick(['cable-flyes-low-to-high', 'face-pulls', 'lat-pulldown', 'barbell-rows', 'skullcrushers', 'heavy-barbell-curls', 'dips']);
@@ -119,7 +119,7 @@ export function getPlanDayExercises(
         if (variant === 2) return pick(['squat', 'bench-press', 'barbell-rows', 'skullcrushers', 'rope-pushdowns', 'leg-curls']);
         return pick(['rdl', 'incline-db-press', 'cable-rows', 'hammer-curl', 'preacher-curl', 'seated-calf-raise']);
       case 'Day 5':
-        if (variant === 1) return pick(['goblet-squat', 'cable-flyes-low-to-high', 'lateral-raise', 'rope-pushdowns', 'leg-extensions', 'face-pulls']);
+        if (variant === 1) return pick(['squat', 'cable-flyes-low-to-high', 'lateral-raise', 'rope-pushdowns', 'leg-extensions', 'face-pulls']);
         if (variant === 2) return pick(['leg-extensions', 'face-pulls', 'single-arm-db-row', 'overhead-cable-extension', 'preacher-curl', 'hanging-leg-raises']);
         return pick(['leg-curls', 'cable-crunch', 'lat-pulldown', 'preacher-curl', 'skullcrushers', 'lateral-raise']);
       default:
@@ -161,24 +161,24 @@ export function getPlanDayExercises(
   if (plan === '5-Day Bro Split') {
     switch (day) {
       case 'Day 1':
-        if (variant === 1) return pick(['bench-press', 'incline-db-press', 'cable-flyes-low-to-high', 'dips', 'weighted-pullups', 'heavy-barbell-curls']);
-        if (variant === 2) return pick(['db-bench-press', 'cable-flyes-low-to-high', 'overhead-press', 'skullcrushers', 'dips', 'hammer-curl']);
-        return pick(['incline-db-press', 'dips', 'lateral-raise', 'rope-pushdowns', 'face-pulls', 'preacher-curl']);
+        if (variant === 1) return pick(['bench-press', 'incline-db-press', 'dips', 'cable-flyes-low-to-high', 'close-grip-bench', 'scapular-pushups']);
+        if (variant === 2) return pick(['bench-press', 'incline-db-press', 'dips', 'cable-flyes-low-to-high', 'skullcrushers', 'dynamic-chest-stretch']);
+        return pick(['incline-db-press', 'dips', 'cable-flyes-low-to-high', 'close-grip-bench', 'rope-pushdowns', 'scapular-pushups']);
       case 'Day 2':
         if (variant === 1) return pick(['deadlift', 'weighted-pullups', 'barbell-rows', 'cable-rows', 'lat-pulldown', 'single-arm-db-row', 'face-pulls']);
         if (variant === 2) return pick(['barbell-rows', 'lat-pulldown', 'single-arm-db-row', 'face-pulls', 'weighted-pullups', 'hammer-curl']);
         return pick(['weighted-pullups', 'cable-rows', 'hammer-curl', 'preacher-curl', 'lat-pulldown', 'face-pulls']);
       case 'Day 3':
-        if (variant === 1) return pick(['overhead-press', 'lateral-raise', 'face-pulls', 'db-shrugs', 'scapular-pushups', 'bench-press']);
-        if (variant === 2) return pick(['db-bench-press', 'skullcrushers', 'rope-pushdowns', 'lateral-raise', 'overhead-press', 'face-pulls']);
-        return pick(['overhead-press', 'face-pulls', 'db-shrugs', 'hammer-curl', 'lateral-raise', 'band-pull-aparts']);
+        if (variant === 1) return pick(['overhead-press', 'lateral-raise', 'face-pulls', 'db-shrugs', 'band-pull-aparts', 'scapular-pushups']);
+        if (variant === 2) return pick(['overhead-press', 'lateral-raise', 'face-pulls', 'db-shrugs', 'shoulder-dislocates', 'arm-circles']);
+        return pick(['overhead-press', 'lateral-raise', 'face-pulls', 'db-shrugs', 'band-pull-aparts', 'scapular-pushups']);
       case 'Day 4':
         if (variant === 1) return pick(['squat', 'rdl', 'leg-extensions', 'standing-calf-raise', 'bulgarian-split-squat', 'leg-curls']);
         if (variant === 2) return pick(['bulgarian-split-squat', 'leg-curls', 'seated-calf-raise', 'weighted-plank', 'squat', 'leg-extensions']);
         return pick(['hack-squat', 'leg-extensions', 'standing-calf-raise', 'cable-crunch', 'rdl', 'leg-curls']);
       case 'Day 5':
         if (variant === 1) return pick(['heavy-barbell-curls', 'skullcrushers', 'preacher-curl', 'rope-pushdowns', 'hammer-curl', 'overhead-cable-extension', 'close-grip-bench']);
-        if (variant === 2) return pick(['hammer-curl', 'rope-pushdowns', 'heavy-barbell-curls', 'dips', 'skullcrushers', 'preacher-curl']);
+        if (variant === 2) return pick(['close-grip-bench', 'skullcrushers', 'rope-pushdowns', 'heavy-barbell-curls', 'preacher-curl', 'hammer-curl']);
         return pick(['preacher-curl', 'overhead-cable-extension', 'hammer-curl', 'rope-pushdowns', 'heavy-barbell-curls', 'close-grip-bench', 'skullcrushers']);
       default:
         return [];

@@ -13,12 +13,17 @@ const TimerService = registerPlugin<TimerPlugin>('TimerForegroundService', {
   }
 });
 
-export function parseValidTimestamp(raw: string | number | null | undefined): number | null {
+export const MAX_REST_END_FUTURE_MS = 2 * 60 * 60 * 1000;
+
+export function parseValidTimestamp(
+  raw: string | number | null | undefined,
+  maxFutureMs: number = 60_000
+): number | null {
   if (raw === null || raw === undefined || raw === '') return null;
   const num = typeof raw === 'number' ? raw : Number(raw);
   if (!Number.isFinite(num) || num <= 0) return null;
-  // Reject wildly future timestamps (> 1 minute ahead)
-  if (num > Date.now() + 60_000) return null;
+  // Reject timestamps unreasonably far in the future (configurable so rest-end targets up to 2h persist)
+  if (num > Date.now() + maxFutureMs) return null;
   return num;
 }
 
@@ -113,7 +118,7 @@ export const TimerProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     }
 
-    const parsedRestEnd = parseValidTimestamp(restEnd);
+    const parsedRestEnd = parseValidTimestamp(restEnd, MAX_REST_END_FUTURE_MS);
     const parsedRestDuration = restDuration ? Number(restDuration) : NaN;
     const parsedPausedLeft = restPausedLeft ? Number(restPausedLeft) : NaN;
 
@@ -185,7 +190,7 @@ export const TimerProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (!isActive) return;
     const interval = setInterval(() => {
       try {
-        const endTime = parseValidTimestamp(localStorage.getItem(REST_END_KEY));
+        const endTime = parseValidTimestamp(localStorage.getItem(REST_END_KEY), MAX_REST_END_FUTURE_MS);
         if (endTime !== null) {
           const remaining = Math.ceil((endTime - Date.now()) / 1000);
           if (remaining <= 0) {
@@ -195,6 +200,7 @@ export const TimerProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             localStorage.removeItem(REST_DURATION_KEY);
             localStorage.removeItem(REST_PAUSED_LEFT_KEY);
             localStorage.removeItem(REST_EXERCISE_KEY);
+            localStorage.removeItem(REST_SOURCE_KEY);
           } else {
             setTimeLeft((prev) => (prev === remaining ? prev : remaining));
           }
@@ -262,7 +268,7 @@ export const TimerProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (isActive) {
       let exactRemaining = timeLeft;
       try {
-        const endTime = parseValidTimestamp(localStorage.getItem(REST_END_KEY));
+        const endTime = parseValidTimestamp(localStorage.getItem(REST_END_KEY), MAX_REST_END_FUTURE_MS);
         if (endTime !== null) {
           exactRemaining = Math.max(1, Math.ceil((endTime - Date.now()) / 1000));
         }

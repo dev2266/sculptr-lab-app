@@ -21,11 +21,14 @@ export const RestTimer: React.FC<RestTimerProps> = ({
 }) => {
   const { timeLeft, timerDuration, isActive, activeExerciseName, toggleTimer, addTime, stopTimer } = useTimer();
 
-  const adjustedDuration = recoveryDeficit ? timerDuration + 60 : timerDuration;
+  const prevTimeLeftRef = React.useRef<number>(timeLeft);
+  const adjustedDuration = timerDuration;
   const safeDuration = adjustedDuration > 0 ? adjustedDuration : 1;
 
   useEffect(() => {
-    if (timeLeft === 0) {
+    const prev = prevTimeLeftRef.current;
+    prevTimeLeftRef.current = timeLeft;
+    if (prev > 0 && timeLeft === 0) {
       haptics.success();
     }
   }, [timeLeft]);
