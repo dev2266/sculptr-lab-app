@@ -336,7 +336,7 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
             tabIndex={mode === 'movement' ? 0 : -1}
             onClick={() => handleModeChange('movement')}
             className={cn(
-              'h-full min-h-[36px] min-w-[44px] px-3.5 rounded-full text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center justify-center',
+              'h-full min-w-[44px] px-3.5 rounded-full text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center justify-center',
               FOCUS_RING,
               mode === 'movement'
                 ? 'bg-[#C87533] text-white'
@@ -355,7 +355,7 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
             tabIndex={mode === 'muscles' ? 0 : -1}
             onClick={() => handleModeChange('muscles')}
             className={cn(
-              'h-full min-h-[36px] min-w-[44px] px-3.5 rounded-full text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center justify-center',
+              'h-full min-w-[44px] px-3.5 rounded-full text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center justify-center',
               FOCUS_RING,
               mode === 'muscles'
                 ? 'bg-[#C87533] text-white'
@@ -485,7 +485,7 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
         </div>
 
         <div
-          className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-0 h-7 px-1 rounded-full bg-[#0E0F10]/70 border border-[#26282C] backdrop-blur-md"
+          className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-0 min-h-[40px] h-[40px] px-1 rounded-full bg-[#0E0F10]/70 border border-[#26282C] backdrop-blur-md"
           role="group"
           aria-label="Hero slide indicators"
           onPointerDown={(e) => e.stopPropagation()}

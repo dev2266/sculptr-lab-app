@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { EXERCISE_MEDIA } from '../lib/exerciseMedia';
+import { EXERCISE_MEDIA, getExerciseMediaBadge } from '../lib/exerciseMedia';
 import { getAllExercises } from '../lib/customExercises';
 import { useTimer } from '../contexts/TimerContext';
-import { Search, ChevronRight, Camera, Trash2, Loader2, Dumbbell, Plus, Pencil, AlertTriangle } from 'lucide-react';
+import { Search, ChevronRight, Camera, Trash2, Loader2, Plus, Pencil, AlertTriangle } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { EXERCISE_UI, UnifiedExerciseDetailModal } from './ExerciseDetailView';
 import { CustomExerciseModal } from './CustomExerciseModal';
+import { ExerciseThumbnail } from './ExerciseThumbnail';
 import { Exercise } from '../types';
 import { haptics } from '../lib/haptics';
 import { dbService } from '../lib/db';
@@ -179,14 +180,22 @@ export const LibraryTab: React.FC = () => {
     }
   };
 
+  const hasActiveFilter = search.trim() !== '' || activeCategory !== null;
+  const activeCategoryCount =
+    activeCategory && activeCategory !== '__custom__'
+      ? exercises.filter((e) => e.category === activeCategory).length
+      : 0;
+
   return (
-    <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto bg-[#0E0F10] px-4 md:px-6 lg:px-8 pt-2 pb-[calc(164px+env(safe-area-inset-bottom))] flex flex-col gap-3 no-scrollbar">
+    <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1120px] mx-auto bg-[#0E0F10] px-4 md:px-6 lg:px-8 pt-2 pb-[calc(164px+env(safe-area-inset-bottom))] flex flex-col gap-2.5 no-scrollbar">
       <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="text-[16px] hidden" />
 
-      <div className="space-y-2.5">
+      <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[11px] font-normal text-[#B5B5B5] truncate">
-            {exercises.length} exercises{customCount > 0 ? ` · ${customCount} custom` : ''}
+          <p className="text-[12px] font-normal text-[#B5B5B5] truncate tabular-nums">
+            {hasActiveFilter
+              ? `${filtered.length} of ${exercises.length} exercises`
+              : `${exercises.length} exercises${customCount > 0 ? ` · ${customCount} custom` : ''}`}
           </p>
         </div>
 
@@ -206,7 +215,7 @@ export const LibraryTab: React.FC = () => {
         </div>
 
         <div className="relative">
-          <div className="flex gap-2 overflow-x-auto no-scrollbar px-0 py-1 scroll-smooth snap-x">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar px-0 py-0.5 scroll-smooth snap-x">
             <button
               type="button"
               onClick={() => { haptics.light(); setActiveCategory(null); }}
@@ -252,28 +261,39 @@ export const LibraryTab: React.FC = () => {
       </div>
 
       {!selectedExercise && activeCategory && activeCategory !== '__custom__' && (
-        <div className="relative aspect-video w-full rounded-[16px] overflow-hidden border border-[#26282C] bg-[#17181A]">
+        <div className="relative w-full h-[100px] max-h-[112px] md:h-[144px] md:max-h-[160px] rounded-[16px] overflow-hidden border border-[#26282C] bg-[#17181A] shrink-0">
           {categoryAssets[activeCategory]?.customAnatomyImage ? (
-            <img
-              src={categoryAssets[activeCategory].customAnatomyImage}
-              alt={`${activeCategory} overview`}
-              loading="lazy"
-              decoding="async"
-              className="w-full h-full object-cover"
-              referrerPolicy="no-referrer"
-            />
-          ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-[#17181A]">
-              <div className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">
-                {activeCategory}
+            <>
+              <img
+                src={categoryAssets[activeCategory].customAnatomyImage}
+                alt={`${activeCategory} overview`}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover"
+                referrerPolicy="no-referrer"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none" />
+              <div className="absolute inset-x-4 bottom-3 pr-24 min-w-0 pointer-events-none">
+                <div className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight truncate tabular-nums">
+                  {activeCategory} · {activeCategoryCount} {activeCategoryCount === 1 ? 'exercise' : 'exercises'}
+                </div>
+                <div className="mt-0.5 text-[0.75rem] text-[#D4D4D8] truncate">
+                  {getCategoryMuscles(activeCategory).join(' · ') || 'Category overview'}
+                </div>
               </div>
-              <div className="mt-1 text-[0.8125rem] text-[#B5B5B5]">
+            </>
+          ) : (
+            <div className="w-full h-full flex flex-col justify-center px-4 pr-24 bg-[#17181A]">
+              <div className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight truncate tabular-nums">
+                {activeCategory} · {activeCategoryCount} {activeCategoryCount === 1 ? 'exercise' : 'exercises'}
+              </div>
+              <div className="mt-1 text-[0.8125rem] text-[#B5B5B5] truncate">
                 {getCategoryMuscles(activeCategory).join(' · ') || 'Category overview'}
               </div>
             </div>
           )}
 
-          <div className="absolute top-2.5 right-2.5 flex items-center gap-2 z-10">
+          <div className="absolute top-1/2 -translate-y-1/2 right-2.5 flex items-center gap-2 z-10">
             <button
               type="button"
               onClick={() => triggerUpload('category')}
@@ -329,6 +349,7 @@ export const LibraryTab: React.FC = () => {
         <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden lg:grid lg:grid-cols-2 lg:divide-y-0 lg:gap-3 lg:bg-transparent lg:border-0 lg:overflow-visible">
           {filtered.map((exercise, idx) => {
             const thumbSrc = exercise.customAnatomyImage || EXERCISE_MEDIA[exercise.id]?.muscleImage;
+            const mediaBadge = getExerciseMediaBadge(exercise.id);
             const metaLine = exercise.isCustom
               ? `${exercise.category} · ${exercise.primaryMuscles?.[0] || 'Custom'} · ${exercise.equipment}`
               : `${exercise.category}${exercise.muscleHeads && exercise.muscleHeads.length > 0 ? ` · ${exercise.muscleHeads.join(', ')}` : ''}`;
@@ -337,16 +358,10 @@ export const LibraryTab: React.FC = () => {
               <button
                 type="button"
                 onClick={() => { haptics.medium(); setSelectedExercise(exercise); }}
-                className="w-full min-h-[64px] py-2.5 px-4 flex items-center justify-between gap-3 text-left hover:bg-[#0E0F10]/60 transition-colors rounded-[16px] lg:bg-[#17181A] lg:border lg:border-[#26282C]"
+                className="w-full min-h-[76px] py-2.5 px-4 flex items-center justify-between gap-3 text-left hover:bg-[#0E0F10]/60 transition-colors rounded-[16px] lg:bg-[#17181A] lg:border lg:border-[#26282C]"
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="w-[44px] h-[44px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] overflow-hidden shrink-0 flex items-center justify-center">
-                    {thumbSrc ? (
-                      <img src={thumbSrc} alt="" className="w-[44px] h-[44px] object-cover" loading="lazy" decoding="async" />
-                    ) : (
-                      <Dumbbell size={20} className={exercise.isCustom ? 'text-[#C87533]' : 'text-[#B5B5B5]'} aria-hidden="true" />
-                    )}
-                  </div>
+                  <ExerciseThumbnail exercise={exercise} src={thumbSrc} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span className="text-[15px] font-medium text-[#F2F2F0] leading-tight truncate">
@@ -363,7 +378,19 @@ export const LibraryTab: React.FC = () => {
                     </div>
                   </div>
                 </div>
-                <ChevronRight className="text-[#B5B5B5] shrink-0" size={18} aria-hidden="true" />
+                <div className="flex items-center gap-2 shrink-0">
+                  <span
+                    className={cn(
+                      'px-2 py-0.5 rounded-full border text-[11px] font-semibold leading-tight shrink-0',
+                      mediaBadge === 'Video'
+                        ? 'bg-[#C87533]/15 border-[#C87533]/50 text-[#C87533]'
+                        : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5]'
+                    )}
+                  >
+                    {mediaBadge}
+                  </span>
+                  <ChevronRight className="text-[#B5B5B5] shrink-0" size={18} aria-hidden="true" />
+                </div>
               </button>
               </Reveal>
             );

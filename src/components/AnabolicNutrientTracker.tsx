@@ -703,8 +703,7 @@ export const AnabolicNutrientTracker: React.FC<{
                   setIsAdding(true);
                 }}
                 className={cn(
-                  'inline-flex items-center justify-center gap-1 h-[32px] px-3 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.8125rem] font-semibold text-[#C87533] whitespace-nowrap shrink-0',
-                  UI_TOKENS.hitY
+                  'inline-flex items-center justify-center gap-1 min-h-[44px] h-[44px] px-3.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.8125rem] font-semibold text-[#C87533] whitespace-nowrap shrink-0'
                 )}
               >
                 <Plus size={14} />
@@ -842,8 +841,7 @@ export const AnabolicNutrientTracker: React.FC<{
                 type="button"
                 onClick={openTargetEditor}
                 className={cn(
-                  'h-[32px] flex items-center gap-1.5 px-3 rounded-full border border-[#26282C] bg-[#0E0F10] text-[0.8125rem] font-medium text-[#F2F2F0]',
-                  UI_TOKENS.hitY
+                  'min-h-[44px] h-[44px] flex items-center gap-1.5 px-3.5 rounded-full border border-[#26282C] bg-[#0E0F10] text-[0.8125rem] font-medium text-[#F2F2F0]'
                 )}
               >
                 <SlidersHorizontal size={14} className="text-[#C87533]" />
@@ -976,7 +974,7 @@ export const AnabolicNutrientTracker: React.FC<{
                         loadData();
                       }}
                       className={cn(
-                        'shrink-0 whitespace-nowrap h-[32px] px-3 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1.5 snap-start',
+                        'shrink-0 whitespace-nowrap min-h-[40px] h-[40px] px-3.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1.5 snap-start',
                         UI_TOKENS.hitY
                       )}
                     >

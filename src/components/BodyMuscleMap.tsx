@@ -1067,7 +1067,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
             onPointerUp={(e) => e.stopPropagation()}
             onTouchStart={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
-            className="h-[34px] p-0.5 rounded-full bg-black/45 border border-white/20 backdrop-blur-md inline-flex items-center shadow-sm"
+            className="min-h-[44px] h-[44px] p-1 gap-1 rounded-full bg-black/45 border border-white/20 backdrop-blur-md inline-flex items-center shadow-sm"
           >
             <button
               ref={frontTabRef}
@@ -1079,7 +1079,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
               tabIndex={view === 'front' ? 0 : -1}
               onClick={() => handleViewChange('front')}
               className={cn(
-                'h-full min-w-[44px] px-2.5 rounded-full text-[0.6875rem] font-semibold transition-colors whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533]',
+                'h-full min-w-[44px] px-3 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533]',
                 view === 'front'
                   ? 'bg-[#C87533] text-white shadow-sm'
                   : 'bg-transparent text-white/70 hover:text-white'
@@ -1097,7 +1097,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
               tabIndex={view === 'back' ? 0 : -1}
               onClick={() => handleViewChange('back')}
               className={cn(
-                'h-full min-w-[44px] px-2.5 rounded-full text-[0.6875rem] font-semibold transition-colors whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533]',
+                'h-full min-w-[44px] px-3 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533]',
                 view === 'back'
                   ? 'bg-[#C87533] text-white shadow-sm'
                   : 'bg-transparent text-white/70 hover:text-white'

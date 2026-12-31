@@ -81,9 +81,8 @@ export const RestTimer: React.FC<RestTimerProps> = ({
               aria-label={isActive ? 'Pause rest timer' : 'Resume rest timer'}
               aria-pressed={!isActive && !isDone}
               className={cn(
-                'w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors',
+                'w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center shrink-0 transition-colors',
                 FOCUS_RING,
-                UI_TOKENS.hit36,
                 isActive
                   ? 'bg-[#17181A] border border-[#26282C] text-[#C87533]'
                   : 'bg-[#C87533] text-white'

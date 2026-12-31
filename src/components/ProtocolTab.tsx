@@ -5,7 +5,7 @@ import { AnabolicNutrientTracker } from './AnabolicNutrientTracker';
 import { useTimer } from '../contexts/TimerContext';
 import { useSettings } from '../contexts/SettingsContext';
 import { getAllExercises, resolveExerciseName } from '../lib/customExercises';
-import { EXERCISE_MEDIA } from '../lib/exerciseMedia';
+import { ExerciseThumbnail } from './ExerciseThumbnail';
 import { BodyMuscleMap } from './BodyMuscleMap';
 import { MuscleDetailSheet } from './MuscleDetailSheet';
 import { UnifiedExerciseDetailModal } from './ExerciseDetailView';
@@ -18,10 +18,12 @@ import {
 import {
   SPLIT_DAYS,
   SPLIT_PLAN_LABELS,
+  formatSplitDayChipLabel,
   getPlanDayExercises,
   getPlanDayFocusLabel,
-  getStoredActiveDay,
   getStoredActivePlan,
+  getTodayProgramSummary,
+  getTodaySplitDay,
   isEffectiveRestDay,
   getLoggedRestDays,
   isDateLoggedRestDay,
@@ -31,7 +33,7 @@ import {
 import { Exercise, WorkoutLog, RecoveryLog, SplitDay, SplitPlan } from '../types';
 import { cn } from '../lib/utils';
 import { haptics } from '../lib/haptics';
-import { Check, ChevronRight, Dumbbell, Play, Clock, X, Share2, TrendingUp } from 'lucide-react';
+import { Check, ChevronRight, Play, Clock, X, Share2, TrendingUp } from 'lucide-react';
 import { ShareWorkoutModal } from './ShareWorkoutModal';
 import { UI_TOKENS } from '../lib/uiTokens';
 import { useOpenSettings } from './Layout';
@@ -59,7 +61,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
   const [customAssets, setCustomAssets] = useState<Record<string, { customAnatomyImage?: string }>>({});
   const [recoveryHistory, setRecoveryHistory] = useState<RecoveryLog[]>([]);
   const [activePlan, setActivePlan] = useState<SplitPlan>(getStoredActivePlan);
-  const [activeDay, setActiveDay] = useState<SplitDay>(getStoredActiveDay);
+  const [activeDay, setActiveDay] = useState<SplitDay>(() => getTodaySplitDay());
   const [loggedRestDays, setLoggedRestDays] = useState<string[]>(getLoggedRestDays);
   const [restOverrideTick, setRestOverrideTick] = useState(0);
   const [selectedWorkout, setSelectedWorkout] = useState<WorkoutLog | null>(null);
@@ -144,7 +146,6 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
       syncInProgressSession();
       setLoggedRestDays(getLoggedRestDays());
       setActivePlan(getStoredActivePlan());
-      setActiveDay(getStoredActiveDay());
       setRestOverrideTick((t) => t + 1);
     };
     window.addEventListener('sculptr-data-changed', handleSync);
@@ -157,9 +158,6 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
   const handleSelectDay = (day: SplitDay) => {
     haptics.light();
     setActiveDay(day);
-    try {
-      localStorage.setItem('sculptr_active_day', day);
-    } catch {}
   };
 
   const sessionExercises = useMemo(() => {
@@ -286,18 +284,13 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
     return workouts.filter((w) => weekKeys.has(toLocalDateKey(new Date(w.date)))).length;
   }, [weekDays, workouts]);
 
-  const todaySplitIndex = (new Date().getDay() + 6) % 7;
-  const todaySplitDay = SPLIT_DAYS[todaySplitIndex] || 'Day 1';
-  const todayIsRest = useMemo(() => {
+  const todayProgram = useMemo(() => {
     void restOverrideTick;
-    return isEffectiveRestDay(activePlan, todaySplitDay);
-  }, [activePlan, todaySplitDay, restOverrideTick]);
-  const todayFocusLabel = todayIsRest ? 'Rest day' : getPlanDayFocusLabel(activePlan, todaySplitDay);
-  const todayPlanStatusText = todayIsRest
-    ? 'Rest day'
-    : todayFocusLabel
-    ? `Today: ${todayFocusLabel}`
-    : 'No workout planned today';
+    return getTodayProgramSummary(activePlan, new Date(), settings?.customSplits || {});
+  }, [activePlan, settings?.customSplits, restOverrideTick]);
+  const todaySplitDay = todayProgram.todaySplitDay;
+  const todayIsRest = todayProgram.isRest;
+  const todayFocusLabel = todayProgram.focusLabel;
 
   const hasLoggedSetsInSession = inProgressSetCount > 0;
   const todayHasActiveSession = !todayIsRest && (isWorkoutTimerActive || hasLoggedSetsInSession);
@@ -399,7 +392,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                 Ready to train?
               </h2>
               <p className="text-[0.8125rem] text-[#B5B5B5] leading-snug truncate">
-                {SPLIT_PLAN_LABELS[activePlan]} · {todayIsRest ? 'Day 1' : todayFocusLabel}
+                {SPLIT_PLAN_LABELS[activePlan]} · {todayIsRest ? formatSplitDayChipLabel('Day 1') : todayFocusLabel}
               </p>
             </div>
             <button
@@ -494,15 +487,15 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-baseline gap-1.5 min-w-0 flex-1">
               <span className="text-[0.75rem] font-semibold text-[#C87533] uppercase tracking-[0.02em] shrink-0">
-                {isRest
+                {activeDay === todaySplitDay
+                  ? hasLoggedSetsInSession
+                    ? 'Active'
+                    : isWorkoutTimerActive
+                    ? 'Timer'
+                    : 'Today'
+                  : isRest
                   ? 'Rest'
-                  : hasLoggedSetsInSession
-                  ? 'Active'
-                  : isWorkoutTimerActive
-                  ? 'Timer'
-                  : activeDay === todaySplitDay
-                  ? 'Today'
-                  : activeDay.replace('Day ', 'D')}
+                  : formatSplitDayChipLabel(activeDay)}
               </span>
               <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-[#F2F2F0] leading-tight truncate">
                 {SPLIT_PLAN_LABELS[activePlan]} · {focusLabel}
@@ -537,7 +530,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                 )}
               >
                 <Play size={12} fill="currentColor" className="text-[#C87533]" />
-                {`Open ${activeDay.replace('Day ', 'D')}`}
+                {`Open ${formatSplitDayChipLabel(activeDay)}`}
               </button>
             ) : null}
           </div>
@@ -582,20 +575,21 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
             </div>
           )}
 
-          {/* Row 3: D1-D7 selector */}
+          {/* Row 3: D1-D6 / Rest selector */}
           <div className="flex gap-2 overflow-x-auto no-scrollbar px-0 py-1 scroll-smooth snap-x">
             {SPLIT_DAYS.map((day) => {
               const selected = day === activeDay;
               const isTodayDay = day === todaySplitDay;
               const dayRest = isEffectiveRestDay(activePlan, day);
+              const chipLabel = formatSplitDayChipLabel(day);
               return (
                 <button
                   key={day}
                   type="button"
                   onClick={() => handleSelectDay(day)}
-                  aria-label={`${day}${isTodayDay ? ' (Today)' : ''}${dayRest ? ' (Rest)' : ''}`}
+                  aria-label={`${chipLabel}${isTodayDay ? ' (Today)' : ''}${dayRest && chipLabel !== 'Rest' ? ' (Rest)' : ''}`}
                   className={cn(
-                    'shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-medium border transition-colors inline-flex items-center justify-center gap-1 snap-start active:scale-[0.98]',
+                    'shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-medium border transition-colors inline-flex items-center justify-center gap-1.5 snap-start active:scale-[0.98]',
                     selected
                       ? 'bg-[#C87533] border-[#C87533] text-white'
                       : isTodayDay
@@ -605,7 +599,17 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                       : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
                   )}
                 >
-                  <span>{day}</span>
+                  <span>{chipLabel}</span>
+                  {isTodayDay && (
+                    <span
+                      className={cn(
+                        'text-[11px] font-semibold leading-none',
+                        selected ? 'text-white/90' : 'text-[#C87533]'
+                      )}
+                    >
+                      Today
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -657,8 +661,8 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
           </div>
           <div className="divide-y divide-[#26282C]">
             {[1, 2].map((idx) => (
-              <div key={idx} className="min-h-[60px] px-4 py-2 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-[12px] bg-[#26282C] animate-pulse shrink-0" />
+              <div key={idx} className="min-h-[76px] px-4 py-2.5 flex items-center gap-3">
+                <div className="w-[56px] h-[56px] rounded-[12px] bg-[#26282C] animate-pulse shrink-0" />
                 <div className="flex-1 space-y-1.5 min-w-0">
                   <div className="h-3.5 w-2/5 rounded bg-[#26282C] animate-pulse" />
                   <div className="h-3 w-3/5 rounded bg-[#26282C] animate-pulse" />
@@ -667,11 +671,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
             ))}
           </div>
         </section>
-      ) : recentWorkouts.length === 0 ? (
-        <div className="h-[32px] px-1 flex items-center text-[0.8125rem] text-[#B5B5B5]">
-          Recent workouts — none yet
-        </div>
-      ) : (
+      ) : recentWorkouts.length === 0 ? null : (
         <Reveal as="section" delay={80} className="rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
           <div className="px-4 py-3 flex items-center justify-between border-b border-[#26282C]">
             <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-[#F2F2F0]">Recent workouts</h2>
@@ -696,8 +696,11 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
               const firstExercise = firstExLog
                 ? resolveExerciseName(firstExLog.exerciseId, firstExLog.exerciseName, customExercises)
                 : undefined;
-              const thumbSrc = firstExerciseId
-                ? customAssets[firstExerciseId]?.customAnatomyImage || EXERCISE_MEDIA[firstExerciseId]?.muscleImage
+              const firstExObj = firstExerciseId
+                ? allExercises.find((e) => e.id === firstExerciseId)
+                : undefined;
+              const customImg = firstExerciseId
+                ? customAssets[firstExerciseId]?.customAnatomyImage
                 : undefined;
 
               return (
@@ -708,16 +711,19 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                     haptics.light();
                     setSelectedWorkout(w);
                   }}
-                  className="w-full min-h-[56px] max-h-[64px] px-4 py-2 flex items-center justify-between gap-2 text-left hover:bg-[#0E0F10]/60 transition-colors"
+                  className="w-full min-h-[76px] px-4 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[#0E0F10]/60 transition-colors"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <div className="w-[36px] h-[36px] rounded-[10px] bg-[#0E0F10] border border-[#26282C] overflow-hidden shrink-0 flex items-center justify-center">
-                      {thumbSrc ? (
-                        <img src={thumbSrc} alt="" className="w-full h-full object-cover" loading="lazy" decoding="async" />
-                      ) : (
-                        <Dumbbell size={16} className="text-[#B5B5B5]" />
-                      )}
-                    </div>
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <ExerciseThumbnail
+                      exercise={
+                        firstExObj || {
+                          id: firstExerciseId || w.id,
+                          name: firstExercise || w.name || w.type,
+                          category: 'Custom',
+                        }
+                      }
+                      customImage={customImg}
+                    />
                     <div className="min-w-0 flex-1">
                       <div className="text-[0.9375rem] font-medium text-[#F2F2F0] leading-tight truncate">
                         {w.name
@@ -726,7 +732,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                           ? `${firstExercise}${w.exercises.length > 1 ? ` +${w.exercises.length - 1}` : ''}`
                           : w.type}
                       </div>
-                      <div className="text-[0.8125rem] text-[#B5B5B5] flex items-center gap-1 tabular-nums truncate">
+                      <div className="text-[0.8125rem] text-[#B5B5B5] flex items-center gap-1 tabular-nums truncate mt-0.5">
                         <span>{new Date(w.date).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>
                         {durationLabel && (
                           <>

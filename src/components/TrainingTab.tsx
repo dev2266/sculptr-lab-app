@@ -73,7 +73,8 @@ import {
   loadProgressionState,
   saveProgressionState,
 } from '../lib/habits';
-import { EXERCISE_MEDIA } from '../lib/exerciseMedia';
+import { getExerciseMediaBadge } from '../lib/exerciseMedia';
+import { ExerciseThumbnail } from './ExerciseThumbnail';
 import {
   MUSCLE_ZONES,
   MuscleZoneId,
@@ -87,10 +88,13 @@ import {
   isValidLoggedSet,
 } from '../lib/calculations';
 import {
+  SPLIT_DAYS,
+  formatSplitDayChipLabel,
   getPlanDayExercises,
   getPlanDayFocusLabel,
   getStoredActiveDay,
   getStoredActivePlan,
+  getTodaySplitDay,
   isEffectiveRestDay,
   isPlanRestDay,
   setSplitDayRestOverride,
@@ -106,7 +110,6 @@ const PLAN_LABELS: Record<SplitPlan, string> = {
   '6-Day PPL': '6-Day PPL',
   '5-Day Bro Split': '5-Day Bro Split',
 };
-const DAYS: SplitDay[] = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'];
 const IN_PROGRESS_SESSION_KEY = 'sculptr_in_progress_session';
 const STALE_ACK_KEY = 'sculptr_stale_session_ack';
 const REST_PREFS_KEY = 'sculptr_exercise_rest_prefs';
@@ -342,44 +345,6 @@ function toTitleCaseFocus(label: string): string {
     .join(' ');
 }
 
-const ExerciseThumbnail: React.FC<{
-  exercise: Exercise;
-  customImage?: string;
-}> = ({ exercise, customImage }) => {
-  const [imgFailed, setImgFailed] = useState(false);
-  const src =
-    customImage ||
-    (exercise.id !== 'lateral-raise' ? exercise.customAnatomyImage : undefined) ||
-    EXERCISE_MEDIA[exercise.id]?.muscleImage;
-
-  const initials = exercise.name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() || '')
-    .join('');
-
-  return (
-    <div className="w-[48px] h-[48px] min-w-[48px] min-h-[48px] max-w-[48px] max-h-[48px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] overflow-hidden shrink-0 flex items-center justify-center box-border">
-      {src && !imgFailed ? (
-        <img
-          src={src}
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          decoding="async"
-          onError={() => setImgFailed(true)}
-          className="w-full h-full object-cover"
-        />
-      ) : (
-        <span className="text-[0.75rem] sm:text-[0.8125rem] font-semibold text-[#B5B5B5] tracking-tight">
-          {initials || 'EX'}
-        </span>
-      )}
-    </div>
-  );
-};
-
 export const TrainingTab: React.FC = () => {
   const { settings, updateSetting } = useSettings();
   const { showToast } = useToast();
@@ -401,6 +366,7 @@ export const TrainingTab: React.FC = () => {
 
   const [activePlan, setActivePlan] = useState<SplitPlan>(getStoredActivePlan);
   const [activeDay, setActiveDay] = useState<SplitDay>(getStoredActiveDay);
+  const todaySplitDay = getTodaySplitDay();
   const [activeVariant, setActiveVariant] = useState<1 | 2 | 3>(1);
 
   useEffect(() => {
@@ -574,7 +540,7 @@ export const TrainingTab: React.FC = () => {
         if (persisted.activePlan && PLANS.includes(persisted.activePlan)) {
           setActivePlan(persisted.activePlan);
         }
-        if (persisted.activeDay && DAYS.includes(persisted.activeDay)) {
+        if (persisted.activeDay && SPLIT_DAYS.includes(persisted.activeDay)) {
           setActiveDay(persisted.activeDay);
         }
         if (persisted.activeVariant) {
@@ -1156,7 +1122,7 @@ export const TrainingTab: React.FC = () => {
           return {
             id: crypto.randomUUID(),
             date: new Date().toISOString(),
-            name: `${PLAN_LABELS[activePlan]} · ${activeDay}`,
+            name: `${PLAN_LABELS[activePlan]} · ${formatSplitDayChipLabel(activeDay)}`,
             type: getWorkoutTypeForDay(activeDay),
             notes: sanitizeNote(workoutNote, WORKOUT_NOTE_MAX_LENGTH),
             exercises: [
@@ -1197,7 +1163,7 @@ export const TrainingTab: React.FC = () => {
         }
         return {
           ...prev,
-          name: prev.name || `${PLAN_LABELS[activePlan]} · ${activeDay}`,
+          name: prev.name || `${PLAN_LABELS[activePlan]} · ${formatSplitDayChipLabel(activeDay)}`,
           notes: sanitizeNote(workoutNote, WORKOUT_NOTE_MAX_LENGTH),
           exercises: sortByDayOrder(remainingExercises),
         };
@@ -1778,7 +1744,7 @@ export const TrainingTab: React.FC = () => {
       );
       setSummarySession({
         ...currentSession,
-        name: currentSession.name || `${PLAN_LABELS[activePlan]} · ${activeDay}`,
+        name: currentSession.name || `${PLAN_LABELS[activePlan]} · ${formatSplitDayChipLabel(activeDay)}`,
         notes: sanitizeNote(workoutNote || currentSession.notes, WORKOUT_NOTE_MAX_LENGTH),
         exercises: finalizedExercises,
       });
@@ -2324,8 +2290,7 @@ export const TrainingTab: React.FC = () => {
                 setExpandedExerciseIds({});
               }}
               className={cn(
-                'shrink-0 whitespace-nowrap h-[36px] px-3.5 rounded-full text-[13px] flex items-center justify-center transition-colors',
-                UI_TOKENS.hit36,
+                'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] flex items-center justify-center transition-colors',
                 activePlan === plan
                   ? 'bg-[#C87533] text-white font-semibold'
                   : 'bg-[#17181A] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0] font-medium'
@@ -2337,26 +2302,42 @@ export const TrainingTab: React.FC = () => {
         </div>
 
         <div className="flex gap-2 overflow-x-auto no-scrollbar py-0 sm:py-0.5 scroll-smooth">
-          {DAYS.map((day) => (
-            <button
-              key={day}
-              type="button"
-              onClick={() => {
-                haptics.light();
-                setActiveDay(day);
-                setExpandedExerciseIds({});
-              }}
-              className={cn(
-                'shrink-0 whitespace-nowrap h-[36px] px-3.5 rounded-full text-[13px] tabular-nums flex items-center justify-center transition-colors',
-                UI_TOKENS.hit36,
-                activeDay === day
-                  ? 'bg-[#C87533] text-white font-semibold'
-                  : 'bg-[#17181A] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0] font-medium'
-              )}
-            >
-              {day}
-            </button>
-          ))}
+          {SPLIT_DAYS.map((day) => {
+            const chipLabel = formatSplitDayChipLabel(day);
+            const isTodayDay = day === todaySplitDay;
+            return (
+              <button
+                key={day}
+                type="button"
+                onClick={() => {
+                  haptics.light();
+                  setActiveDay(day);
+                  setExpandedExerciseIds({});
+                }}
+                aria-label={`${chipLabel}${isTodayDay ? ' (Today)' : ''}`}
+                className={cn(
+                  'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] tabular-nums inline-flex items-center justify-center gap-1.5 transition-colors',
+                  activeDay === day
+                    ? 'bg-[#C87533] text-white font-semibold'
+                    : isTodayDay
+                    ? 'bg-[#17181A] border border-[#C87533] text-[#F2F2F0] font-medium'
+                    : 'bg-[#17181A] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0] font-medium'
+                )}
+              >
+                <span>{chipLabel}</span>
+                {isTodayDay && (
+                  <span
+                    className={cn(
+                      'text-[11px] font-semibold leading-none',
+                      activeDay === day ? 'text-white/90' : 'text-[#C87533]'
+                    )}
+                  >
+                    Today
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {!isViewingRestDay && (
@@ -2371,8 +2352,7 @@ export const TrainingTab: React.FC = () => {
                 }}
                 aria-label={`Week ${v} variation`}
                 className={cn(
-                  'shrink-0 whitespace-nowrap h-[36px] px-3.5 rounded-full text-[13px] tabular-nums flex items-center justify-center transition-colors',
-                  UI_TOKENS.hit36,
+                  'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] tabular-nums flex items-center justify-center transition-colors',
                   activeVariant === v
                     ? 'bg-[#C87533] text-white font-semibold'
                     : 'bg-[#17181A] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0] font-medium'
@@ -2467,7 +2447,7 @@ export const TrainingTab: React.FC = () => {
             <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 mb-3 flex flex-col gap-3">
               <p className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Free session</p>
               <p className="text-[0.8125rem] text-[#B5B5B5]">
-                Add exercises below to build your session for {activeDay}.
+                Add exercises below to build your session for {formatSplitDayChipLabel(activeDay)}.
               </p>
               <button
                 type="button"
@@ -2549,6 +2529,7 @@ export const TrainingTab: React.FC = () => {
 
             const renderExerciseRow = (exercise: Exercise, globalIndex: number) => {
               const rows = setRows[exercise.id] || [];
+              const mediaBadge = getExerciseMediaBadge(exercise.id);
               const isExpanded = Boolean(expandedExerciseIds[exercise.id]);
               const isAnimating = Boolean(animatingExerciseIds[exercise.id]) && !isReduced;
               const restSec = getExerciseRest(exercise.id);
@@ -2624,7 +2605,7 @@ export const TrainingTab: React.FC = () => {
                         }
                         toggleExerciseExpanded(exercise.id);
                       }}
-                      className="flex-1 min-w-0 h-[64px] sm:h-[76px] px-4 flex items-center gap-3 text-left bg-transparent focus:outline-none"
+                      className="flex-1 min-w-0 min-h-[76px] py-2.5 px-4 flex items-center gap-3 text-left bg-transparent focus:outline-none"
                     >
                       <ExerciseThumbnail
                         exercise={exercise}
@@ -2635,8 +2616,20 @@ export const TrainingTab: React.FC = () => {
                         <div className="text-[15px] font-semibold text-[#F2F2F0] truncate leading-tight">
                           {exercise.name}
                         </div>
-                        <div className="text-[12px] text-[#B5B5B5] truncate tabular-nums mt-0.5 leading-tight">
-                          {summaryLine}
+                        <div className="mt-0.5 flex items-center gap-1.5 min-w-0">
+                          <span className="text-[12px] text-[#B5B5B5] truncate tabular-nums leading-tight">
+                            {summaryLine}
+                          </span>
+                          <span
+                            className={cn(
+                              'px-2 py-0.5 rounded-full border text-[11px] font-semibold leading-tight shrink-0',
+                              mediaBadge === 'Video'
+                                ? 'bg-[#C87533]/15 border-[#C87533]/50 text-[#C87533]'
+                                : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5]'
+                            )}
+                          >
+                            {mediaBadge}
+                          </span>
                         </div>
                       </div>
 
@@ -2746,7 +2739,7 @@ export const TrainingTab: React.FC = () => {
                       {/* Header row */}
                       <div className="flex items-center justify-between gap-2 py-1.5 text-[0.75rem] font-medium uppercase tracking-wider text-[#B5B5B5]">
                         <div className="flex items-center gap-2">
-                          <span className="w-9 text-center">Set</span>
+                          <span className="w-[44px] text-center">Set</span>
                           <span>Previous</span>
                         </div>
                         <span className="w-[44px] text-center">Done</span>
@@ -2794,8 +2787,7 @@ export const TrainingTab: React.FC = () => {
                                         : `Set ${workSetNumber} options and RPE`
                                     }
                                     className={cn(
-                                      'w-9 h-9 rounded-[12px] text-[0.8125rem] font-semibold tabular-nums flex items-center justify-center bg-[#0E0F10] border border-[#26282C] shrink-0',
-                                      UI_TOKENS.hit36,
+                                      'w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-[12px] text-[0.8125rem] font-semibold tabular-nums flex items-center justify-center bg-[#0E0F10] border border-[#26282C] shrink-0',
                                       row.isWarmup
                                         ? 'text-[#C87533]'
                                         : row.done
@@ -2850,11 +2842,11 @@ export const TrainingTab: React.FC = () => {
                                       : `Complete ${exercise.name} set ${rIdx + 1}`
                                   }
                                   aria-pressed={row.done}
-                                  className="group w-[44px] h-[44px] flex items-center justify-center shrink-0 focus:outline-none"
+                                  className="group w-[44px] h-[44px] min-w-[44px] min-h-[44px] flex items-center justify-center shrink-0 focus:outline-none"
                                 >
                                   <span
                                     className={cn(
-                                      'w-[36px] h-[36px] sm:w-[44px] sm:h-[44px] rounded-full flex items-center justify-center transition-colors',
+                                      'w-[40px] h-[40px] sm:w-[44px] sm:h-[44px] rounded-full flex items-center justify-center transition-colors',
                                       row.done
                                         ? 'bg-[#C87533] text-white'
                                         : 'border-2 border-[#26282C] bg-transparent text-[#B5B5B5] group-hover:border-[#9A9DA3]'
@@ -3200,7 +3192,7 @@ export const TrainingTab: React.FC = () => {
                               type="button"
                               onClick={() => setExerciseRestPref(exercise.id, sec)}
                               className={cn(
-                                'min-h-[32px] px-3 rounded-full text-[0.8125rem] font-medium tabular-nums inline-flex items-center justify-center',
+                                'min-h-[40px] h-[40px] min-w-[44px] px-3.5 rounded-full text-[0.8125rem] font-medium tabular-nums inline-flex items-center justify-center',
                                 UI_TOKENS.hitY,
                                 restSec === sec
                                   ? 'bg-[#C87533] text-white font-semibold'
@@ -3241,7 +3233,7 @@ export const TrainingTab: React.FC = () => {
                                     setTempoMap(next);
                                   }}
                                   className={cn(
-                                    'h-[32px] px-3 rounded-full text-[0.8125rem] font-medium tabular-nums inline-flex items-center justify-center',
+                                    'min-h-[40px] h-[40px] min-w-[44px] px-3.5 rounded-full text-[0.8125rem] font-medium tabular-nums inline-flex items-center justify-center',
                                     UI_TOKENS.hitY,
                                     isSelected
                                       ? 'bg-[#C87533] text-white font-semibold'
@@ -3274,7 +3266,7 @@ export const TrainingTab: React.FC = () => {
                                       [exercise.id]: false,
                                     }));
                                   }}
-                                  className="text-[0.75rem] font-medium text-[#B5B5B5] hover:text-[#F2F2F0]"
+                                  className="min-h-[44px] min-w-[44px] px-2 text-[0.75rem] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center justify-center"
                                 >
                                   Clear
                                 </button>
@@ -3355,7 +3347,7 @@ export const TrainingTab: React.FC = () => {
                       handleWorkoutNoteChange('');
                       setShowWorkoutNoteEditor(false);
                     }}
-                    className="text-[12px] font-medium text-[#B5B5B5] hover:text-[#F2F2F0]"
+                    className="min-h-[44px] min-w-[44px] px-2 text-[12px] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center justify-center"
                   >
                     Clear
                   </button>
@@ -3441,7 +3433,7 @@ export const TrainingTab: React.FC = () => {
                   haptics.medium();
                   setSplitDayRestOverride(activePlan, activeDay, true);
                   setLoggedRestDay(todayDateKey, true);
-                  showToast(`${activeDay} marked as rest day`, 'success');
+                  showToast(`${formatSplitDayChipLabel(activeDay)} marked as rest day`, 'success');
                 }}
                 className="h-[48px] px-4 rounded-[12px] bg-[#17181A] border border-[#26282C] text-[15px] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center"
               >
@@ -3475,8 +3467,7 @@ export const TrainingTab: React.FC = () => {
                       setDetailExerciseId(exId);
                     }}
                     className={cn(
-                      'shrink-0 whitespace-nowrap h-[36px] px-3 rounded-full bg-[#17181A] border border-[#26282C] text-[13px] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center justify-center',
-                      UI_TOKENS.hit36
+                      'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full bg-[#17181A] border border-[#26282C] text-[13px] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center justify-center'
                     )}
                   >
                     {ex.name}
@@ -3632,29 +3623,71 @@ export const TrainingTab: React.FC = () => {
                 />
               </div>
 
-              <div className="flex-1 overflow-y-auto no-scrollbar divide-y divide-[#26282C] -mx-4">
-                {getFilteredAlternatives().map((exercise) => (
-                  <button
-                    key={exercise.id}
-                    type="button"
-                    onClick={() => addExerciseToSplit(exercise.id)}
-                    className="w-full min-h-[56px] max-h-[64px] px-4 py-2 flex items-center justify-between gap-2 hover:bg-[#0E0F10]/60 transition-colors text-left"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 text-[0.75rem] text-[#B5B5B5] min-w-0">
-                        <span className="truncate">{exercise.category} · {exercise.equipment}</span>
-                        {exercise.isCustom && (
-                          <span className="px-2 py-0.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.75rem] font-semibold text-[#C87533] shrink-0">
-                            Custom
-                          </span>
-                        )}
+              {(() => {
+                const filtered = getFilteredAlternatives();
+                const currentIds = new Set(dayExercises.map((e) => e.id));
+                const totalAvailable = allExercises.filter((e) => !currentIds.has(e.id)).length;
+                return (
+                  <>
+                    {searchQuery.trim() && (
+                      <div className="text-[12px] text-[#B5B5B5] tabular-nums">
+                        Showing {filtered.length} of {totalAvailable} exercises
                       </div>
-                      <div className="text-[0.9375rem] font-medium text-[#F2F2F0] leading-tight truncate">{exercise.name}</div>
+                    )}
+                    <div className="flex-1 overflow-y-auto no-scrollbar divide-y divide-[#26282C] -mx-4">
+                      {filtered.length === 0 ? (
+                        <div className="p-6 text-center space-y-1">
+                          <p className="text-[0.9375rem] font-medium text-[#F2F2F0]">No matching exercises</p>
+                          <p className="text-[0.75rem] text-[#B5B5B5]">Try another search or create a custom exercise.</p>
+                        </div>
+                      ) : (
+                        filtered.map((exercise) => {
+                          const mediaBadge = getExerciseMediaBadge(exercise.id);
+                          return (
+                            <button
+                              key={exercise.id}
+                              type="button"
+                              onClick={() => addExerciseToSplit(exercise.id)}
+                              className="w-full min-h-[76px] px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[#0E0F10]/60 transition-colors text-left"
+                            >
+                              <div className="flex items-center gap-3 min-w-0 flex-1">
+                                <ExerciseThumbnail
+                                  exercise={exercise}
+                                  customImage={customAssets[exercise.id]?.customAnatomyImage}
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <div className="text-[0.9375rem] font-medium text-[#F2F2F0] leading-tight truncate">
+                                    {exercise.name}
+                                  </div>
+                                  <div className="mt-0.5 flex items-center gap-1.5 text-[0.75rem] text-[#B5B5B5] min-w-0">
+                                    <span className="truncate">{exercise.category} · {exercise.equipment}</span>
+                                    {exercise.isCustom && (
+                                      <span className="px-2 py-0.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[11px] font-semibold text-[#C87533] shrink-0">
+                                        Custom
+                                      </span>
+                                    )}
+                                    <span
+                                      className={cn(
+                                        'px-2 py-0.5 rounded-full border text-[11px] font-semibold leading-tight shrink-0',
+                                        mediaBadge === 'Video'
+                                          ? 'bg-[#C87533]/15 border-[#C87533]/50 text-[#C87533]'
+                                          : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5]'
+                                      )}
+                                    >
+                                      {mediaBadge}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                              <Plus size={20} className="text-[#C87533] shrink-0" />
+                            </button>
+                          );
+                        })
+                      )}
                     </div>
-                    <Plus size={20} className="text-[#C87533] shrink-0" />
-                  </button>
-                ))}
-              </div>
+                  </>
+                );
+              })()}
             </motion.div>
           </motion.div>
         )}
@@ -3734,7 +3767,7 @@ export const TrainingTab: React.FC = () => {
               <div className="space-y-2">
                 <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">Remove exercise?</h2>
                 <p className="text-[0.8125rem] text-[#B5B5B5]">
-                  Remove {resolveExerciseName(exerciseToDelete, undefined, allExercises)} from {activeDay}?
+                  Remove {resolveExerciseName(exerciseToDelete, undefined, allExercises)} from {formatSplitDayChipLabel(activeDay)}?
                 </p>
               </div>
               <div className="space-y-3 pt-1">

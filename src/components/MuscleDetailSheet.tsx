@@ -1,13 +1,14 @@
 import React, { useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronRight, Dumbbell, X } from 'lucide-react';
+import { ChevronRight, X } from 'lucide-react';
 import { Exercise } from '../types';
 import { MuscleRecoveryState } from '../lib/muscleStatus';
 import {
   getExercisesTargetingSubMuscle,
   SubMuscleStatus,
 } from '../lib/subMuscles';
-import { EXERCISE_MEDIA } from '../lib/exerciseMedia';
+import { getExerciseMediaBadge } from '../lib/exerciseMedia';
+import { ExerciseThumbnail } from './ExerciseThumbnail';
 import { cn } from '../lib/utils';
 
 interface MuscleDetailSheetProps {
@@ -241,34 +242,18 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
             targetingExercises.map(({ exercise, role }) => {
               const customImg =
                 customAssets[exercise.id]?.customAnatomyImage || exercise.customAnatomyImage;
-              const thumbSrc = customImg || EXERCISE_MEDIA[exercise.id]?.muscleImage;
               const loggedSets = loggedSetsByExerciseId.get(exercise.id);
+              const mediaBadge = getExerciseMediaBadge(exercise.id);
 
               return (
                 <button
                   key={exercise.id}
                   type="button"
                   onClick={() => onSelectExercise(exercise)}
-                  className="w-full min-h-[56px] max-h-[64px] py-2 px-4 hover:bg-[#0E0F10]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C87533] flex items-center justify-between gap-3 text-left transition-colors"
+                  className="w-full min-h-[76px] py-2.5 px-4 hover:bg-[#0E0F10]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C87533] flex items-center justify-between gap-3 text-left transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="w-[40px] h-[40px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] overflow-hidden shrink-0 flex items-center justify-center">
-                      {thumbSrc ? (
-                        <img
-                          src={thumbSrc}
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                          className="w-[40px] h-[40px] object-cover"
-                        />
-                      ) : (
-                        <Dumbbell
-                          size={18}
-                          className={exercise.isCustom ? 'text-[#C87533]' : 'text-[#B5B5B5]'}
-                          aria-hidden="true"
-                        />
-                      )}
-                    </div>
+                    <ExerciseThumbnail exercise={exercise} customImage={customImg} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <span className="text-[0.9375rem] font-medium text-[#F2F2F0] leading-tight truncate">
@@ -298,7 +283,19 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
                       </div>
                     </div>
                   </div>
-                  <ChevronRight size={16} className="text-[#B5B5B5] shrink-0" aria-hidden="true" />
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span
+                      className={cn(
+                        'px-2 py-0.5 rounded-full border text-[11px] font-semibold leading-tight shrink-0',
+                        mediaBadge === 'Video'
+                          ? 'bg-[#C87533]/15 border-[#C87533]/50 text-[#C87533]'
+                          : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5]'
+                      )}
+                    >
+                      {mediaBadge}
+                    </span>
+                    <ChevronRight size={16} className="text-[#B5B5B5] shrink-0" aria-hidden="true" />
+                  </div>
                 </button>
               );
             })

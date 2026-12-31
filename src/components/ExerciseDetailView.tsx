@@ -20,7 +20,7 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts';
-import { EXERCISE_MEDIA } from '../lib/exerciseMedia';
+import { EXERCISE_MEDIA, getExerciseMediaBadge } from '../lib/exerciseMedia';
 import { Exercise, SetLog, WorkoutLog } from '../types';
 import { dbService } from '../lib/db';
 import { deriveExerciseStatsFromWorkouts, evaluate1RM, filterValidLoggedSets } from '../services/analyticsService';
@@ -530,6 +530,21 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
                   Custom
                 </span>
               )}
+              {(() => {
+                const badge = getExerciseMediaBadge(exercise.id);
+                return (
+                  <span
+                    className={cn(
+                      'inline-flex items-center h-[20px] px-2 rounded-full border text-[11px] font-semibold shrink-0',
+                      badge === 'Video'
+                        ? 'bg-[#C87533]/15 border-[#C87533]/50 text-[#C87533]'
+                        : 'bg-[#17181A] border-[#26282C] text-[#B5B5B5]'
+                    )}
+                  >
+                    {badge}
+                  </span>
+                );
+              })()}
             </div>
             <div className="text-[0.75rem] font-medium text-[#B5B5B5] leading-tight truncate mt-0.5">
               {exercise.category}
@@ -657,54 +672,59 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
               )}
             </Reveal>
 
+            {stats && (
             <Reveal as="section" delay={40} className={cn(EXERCISE_UI.card, 'p-4 space-y-3')}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Progress chart</h3>
+                {chartData.length >= 2 && (
+                  <div className="flex gap-2 overflow-x-auto no-scrollbar px-0 py-1 scroll-smooth snap-x">
+                    {(['1M', '3M', '6M', 'All'] as const).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => setRange(r)}
+                        className={cn(
+                          'shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-semibold transition-colors inline-flex items-center justify-center border snap-start active:scale-[0.98]',
+                          range === r
+                            ? 'bg-[#C87533] border-[#C87533] text-white'
+                            : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
+                        )}
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {chartData.length >= 2 && (
                 <div className="flex gap-2 overflow-x-auto no-scrollbar px-0 py-1 scroll-smooth snap-x">
-                  {(['1M', '3M', '6M', 'All'] as const).map((r) => (
+                  {(
+                    [
+                      { id: 'weight', label: 'Weight' },
+                      { id: 'volume', label: 'Volume' },
+                      { id: 'reps', label: 'Reps' },
+                      { id: 'est1rm', label: 'Est. 1RM' },
+                    ] as const
+                  ).map((m) => (
                     <button
-                      key={r}
+                      key={m.id}
                       type="button"
-                      onClick={() => setRange(r)}
+                      onClick={() => setMetric(m.id)}
                       className={cn(
                         'shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-semibold transition-colors inline-flex items-center justify-center border snap-start active:scale-[0.98]',
-                        range === r
+                        metric === m.id
                           ? 'bg-[#C87533] border-[#C87533] text-white'
                           : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
                       )}
                     >
-                      {r}
+                      {m.label}
                     </button>
                   ))}
                 </div>
-              </div>
+              )}
 
-              <div className="flex gap-2 overflow-x-auto no-scrollbar px-0 py-1 scroll-smooth snap-x">
-                {(
-                  [
-                    { id: 'weight', label: 'Weight' },
-                    { id: 'volume', label: 'Volume' },
-                    { id: 'reps', label: 'Reps' },
-                    { id: 'est1rm', label: 'Est. 1RM' },
-                  ] as const
-                ).map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setMetric(m.id)}
-                    className={cn(
-                      'shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-semibold transition-colors inline-flex items-center justify-center border snap-start active:scale-[0.98]',
-                      metric === m.id
-                        ? 'bg-[#C87533] border-[#C87533] text-white'
-                        : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
-                    )}
-                  >
-                    {m.label}
-                  </button>
-                ))}
-              </div>
-
-              {chartData.length >= 1 ? (
+              {chartData.length >= 2 ? (
                 <div className="space-y-1.5">
                   <div className="h-48 w-full pt-2">
                     <ResponsiveContainer width="100%" height="100%">
@@ -759,13 +779,14 @@ export const UnifiedExerciseDetailModal: React.FC<UnifiedExerciseDetailModalProp
               ) : (
                 <div className="rounded-[12px] bg-[#0E0F10] border border-[#26282C] p-4 flex flex-col items-center justify-center text-center gap-1.5">
                   <TrendingUp size={18} className="text-[#C87533]" aria-hidden="true" />
-                  <p className="text-[0.9375rem] font-medium text-[#F2F2F0]">No sessions in this range yet</p>
+                  <p className="text-[0.9375rem] font-medium text-[#F2F2F0]">Not enough sessions to plot yet</p>
                   <p className="text-[0.8125rem] text-[#B5B5B5] max-w-xs">
-                    Log a completed set for {exercise.name} in Train{range !== 'All' ? ' or switch range to All' : ''} to plot your real progression.
+                    Log at least 2 sessions for {exercise.name}{range !== 'All' ? ' (or switch range after logging more sessions)' : ''} to view progression trends.
                   </p>
                 </div>
               )}
             </Reveal>
+            )}
 
             {exercise.category !== 'Warmup' && (
               <Reveal as="section" delay={160} className={cn(EXERCISE_UI.card, 'p-4 flex flex-wrap items-center justify-between gap-2')}>

@@ -380,8 +380,7 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
                   type="button"
                   onClick={() => setDuplicateConfirmed(true)}
                   className={cn(
-                    'h-[32px] px-3 rounded-full border text-[0.8125rem] font-semibold transition-colors inline-flex items-center justify-center',
-                    UI_TOKENS.hitY,
+                    'min-h-[44px] h-[44px] px-3.5 rounded-full border text-[0.8125rem] font-semibold transition-colors inline-flex items-center justify-center',
                     duplicateConfirmed
                       ? 'bg-[#C87533] border-[#C87533] text-white'
                       : 'bg-[#17181A] border-[#C87533] text-[#C87533]'

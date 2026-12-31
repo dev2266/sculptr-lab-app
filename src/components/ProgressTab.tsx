@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, ChevronRight, ArrowLeft, Star, TrendingUp, Dumbbell, Info } from 'lucide-react';
+import { Search, ChevronRight, ArrowLeft, Star, TrendingUp, Info } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { analyticsService, ExerciseStats } from '../services/analyticsService';
 import { SetLog, Exercise, WorkoutLog } from '../types';
@@ -7,9 +7,10 @@ import { haptics } from '../lib/haptics';
 import { cn } from '../lib/utils';
 import { getAllExercises } from '../lib/customExercises';
 import { dbService } from '../lib/db';
-import { EXERCISE_MEDIA } from '../lib/exerciseMedia';
+import { EXERCISE_MEDIA, getExerciseMediaBadge } from '../lib/exerciseMedia';
 import { UI_TOKENS } from '../lib/uiTokens';
 import { Reveal } from './Reveal';
+import { ExerciseThumbnail } from './ExerciseThumbnail';
 import {
   MetricSourceData,
   buildProgressSetPBSource,
@@ -236,96 +237,88 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
           </div>
         </div>
 
-        <Reveal as="div" delay={40} className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 space-y-2">
-          <div className="text-[0.8125rem] font-medium text-[#B5B5B5]">Weight progression (kg)</div>
-          {dailyChartData.length === 0 ? (
-            <div className="max-h-[240px] py-3 flex flex-col items-center justify-center text-center gap-2">
-              <TrendingUp size={20} className="text-[#C87533]" />
-              <p className="text-[0.9375rem] font-medium text-[#F2F2F0]">No chart data yet</p>
-              <p className="text-[0.75rem] text-[#B5B5B5] max-w-xs">
-                Log working sets for {selectedExercise.name} in Train to plot your trend.
-              </p>
-              {onTabChange && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    haptics.medium();
-                    onTabChange('training');
-                  }}
-                  className="h-[48px] px-4 rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold inline-flex items-center justify-center mt-1"
-                >
-                  Start a workout
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="h-52 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={dailyChartData} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#26282C" vertical={false} />
-                  <XAxis
-                    dataKey="label"
-                    fontSize={11}
-                    axisLine={false}
-                    tickLine={false}
-                    padding={{ left: 12, right: 12 }}
-                    minTickGap={24}
-                    tick={{ fill: '#9A9DA3', fontWeight: 500 }}
-                  />
-                  <YAxis
-                    fontSize={11}
-                    axisLine={false}
-                    tickLine={false}
-                    domain={['auto', 'auto']}
-                    tick={{ fill: '#9A9DA3', fontWeight: 500 }}
-                    width={44}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#17181A',
-                      border: '1px solid #26282C',
-                      borderRadius: '12px',
-                    }}
-                    itemStyle={{ color: '#C87533', fontSize: '0.8125rem', fontWeight: 600 }}
-                    labelStyle={{ color: '#9A9DA3', fontSize: '0.6875rem', marginBottom: '2px' }}
-                    formatter={(val: number) => [`${val} kg`, 'Max weight']}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="weight"
-                    stroke="#C87533"
-                    strokeWidth={2}
-                    dot={{ r: 4, fill: '#C87533', strokeWidth: 0 }}
-                    activeDot={{ r: 5, fill: '#C87533', stroke: '#17181A', strokeWidth: 2 }}
-                    isAnimationActive={false}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </Reveal>
+        {history.length === 0 ? (
+          <Reveal as="div" delay={40} className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex flex-col items-center justify-center text-center gap-2">
+            <TrendingUp size={20} className="text-[#C87533]" aria-hidden="true" />
+            <p className="text-[0.9375rem] font-medium text-[#F2F2F0]">No chart or session data yet</p>
+            <p className="text-[0.8125rem] text-[#B5B5B5] max-w-xs">
+              Log completed sets for {selectedExercise.name} in Train to track session history and progression.
+            </p>
+            {onTabChange && (
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.medium();
+                  onTabChange('training');
+                }}
+                className="h-[48px] px-4 rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold inline-flex items-center justify-center mt-1"
+              >
+                Start a workout
+              </button>
+            )}
+          </Reveal>
+        ) : (
+          <Reveal as="div" delay={40} className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 space-y-2">
+            <div className="text-[0.8125rem] font-medium text-[#B5B5B5]">Weight progression (kg)</div>
+            {dailyChartData.length < 2 ? (
+              <div className="py-4 flex flex-col items-center justify-center text-center gap-1.5">
+                <TrendingUp size={18} className="text-[#C87533]" aria-hidden="true" />
+                <p className="text-[0.8125rem] text-[#B5B5B5] max-w-xs">
+                  Log at least 2 sessions for {selectedExercise.name} to plot weight progression.
+                </p>
+              </div>
+            ) : (
+              <div className="h-52 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={dailyChartData} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#26282C" vertical={false} />
+                    <XAxis
+                      dataKey="label"
+                      fontSize={11}
+                      axisLine={false}
+                      tickLine={false}
+                      padding={{ left: 12, right: 12 }}
+                      minTickGap={24}
+                      tick={{ fill: '#9A9DA3', fontWeight: 500 }}
+                    />
+                    <YAxis
+                      fontSize={11}
+                      axisLine={false}
+                      tickLine={false}
+                      domain={['auto', 'auto']}
+                      tick={{ fill: '#9A9DA3', fontWeight: 500 }}
+                      width={44}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#17181A',
+                        border: '1px solid #26282C',
+                        borderRadius: '12px',
+                      }}
+                      itemStyle={{ color: '#C87533', fontSize: '0.8125rem', fontWeight: 600 }}
+                      labelStyle={{ color: '#9A9DA3', fontSize: '0.6875rem', marginBottom: '2px' }}
+                      formatter={(val: number) => [`${val} kg`, 'Max weight']}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="weight"
+                      stroke="#C87533"
+                      strokeWidth={2}
+                      dot={{ r: 4, fill: '#C87533', strokeWidth: 0 }}
+                      activeDot={{ r: 5, fill: '#C87533', stroke: '#17181A', strokeWidth: 2 }}
+                      isAnimationActive={false}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </Reveal>
+        )}
         </div>
 
+        {history.length > 0 && (
         <div className="space-y-2.5">
           <div className="text-[0.8125rem] font-medium text-[#B5B5B5]">Session history</div>
-
-          {history.length === 0 ? (
-            <div className="max-h-[240px] rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 text-center space-y-2">
-              <p className="text-[0.8125rem] text-[#B5B5B5]">Log a set in Train to start tracking history.</p>
-              {onTabChange && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    haptics.medium();
-                    onTabChange('training');
-                  }}
-                  className="h-[48px] px-4 rounded-[12px] bg-[#C87533] text-white text-[0.9375rem] font-semibold inline-flex items-center justify-center"
-                >
-                  Start a workout
-                </button>
-              )}
-            </div>
-          ) : (
             <>
               <div className="flex gap-2 overflow-x-auto no-scrollbar px-0 py-1 scroll-smooth snap-x">
                 {Array.from(new Set(history.map((s) => new Date(s.timestamp).toDateString()))).map((dateStr, i) => {
@@ -421,8 +414,8 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                 })}
               </div>
             </>
-          )}
         </div>
+        )}
         <MetricSourceSheet source={activeSource} onClose={() => setActiveSource(null)} />
       </div>
     );
@@ -437,7 +430,11 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
   return (
     <div className={cn(UI_TOKENS.pageShell, 'no-scrollbar')}>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[0.75rem] font-normal text-[#B5B5B5]">Training trends &amp; estimated 1RM</p>
+        <p className="text-[0.75rem] font-normal text-[#B5B5B5] tabular-nums">
+          {search.trim()
+            ? `${filteredExercises.length} of ${allExercises.length} exercises`
+            : 'Training trends & estimated 1RM'}
+        </p>
       </div>
 
       {statsLoaded && !hasAnyData && !search.trim() && (
@@ -538,8 +535,8 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
           </div>
           <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden lg:grid lg:grid-cols-2 lg:divide-y-0 lg:gap-3 lg:bg-transparent lg:border-0 lg:overflow-visible">
             {[1, 2, 3, 4, 5, 6].map((idx) => (
-              <div key={idx} className="h-[64px] px-4 flex items-center gap-3 rounded-[16px] lg:bg-[#17181A] lg:border lg:border-[#26282C]">
-                <div className="w-[44px] h-[44px] rounded-[12px] bg-[#26282C] animate-pulse shrink-0" />
+              <div key={idx} className="min-h-[76px] px-4 py-2.5 flex items-center gap-3 rounded-[16px] lg:bg-[#17181A] lg:border lg:border-[#26282C]">
+                <div className="w-[56px] h-[56px] rounded-[12px] bg-[#26282C] animate-pulse shrink-0" />
                 <div className="flex-1 space-y-1.5 min-w-0">
                   <div className="h-3.5 w-32 rounded bg-[#26282C] animate-pulse" />
                   <div className="h-3 w-20 rounded bg-[#26282C] animate-pulse" />
@@ -563,7 +560,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
         <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden lg:grid lg:grid-cols-2 lg:divide-y-0 lg:gap-3 lg:bg-transparent lg:border-0 lg:overflow-visible">
           {listToShow.map((exercise, idx) => {
             const exStats = allStats[exercise.id];
-            const thumbSrc = EXERCISE_MEDIA[exercise.id]?.muscleImage;
+            const mediaBadge = getExerciseMediaBadge(exercise.id);
             return (
               <Reveal key={exercise.id} index={idx}>
               <button
@@ -572,16 +569,10 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                   haptics.light();
                   handleSelectExercise(exercise);
                 }}
-                className="w-full min-h-[56px] py-2.5 flex justify-between items-center px-4 hover:bg-[#0E0F10]/60 transition-colors text-left rounded-[16px] lg:bg-[#17181A] lg:border lg:border-[#26282C] active:scale-[0.98] transition-transform"
+                className="w-full min-h-[76px] py-2.5 flex justify-between items-center px-4 hover:bg-[#0E0F10]/60 transition-colors text-left rounded-[16px] lg:bg-[#17181A] lg:border lg:border-[#26282C] active:scale-[0.98] transition-transform"
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1 pr-2">
-                  <div className="w-[44px] h-[44px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] overflow-hidden shrink-0 flex items-center justify-center">
-                    {thumbSrc ? (
-                      <img src={thumbSrc} alt="" className="w-full h-full object-cover" loading="lazy" decoding="async" />
-                    ) : (
-                      <Dumbbell size={20} className="text-[#B5B5B5]" />
-                    )}
-                  </div>
+                  <ExerciseThumbnail exercise={exercise} customImage={exercise.customAnatomyImage} />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                       <span className="text-[15px] font-medium text-[#F2F2F0] leading-snug break-words">{exercise.name}</span>
@@ -591,7 +582,19 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                         </span>
                       )}
                     </div>
-                    <div className="text-[12px] text-[#B5B5B5] leading-tight mt-0.5">{exercise.category}</div>
+                    <div className="mt-0.5 flex items-center gap-1.5 min-w-0">
+                      <span className="text-[12px] text-[#B5B5B5] leading-tight truncate">{exercise.category}</span>
+                      <span
+                        className={cn(
+                          'px-2 py-0.5 rounded-full border text-[11px] font-semibold leading-tight shrink-0',
+                          mediaBadge === 'Video'
+                            ? 'bg-[#C87533]/15 border-[#C87533]/50 text-[#C87533]'
+                            : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5]'
+                        )}
+                      >
+                        {mediaBadge}
+                      </span>
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2.5 shrink-0">

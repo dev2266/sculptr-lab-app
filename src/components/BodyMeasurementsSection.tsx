@@ -38,10 +38,15 @@ export const BodyMeasurementsSection: React.FC = () => {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [selectedSite, setSelectedSite] = useState<MeasurementSite>('waist');
   const [showTableView, setShowTableView] = useState(false);
+  const [saveState, setSaveState] = useState<'idle' | 'unsaved' | 'saving' | 'saved' | 'error'>('idle');
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
 
   const loadMeasurements = async () => {
     const list = await dbService.getBodyMeasurements();
     setEntries(list);
+    if (list.length > 0) {
+      setSaveState((prev) => (prev === 'idle' ? 'saved' : prev));
+    }
   };
 
   useEffect(() => {
@@ -90,12 +95,16 @@ export const BodyMeasurementsSection: React.FC = () => {
     };
 
     try {
+      setSaveState('saving');
       await dbService.saveBodyMeasurement(entry);
       await loadMeasurements();
+      setSaveState('saved');
+      setLastSavedAt(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
       haptics.success();
       showToast(editingEntry ? 'Measurement updated' : 'Measurements saved', 'success');
       resetForm();
     } catch {
+      setSaveState('error');
       setFormError('Could not save measurement. Try again.');
     }
   };
@@ -153,6 +162,26 @@ export const BodyMeasurementsSection: React.FC = () => {
           </h2>
           <p className="text-[0.75rem] text-[#B5B5B5] mt-0.5">Track circumference in centimetres (cm)</p>
         </div>
+        <span
+          role="status"
+          aria-live="polite"
+          className={cn(
+            'h-[28px] px-2.5 rounded-full border text-[0.75rem] font-medium inline-flex items-center shrink-0 tabular-nums',
+            saveState === 'unsaved' || saveState === 'saving' || saveState === 'error'
+              ? 'bg-[#0E0F10] border-[#C87533] text-[#C87533]'
+              : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5]'
+          )}
+        >
+          {saveState === 'saving'
+            ? 'Saving…'
+            : saveState === 'unsaved'
+            ? 'Unsaved changes'
+            : saveState === 'error'
+            ? 'Save failed'
+            : lastSavedAt
+            ? `Saved · ${lastSavedAt}`
+            : 'Saved'}
+        </span>
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-3">
@@ -169,6 +198,7 @@ export const BodyMeasurementsSection: React.FC = () => {
               setDateInput(e.target.value);
               setFormError(null);
               setFieldErrors((prev) => ({ ...prev, date: undefined }));
+              setSaveState('unsaved');
             }}
             className="w-full h-[48px] px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.9375rem] text-[#F2F2F0]"
           />
@@ -197,6 +227,7 @@ export const BodyMeasurementsSection: React.FC = () => {
                     setValues((prev) => ({ ...prev, [site.key]: nextVal }));
                     setFormError(null);
                     setFieldErrors((prev) => ({ ...prev, [site.key]: undefined }));
+                    setSaveState('unsaved');
                   }}
                   className={cn(
                     'w-full h-[48px] pl-3 pr-12 rounded-[12px] bg-[#17181A] border text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#B5B5B5] focus:outline-none',
@@ -246,57 +277,59 @@ export const BodyMeasurementsSection: React.FC = () => {
         </div>
       </form>
 
+      {entries.length > 0 && (
       <Reveal delay={0} className="border-t border-[#26282C] pt-3 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] flex items-center gap-1.5">
             <TrendingUp size={16} className="text-[#C87533]" />
             Trend ({selectedSiteMeta.label}, cm)
           </span>
-          <button
-            type="button"
-            onClick={() => {
-              haptics.light();
-              setShowTableView((prev) => !prev);
-            }}
-            className="h-[32px] px-3 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center justify-center gap-1.5"
-          >
-            <TableIcon size={14} className="text-[#C87533]" />
-            {showTableView ? 'View chart' : 'View table'}
-          </button>
+          {chartData.length >= 2 && (
+            <button
+              type="button"
+              onClick={() => {
+                haptics.light();
+                setShowTableView((prev) => !prev);
+              }}
+              className="min-h-[44px] h-[44px] px-3.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center justify-center gap-1.5"
+            >
+              <TableIcon size={14} className="text-[#C87533]" />
+              {showTableView ? 'View chart' : 'View table'}
+            </button>
+          )}
         </div>
 
-        <div className="flex gap-2 overflow-x-auto no-scrollbar px-0 py-1 scroll-smooth snap-x" role="tablist" aria-label="Measurement site selector">
-          {MEASUREMENT_SITES.map((site) => {
-            const active = selectedSite === site.key;
-            return (
-              <button
-                key={site.key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => {
-                  haptics.light();
-                  setSelectedSite(site.key);
-                }}
-                className={cn(
-                  'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-semibold border transition-colors inline-flex items-center justify-center snap-start active:scale-[0.98]',
-                  active
-                    ? 'bg-[#C87533] border-[#C87533] text-white'
-                    : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
-                )}
-              >
-                {site.label}
-              </button>
-            );
-          })}
-        </div>
+        {chartData.length >= 2 && (
+          <div className="flex gap-2 overflow-x-auto no-scrollbar px-0 py-1 scroll-smooth snap-x" role="tablist" aria-label="Measurement site selector">
+            {MEASUREMENT_SITES.map((site) => {
+              const active = selectedSite === site.key;
+              return (
+                <button
+                  key={site.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    haptics.light();
+                    setSelectedSite(site.key);
+                  }}
+                  className={cn(
+                    'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-semibold border transition-colors inline-flex items-center justify-center snap-start active:scale-[0.98]',
+                    active
+                      ? 'bg-[#C87533] border-[#C87533] text-white'
+                      : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
+                  )}
+                >
+                  {site.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {chartData.length < 2 ? (
-          <div className="py-3 text-center">
-            <p className="text-[0.9375rem] font-medium text-[#F2F2F0]">
-              {chartData.length === 0 ? 'No data yet' : `Not enough ${selectedSiteMeta.label.toLowerCase()} data yet`}
-            </p>
-            <p className="text-[0.75rem] text-[#B5B5B5] mt-0.5">
+          <div className="py-2">
+            <p className="text-[0.8125rem] text-[#B5B5B5]">
               Log at least 2 entries for {selectedSiteMeta.label} to view its cm trend.
             </p>
           </div>
@@ -365,6 +398,7 @@ export const BodyMeasurementsSection: React.FC = () => {
           </div>
         )}
       </Reveal>
+      )}
 
       <div className="border-t border-[#26282C] pt-3 space-y-2">
         <h3 className="text-[0.9375rem] font-semibold text-[#F2F2F0]">

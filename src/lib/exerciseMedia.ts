@@ -5,6 +5,8 @@ export interface ExerciseMediaEntry {
   secondaryLabels: string[];
 }
 
+export type ExerciseMediaBadge = 'Video' | 'Guide';
+
 export const EXERCISE_MEDIA: Record<string, ExerciseMediaEntry> = {
   'bench-press': {
     movementVideo: '/media/bench-press-movement.mp4',
@@ -289,3 +291,16 @@ export const EXERCISE_MEDIA: Record<string, ExerciseMediaEntry> = {
     secondaryLabels: ['Front Delts'],
   },
 };
+
+export function hasExerciseVideo(exerciseId: string): boolean {
+  return Boolean(EXERCISE_MEDIA[exerciseId]?.movementVideo);
+}
+
+export function getExerciseMediaBadge(exerciseId: string): ExerciseMediaBadge {
+  return hasExerciseVideo(exerciseId) ? 'Video' : 'Guide';
+}
+
+export const BUILT_IN_VIDEO_COUNT = Object.values(EXERCISE_MEDIA).filter((entry) =>
+  Boolean(entry.movementVideo)
+).length;
+

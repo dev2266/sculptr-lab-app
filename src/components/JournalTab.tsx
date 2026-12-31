@@ -734,8 +734,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                         setLoggedRestDays(setLoggedRestDay(selectedKey, false));
                       }}
                       className={cn(
-                        'h-[32px] px-3 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.8125rem] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] shrink-0 inline-flex items-center justify-center',
-                        UI_TOKENS.hitY
+                        'min-h-[44px] h-[44px] px-3.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.8125rem] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] shrink-0 inline-flex items-center justify-center'
                       )}
                     >
                       Unmark

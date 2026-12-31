@@ -26,6 +26,41 @@ export const SPLIT_DAYS: SplitDay[] = [
   'Day 7',
 ];
 
+export function getTodaySplitDay(date: Date = new Date()): SplitDay {
+  const idx = (date.getDay() + 6) % 7;
+  return SPLIT_DAYS[idx] || 'Day 1';
+}
+
+export function formatSplitDayChipLabel(day: SplitDay): string {
+  return day === 'Day 7' ? 'Rest' : day.replace('Day ', 'D');
+}
+
+export interface TodayProgramSummary {
+  todaySplitDay: SplitDay;
+  todayChipLabel: string;
+  isRest: boolean;
+  focusLabel: string;
+  exercises: Exercise[];
+}
+
+export function getTodayProgramSummary(
+  plan: SplitPlan,
+  date: Date = new Date(),
+  customSplits: Record<string, string[]> = {}
+): TodayProgramSummary {
+  const todaySplitDay = getTodaySplitDay(date);
+  const isRest = isEffectiveRestDay(plan, todaySplitDay);
+  const focusLabel = isRest ? 'Rest day' : getPlanDayFocusLabel(plan, todaySplitDay);
+  const exercises = isRest ? [] : getPlanDayExercises(plan, todaySplitDay, 1, customSplits);
+  return {
+    todaySplitDay,
+    todayChipLabel: formatSplitDayChipLabel(todaySplitDay),
+    isRest,
+    focusLabel,
+    exercises,
+  };
+}
+
 export function isPlanRestDay(plan: SplitPlan, day: SplitDay): boolean {
   if (plan === '4-Day Elite Growth') return day === 'Day 3' || day === 'Day 6' || day === 'Day 7';
   if (plan === '3-Day Full Body') return day === 'Day 2' || day === 'Day 4' || day === 'Day 6' || day === 'Day 7';
@@ -190,7 +225,7 @@ export function getStoredActiveDay(): SplitDay {
   } catch {
     // ignore
   }
-  return 'Day 1';
+  return getTodaySplitDay();
 }
 
 export const LOGGED_REST_DAYS_KEY = 'sculptr_logged_rest_days';

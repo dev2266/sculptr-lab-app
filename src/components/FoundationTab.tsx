@@ -69,6 +69,8 @@ export const FoundationTab: React.FC = () => {
   const [localProtein, setLocalProtein] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [saveState, setSaveState] = useState<'saved' | 'saving' | 'unsaved' | 'error'>('saved');
+  const [lastSavedTime, setLastSavedTime] = useState<string | null>(null);
   const [vaultItems, setVaultItems] = useState(['backup', 'import', 'report', 'reset']);
 
   const handleReset = async () => {
@@ -231,15 +233,23 @@ export const FoundationTab: React.FC = () => {
     const roundedVal = field === 'weight' ? Math.round(val) : Math.round(val * 10) / 10;
     const newData = { ...recoveryData, [field]: roundedVal };
     setRecoveryData(newData);
+    setSaveState('saving');
 
-    await dbService.saveRecovery({
-      date: newData.date,
-      proteinGrams: newData.proteinGrams ?? 0,
-      sleepHours: newData.sleepHours ?? 0,
-      bodyWeightKg: newData.weight ?? 0,
-    });
-    haptics.light();
-    loadData();
+    try {
+      await dbService.saveRecovery({
+        date: newData.date,
+        proteinGrams: newData.proteinGrams ?? 0,
+        sleepHours: newData.sleepHours ?? 0,
+        bodyWeightKg: newData.weight ?? 0,
+      });
+      setSaveState('saved');
+      setLastSavedTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      haptics.light();
+      loadData();
+    } catch {
+      setSaveState('error');
+      showToast('Failed to save check-in', 'error');
+    }
   };
 
   const generateReport = async () => {
@@ -420,6 +430,26 @@ export const FoundationTab: React.FC = () => {
     <div className={UI_TOKENS.pageShell}>
       <div className="w-full flex items-center justify-between gap-2">
         <p className="text-[0.75rem] font-normal text-[#B5B5B5]">Recovery score &amp; daily check-in</p>
+        <span
+          role="status"
+          aria-live="polite"
+          className={cn(
+            'h-[26px] px-2.5 rounded-full border text-[0.75rem] font-medium inline-flex items-center shrink-0 tabular-nums',
+            saveState === 'unsaved' || saveState === 'saving' || saveState === 'error'
+              ? 'bg-[#17181A] border-[#C87533] text-[#C87533]'
+              : 'bg-[#17181A] border-[#26282C] text-[#B5B5B5]'
+          )}
+        >
+          {saveState === 'saving'
+            ? 'Saving…'
+            : saveState === 'unsaved'
+            ? 'Unsaved changes'
+            : saveState === 'error'
+            ? 'Save failed'
+            : lastSavedTime
+            ? `Saved · ${lastSavedTime}`
+            : 'Saved'}
+        </span>
       </div>
 
       <div className="w-full space-y-3 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start lg:space-y-0">
@@ -512,7 +542,10 @@ export const FoundationTab: React.FC = () => {
                   placeholder="— kg"
                   value={localWeight}
                   onKeyDown={blockInvalidNumericKeys}
-                  onChange={(e) => setLocalWeight(e.target.value.replace('-', ''))}
+                  onChange={(e) => {
+                    setLocalWeight(e.target.value.replace('-', ''));
+                    setSaveState('unsaved');
+                  }}
                   onBlur={handleWeightSubmit}
                   className="w-full h-[48px] px-1 bg-transparent border-b border-[#26282C] focus:border-[#C87533] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#B5B5B5]"
                 />
@@ -532,7 +565,10 @@ export const FoundationTab: React.FC = () => {
                   placeholder="— hrs"
                   value={localSleep}
                   onKeyDown={blockInvalidNumericKeys}
-                  onChange={(e) => setLocalSleep(e.target.value.replace('-', ''))}
+                  onChange={(e) => {
+                    setLocalSleep(e.target.value.replace('-', ''));
+                    setSaveState('unsaved');
+                  }}
                   onBlur={handleSleepSubmit}
                   className="w-full h-[48px] px-1 bg-transparent border-b border-[#26282C] focus:border-[#C87533] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#B5B5B5]"
                 />
@@ -551,7 +587,10 @@ export const FoundationTab: React.FC = () => {
                   placeholder="— g"
                   value={localProtein}
                   onKeyDown={blockInvalidNumericKeys}
-                  onChange={(e) => setLocalProtein(e.target.value.replace('-', ''))}
+                  onChange={(e) => {
+                    setLocalProtein(e.target.value.replace('-', ''));
+                    setSaveState('unsaved');
+                  }}
                   onBlur={handleProteinSubmit}
                   className="w-full h-[48px] px-1 bg-transparent border-b border-[#26282C] focus:border-[#C87533] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#B5B5B5]"
                 />
