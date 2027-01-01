@@ -5,13 +5,13 @@ export const ACCORDION_HEIGHT_MS = 320;
 export const ACCORDION_OPACITY_MS = 240;
 export const ACCORDION_CHEVRON_MS = 280;
 
-export const REVEAL_OFFSET_PX = 12;
-export const REVEAL_DURATION_MS = 360;
-export const REVEAL_THRESHOLD = 0.08;
-export const REVEAL_ROOT_MARGIN = '0px 0px 12% 0px';
-export const REVEAL_STAGGER_MS = 45;
-export const REVEAL_MAX_DELAY_MS = 240;
-export const REVEAL_GROUP_CAP = 6;
+export const REVEAL_OFFSET_PX = 10;
+export const REVEAL_DURATION_MS = 260;
+export const REVEAL_THRESHOLD = 0.04;
+export const REVEAL_ROOT_MARGIN = '8% 0px 8% 0px';
+export const REVEAL_STAGGER_MS = 30;
+export const REVEAL_MAX_DELAY_MS = 120;
+export const REVEAL_GROUP_CAP = 4;
 
 export const TAB_SWITCH_OFFSET_PX = 6;
 export const TAB_SWITCH_DURATION_MS = 240;

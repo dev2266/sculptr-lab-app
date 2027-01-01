@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import {
   MOTION_EASE_CSS,
   REVEAL_DURATION_MS,
@@ -27,6 +27,94 @@ export function usePrefersReducedMotion(): boolean {
   return reducedMotion;
 }
 
+type ObserverEntryCallback = (entry: IntersectionObserverEntry) => void;
+
+interface SharedObserverBucket {
+  observer: IntersectionObserver;
+  listeners: Map<Element, ObserverEntryCallback>;
+}
+
+const observerBuckets = new WeakMap<Element, SharedObserverBucket>();
+let viewportBucket: SharedObserverBucket | null = null;
+
+function findScrollRoot(el: HTMLElement): Element | null {
+  let node: HTMLElement | null = el.parentElement;
+  while (node && node !== document.body && node !== document.documentElement) {
+    const style = window.getComputedStyle(node);
+    const overflowY = style.overflowY;
+    if (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') {
+      return node;
+    }
+    node = node.parentElement;
+  }
+  return null;
+}
+
+function getSharedBucket(root: Element | null): SharedObserverBucket {
+  if (root) {
+    const existing = observerBuckets.get(root);
+    if (existing) return existing;
+  } else if (viewportBucket) {
+    return viewportBucket;
+  }
+
+  const listeners = new Map<Element, ObserverEntryCallback>();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const cb = listeners.get(entry.target);
+        if (cb) cb(entry);
+      }
+    },
+    {
+      root,
+      threshold: [0, REVEAL_THRESHOLD],
+      rootMargin: REVEAL_ROOT_MARGIN,
+    }
+  );
+
+  const bucket: SharedObserverBucket = { observer, listeners };
+  if (root) {
+    observerBuckets.set(root, bucket);
+  } else {
+    viewportBucket = bucket;
+  }
+  return bucket;
+}
+
+function observeShared(el: Element, root: Element | null, cb: ObserverEntryCallback): () => void {
+  const bucket = getSharedBucket(root);
+  bucket.listeners.set(el, cb);
+  bucket.observer.observe(el);
+
+  return () => {
+    bucket.listeners.delete(el);
+    bucket.observer.unobserve(el);
+    if (bucket.listeners.size === 0) {
+      bucket.observer.disconnect();
+      if (root) {
+        observerBuckets.delete(root);
+      } else if (viewportBucket === bucket) {
+        viewportBucket = null;
+      }
+    }
+  };
+}
+
+function getRootBounds(root: Element | null): { top: number; bottom: number } {
+  if (root) {
+    const r = root.getBoundingClientRect();
+    return { top: r.top, bottom: r.bottom };
+  }
+  return { top: 0, bottom: window.innerHeight || 0 };
+}
+
+function isRectNearViewport(rect: DOMRect, bounds: { top: number; bottom: number }): boolean {
+  const height = Math.max(0, bounds.bottom - bounds.top);
+  const pad = height * 0.08;
+  return rect.bottom >= bounds.top - pad && rect.top <= bounds.bottom + pad;
+}
+
 export interface RevealProps extends React.HTMLAttributes<HTMLElement> {
   children: React.ReactNode;
   className?: string;
@@ -40,76 +128,112 @@ export const Reveal = React.forwardRef<HTMLElement, RevealProps>(function Reveal
   forwardedRef
 ) {
   const localRef = useRef<HTMLElement | null>(null);
-  const mountedAtRef = useRef<number>(typeof performance !== 'undefined' ? performance.now() : Date.now());
   const isReduced = usePrefersReducedMotion();
+  const hasInteractedRef = useRef(false);
+  const rootRef = useRef<Element | null>(null);
 
-  const [isRevealed, setIsRevealed] = useState<boolean>(() => {
+  const [isVisible, setIsVisible] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
     if (!('IntersectionObserver' in window)) return true;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return true;
-    return false;
+    return true;
   });
 
-  const [isSettled, setIsSettled] = useState<boolean>(() => isRevealed || isReduced);
-  const [scrolledIn, setScrolledIn] = useState<boolean>(false);
+  const [exitOffsetPx, setExitOffsetPx] = useState<number>(REVEAL_OFFSET_PX);
+  const [isAnimating, setIsAnimating] = useState<boolean>(false);
+  const [transitionDelayMs, setTransitionDelayMs] = useState<number>(0);
 
-  const rawDelayMs = isReduced
-    ? 0
-    : scrolledIn
+  const computedInitialDelay = isReduced
     ? 0
     : typeof delay === 'number'
-    ? Math.min(delay, REVEAL_MAX_DELAY_MS)
+    ? Math.min(Math.max(0, delay), REVEAL_MAX_DELAY_MS)
     : typeof index === 'number'
     ? index >= REVEAL_GROUP_CAP
-      ? REVEAL_MAX_DELAY_MS
-      : Math.min(index * REVEAL_STAGGER_MS, REVEAL_MAX_DELAY_MS)
+      ? 0
+      : Math.min(Math.max(0, index) * REVEAL_STAGGER_MS, REVEAL_MAX_DELAY_MS)
     : 0;
 
-  useEffect(() => {
-    if (isRevealed || isReduced) return;
-    const el = localRef.current;
-    if (!el) return;
-
-    if (!('IntersectionObserver' in window)) {
-      setIsRevealed(true);
+  useLayoutEffect(() => {
+    if (isReduced) {
+      setIsVisible(true);
+      setIsAnimating(false);
+      setTransitionDelayMs(0);
       return;
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting || entry.intersectionRatio >= REVEAL_THRESHOLD) {
-            const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-            if (now - mountedAtRef.current > 180) {
-              setScrolledIn(true);
-            }
-            setIsRevealed(true);
-            observer.unobserve(entry.target);
-            observer.disconnect();
-            break;
-          }
-        }
-      },
-      {
-        threshold: REVEAL_THRESHOLD,
-        rootMargin: REVEAL_ROOT_MARGIN,
-      }
-    );
+    const el = localRef.current;
+    if (!el || typeof window === 'undefined' || !('IntersectionObserver' in window)) {
+      setIsVisible(true);
+      setIsAnimating(false);
+      return;
+    }
 
-    observer.observe(el);
+    const root = findScrollRoot(el);
+    rootRef.current = root;
+
+    // Synchronous initial check: above-the-fold and restored-scroll elements stay immediately visible.
+    const bounds = getRootBounds(root);
+    const rect = el.getBoundingClientRect();
+    const nearNow = isRectNearViewport(rect, bounds);
+
+    if (nearNow) {
+      setIsVisible(true);
+      setIsAnimating(false);
+      setTransitionDelayMs(0);
+    } else {
+      setIsVisible(false);
+      setExitOffsetPx(rect.top < bounds.top ? -REVEAL_OFFSET_PX : REVEAL_OFFSET_PX);
+      setIsAnimating(false);
+      setTransitionDelayMs(0);
+    }
+
+    const unsubscribe = observeShared(el, root, (entry) => {
+      const currentBounds = entry.rootBounds
+        ? { top: entry.rootBounds.top, bottom: entry.rootBounds.bottom }
+        : getRootBounds(rootRef.current);
+
+      if (entry.isIntersecting || entry.intersectionRatio >= REVEAL_THRESHOLD) {
+        const nextDelay = hasInteractedRef.current ? 0 : Math.min(computedInitialDelay, REVEAL_STAGGER_MS);
+        hasInteractedRef.current = true;
+        setTransitionDelayMs(nextDelay);
+        setIsAnimating(true);
+        setIsVisible(true);
+      } else {
+        hasInteractedRef.current = true;
+        const offset = entry.boundingClientRect.top < currentBounds.top ? -REVEAL_OFFSET_PX : REVEAL_OFFSET_PX;
+        setTransitionDelayMs(0);
+        setExitOffsetPx(offset);
+        setIsAnimating(true);
+        setIsVisible(false);
+      }
+    });
+
+    // Safety fallback: never leave an in-viewport element stuck hidden after rapid scroll/restore.
+    const safetyTimer = window.setTimeout(() => {
+      const node = localRef.current;
+      if (!node) return;
+      const b = getRootBounds(rootRef.current);
+      const r = node.getBoundingClientRect();
+      if (isRectNearViewport(r, b)) {
+        setTransitionDelayMs(0);
+        setIsVisible(true);
+        setIsAnimating(false);
+      }
+    }, 900);
 
     return () => {
-      observer.disconnect();
+      window.clearTimeout(safetyTimer);
+      unsubscribe();
     };
-  }, [isRevealed, isReduced]);
+  }, [isReduced, computedInitialDelay]);
 
   useEffect(() => {
-    if (!isRevealed || isSettled || isReduced) return;
+    if (!isAnimating || isReduced) return;
     const timer = window.setTimeout(() => {
-      setIsSettled(true);
-    }, REVEAL_DURATION_MS + rawDelayMs + 60);
+      setIsAnimating(false);
+    }, REVEAL_DURATION_MS + transitionDelayMs + 60);
     return () => window.clearTimeout(timer);
-  }, [isRevealed, isSettled, isReduced, rawDelayMs]);
+  }, [isAnimating, isReduced, transitionDelayMs, isVisible]);
 
   const setRefs = (node: HTMLElement | null) => {
     localRef.current = node;
@@ -122,24 +246,24 @@ export const Reveal = React.forwardRef<HTMLElement, RevealProps>(function Reveal
 
   const handleTransitionEnd = (e: React.TransitionEvent<HTMLElement>) => {
     if (e.target === e.currentTarget && (e.propertyName === 'opacity' || e.propertyName === 'transform')) {
-      setIsSettled(true);
+      setIsAnimating(false);
     }
     onTransitionEnd?.(e);
   };
 
   const style: React.CSSProperties = {
     ...propStyle,
-    opacity: isRevealed || isReduced ? 1 : 0,
+    opacity: isReduced || isVisible ? 1 : 0,
     transform: isReduced
       ? 'none'
-      : isRevealed
+      : isVisible
       ? 'translate3d(0, 0, 0)'
-      : `translate3d(0, ${REVEAL_OFFSET_PX}px, 0)`,
-    transition: isReduced
-      ? 'none'
-      : `opacity ${REVEAL_DURATION_MS}ms ${MOTION_EASE_CSS}, transform ${REVEAL_DURATION_MS}ms ${MOTION_EASE_CSS}`,
-    transitionDelay: !isReduced && rawDelayMs > 0 ? `${rawDelayMs}ms` : '0ms',
-    willChange: !isReduced && !isSettled ? 'transform, opacity' : undefined,
+      : `translate3d(0, ${exitOffsetPx}px, 0)`,
+    transitionProperty: isReduced ? 'none' : 'opacity, transform',
+    transitionDuration: isReduced ? '0ms' : `${REVEAL_DURATION_MS}ms`,
+    transitionTimingFunction: isReduced ? undefined : MOTION_EASE_CSS,
+    transitionDelay: !isReduced && transitionDelayMs > 0 ? `${transitionDelayMs}ms` : '0ms',
+    willChange: !isReduced && isAnimating ? 'transform, opacity' : undefined,
   };
 
   const Tag = Component as any;

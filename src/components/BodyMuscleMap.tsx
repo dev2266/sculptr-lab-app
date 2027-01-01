@@ -409,7 +409,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
         </div>
 
         {/* Exact-sized glass skeleton placeholder shown from first paint until 3D renders (never any 2D image) */}
-        {placeholderMounted && (
+        {placeholderMounted && !(prefersReducedMotion && showing3D) && (
           <div
             data-ecorche-placeholder="true"
             aria-busy={!isUnavailable}
@@ -469,7 +469,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
           <div
             ref={modelLayerRef}
             data-ecorche-model-layer="true"
-            className="absolute inset-0 z-[12] will-change-transform"
+            className={cn('absolute inset-0 z-[12]', !prefersReducedMotion && 'will-change-transform')}
           >
             <div
               className={cn(
@@ -503,7 +503,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
         )}
 
         {/* Desktop Home frosted glass overlay covering knees & below at scroll 0, translating down on scroll */}
-        {heroReveal && hasBottomBar && (
+        {heroReveal && hasBottomBar && !prefersReducedMotion && (
           <div
             ref={desktopOverlayRef}
             data-desktop-hero-glass="true"
