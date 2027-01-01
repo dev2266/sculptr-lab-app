@@ -38,23 +38,57 @@ function getSparklinePoints(exerciseId: string, workouts: WorkoutLog[]): number[
 }
 
 const Sparkline: React.FC<{ points: number[] }> = ({ points }) => {
-  const width = 64;
-  const height = 24;
-  if (points.length === 0) {
-    return <div className="w-[64px] h-[24px] rounded bg-white/[0.04] border border-white/[0.12] opacity-50 shrink-0" />;
+  const width = 240;
+  const height = 48;
+  if (points.length < 2) {
+    return (
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        className="w-full h-[48px] shrink-0 overflow-visible"
+      >
+        <line
+          x1="0"
+          y1={height / 2}
+          x2={width}
+          y2={height / 2}
+          stroke="rgba(255,255,255,0.14)"
+          strokeWidth="1.5"
+          strokeDasharray="4 4"
+        />
+        {points.length === 1 && (
+          <circle cx={width / 2} cy={height / 2} r="3.5" fill="#E8964F" />
+        )}
+      </svg>
+    );
   }
   const min = Math.min(...points);
   const max = Math.max(...points);
   const range = max - min || 1;
   const coords = points.map((p, idx) => {
-    const x = (idx / Math.max(1, points.length - 1)) * (width - 4) + 2;
-    const y = height - 4 - ((p - min) / range) * (height - 8);
+    const x = (idx / Math.max(1, points.length - 1)) * (width - 8) + 4;
+    const y = height - 8 - ((p - min) / range) * (height - 16);
     return `${x},${y}`;
   });
   const pathD = `M ${coords.join(' L ')}`;
   return (
-    <svg width={width} height={height} className="w-[64px] h-[24px] shrink-0 overflow-visible">
-      <path d={pathD} fill="none" stroke="#C87533" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      className="w-full h-[48px] shrink-0 overflow-visible"
+    >
+      <line
+        x1="0"
+        y1={height - 8}
+        x2={width}
+        y2={height - 8}
+        stroke="rgba(255,255,255,0.10)"
+        strokeWidth="1"
+        strokeDasharray="3 4"
+      />
+      <path d={pathD} fill="none" stroke="#E8964F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 };
@@ -160,7 +194,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
 
   if (selectedExercise && stats) {
     return (
-      <div className={cn(UI_TOKENS.pageShell, 'no-scrollbar')}>
+      <div className={cn(UI_TOKENS.pageShell, 'lg:max-w-[960px] no-scrollbar')}>
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -450,9 +484,9 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
   const listToShow = search.trim() || showAllEmpty ? filteredExercises : exercisesWithData;
 
   return (
-    <div className={cn(UI_TOKENS.pageShell, 'no-scrollbar')}>
+    <div className={cn(UI_TOKENS.pageShell, 'lg:max-w-[960px] no-scrollbar')}>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[0.75rem] font-normal text-[#AEB4BD] tabular-nums">
+        <p className="text-[12px] font-normal text-[#AEB4BD] tabular-nums">
           {search.trim()
             ? `${filteredExercises.length} of ${allExercises.length} exercises`
             : 'Training trends & estimated 1RM'}
@@ -460,16 +494,16 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
       </div>
 
       {statsLoaded && !hasAnyData && !search.trim() && (
-        <div className="max-h-[240px] glass-card p-4 flex flex-col gap-3 overflow-hidden">
+        <div className="max-h-[240px] glass-card p-4 lg:p-5 flex flex-col gap-3 overflow-hidden">
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-[12px] glass-lite flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-[14px] glass-lite flex items-center justify-center shrink-0">
               <TrendingUp size={20} className="text-[#E8964F]" />
             </div>
             <div className="space-y-0.5 min-w-0">
-              <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight">
+              <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-[#F2F2F0] leading-tight">
                 No progress data yet
               </h2>
-              <p className="text-[0.8125rem] text-[#AEB4BD]">
+              <p className="text-[14px] text-[#C9CED6]">
                 Log a set in <span className="text-[#F2F2F0] font-medium">Train</span> to track volume, 1RM, and trends.
               </p>
             </div>
@@ -481,7 +515,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                 haptics.medium();
                 onTabChange?.('training');
               }}
-              className="h-[48px] px-4 glass-primary-cta glass-press text-[0.9375rem] font-semibold inline-flex items-center justify-center whitespace-nowrap flex-1 cursor-pointer"
+              className="h-[48px] px-5 glass-primary-cta glass-press text-[15px] font-semibold inline-flex items-center justify-center whitespace-nowrap flex-1 sm:flex-none cursor-pointer"
             >
               Start a workout
             </button>
@@ -491,7 +525,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                 haptics.light();
                 setShowAllEmpty((prev) => !prev);
               }}
-              className="h-[48px] px-4 rounded-[16px] glass-lite glass-press text-[#F2F2F0] text-[0.9375rem] font-medium inline-flex items-center justify-center whitespace-nowrap cursor-pointer"
+              className="h-[48px] px-4 rounded-[14px] glass-lite glass-press text-[#F2F2F0] text-[15px] font-medium inline-flex items-center justify-center whitespace-nowrap cursor-pointer"
             >
               {showAllEmpty ? 'Hide list' : `Browse (${allExercises.length})`}
             </button>
@@ -501,12 +535,12 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
 
       {(hasAnyData || showAllEmpty || search.trim()) && (
         <div className="flex flex-col gap-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#E8964F] z-10 pointer-events-none" size={16} />
+          <div className="relative w-full max-w-[560px]">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#E8964F] z-10 pointer-events-none" size={16} />
             <input
               type="text"
               placeholder="Search exercises"
-              className="text-[16px] w-full h-[48px] glass-input text-[#F2F2F0] pl-10 pr-4 focus:outline-none text-[0.9375rem] placeholder:text-[#AEB4BD]"
+              className="w-full h-[48px] rounded-[14px] glass-input text-[#F2F2F0] pl-10 pr-4 focus:outline-none text-[15px] placeholder:text-[#9AA1AB]"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -579,75 +613,81 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
           </div>
         ) : null
       ) : (
-        <div className="glass-lite divide-y divide-white/[0.12] overflow-hidden lg:grid lg:grid-cols-2 lg:divide-y-0 lg:gap-3 lg:bg-transparent lg:bg-none lg:border-0 lg:shadow-none lg:overflow-visible">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
           {listToShow.map((exercise, idx) => {
             const exStats = allStats[exercise.id];
             const mediaBadge = getExerciseMediaBadge(exercise.id);
             return (
-              <Reveal key={exercise.id} index={idx}>
-              <button
-                type="button"
-                onClick={() => {
-                  haptics.light();
-                  handleSelectExercise(exercise);
-                }}
-                className="w-full min-h-[76px] py-2.5 flex justify-between items-center px-4 hover:bg-white/[0.04] transition-colors text-left rounded-[20px] lg:glass-lite lg:glass-press cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0 flex-1 pr-2">
-                  <ExerciseThumbnail exercise={exercise} customImage={exercise.customAnatomyImage} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                      <span className="text-[15px] font-medium text-[#F2F2F0] leading-snug break-words">{exercise.name}</span>
-                      {exercise.isCustom && (
-                        <span className="px-2 py-0.5 rounded-full glass-chip text-[12px] font-semibold text-[#E8964F] shrink-0">
-                          Custom
-                        </span>
+              <Reveal key={exercise.id} index={idx} className="h-full">
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptics.light();
+                    handleSelectExercise(exercise);
+                  }}
+                  className="w-full h-full p-4 lg:p-5 rounded-[20px] glass-lite glass-press flex flex-col justify-between gap-3 text-left cursor-pointer"
+                >
+                  <div className="flex items-start justify-between gap-3 w-full">
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                      <ExerciseThumbnail exercise={exercise} customImage={exercise.customAnatomyImage} />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-start gap-1.5 min-h-[40px]">
+                          <span className="text-[15px] font-semibold text-[#F2F2F0] leading-[1.3] line-clamp-2">
+                            {exercise.name}
+                          </span>
+                          {exercise.isCustom && (
+                            <span className="px-2 py-0.5 rounded-full glass-chip text-[11px] font-semibold text-[#E8964F] shrink-0">
+                              Custom
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-1 flex items-center gap-1.5 min-w-0">
+                          <span className="text-[12px] text-[#AEB4BD] leading-tight truncate">{exercise.category}</span>
+                          <span
+                            className={cn(
+                              'h-[22px] px-2 rounded-full border text-[11px] font-semibold inline-flex items-center shrink-0',
+                              mediaBadge === 'Video'
+                                ? 'bg-[#C87533]/18 border-[#C87533]/50 text-[#E8964F]'
+                                : 'bg-white/[0.06] border-white/[0.14] text-[#AEB4BD]'
+                            )}
+                          >
+                            {mediaBadge}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col items-end text-right tabular-nums shrink-0">
+                      {(exStats?.totalSets || 0) > 0 ? (
+                        <>
+                          <span className="text-[15px] font-semibold text-[#F2F2F0] leading-tight">
+                            {exStats.totalVolume.toLocaleString()} kg
+                          </span>
+                          <span className="text-[12px] text-[#C9CED6] mt-0.5">
+                            Est. 1RM {exStats.est1RM > 0 ? `${exStats.est1RM.toLocaleString()} kg` : '—'}
+                          </span>
+                          {exStats.est1RM > 0 && exStats.est1RMUnreliable && (
+                            <span className="text-[12px] font-medium text-[#E8964F] leading-tight mt-0.5">
+                              estimate unreliable
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          <span className="text-[15px] font-semibold text-[#AEB4BD] leading-tight">—</span>
+                          <span className="text-[12px] text-[#AEB4BD] mt-0.5">No data</span>
+                        </>
                       )}
                     </div>
-                    <div className="mt-0.5 flex items-center gap-1.5 min-w-0">
-                      <span className="text-[12px] text-[#AEB4BD] leading-tight truncate">{exercise.category}</span>
-                      <span
-                        className={cn(
-                          'px-2 py-0.5 rounded-full border text-[12px] font-semibold leading-tight shrink-0',
-                          mediaBadge === 'Video'
-                            ? 'bg-[#C87533]/18 border-[#C87533]/50 text-[#F0A35E]'
-                            : 'glass-chip text-[#AEB4BD]'
-                        )}
-                      >
-                        {mediaBadge}
-                      </span>
+                  </div>
+
+                  <div className="h-[48px] w-full flex items-center justify-between gap-2 pt-2 border-t border-white/[0.10]">
+                    <div className="flex-1 min-w-0">
+                      <Sparkline points={getSparklinePoints(exercise.id, allWorkouts)} />
                     </div>
+                    <ChevronRight size={18} className="text-[#AEB4BD] shrink-0" />
                   </div>
-                </div>
-                <div className="flex items-center gap-2.5 shrink-0">
-                  <div className="hidden min-[440px]:block shrink-0">
-                    <Sparkline points={getSparklinePoints(exercise.id, allWorkouts)} />
-                  </div>
-                  <div className="flex flex-col items-end tabular-nums">
-                    {(exStats?.totalSets || 0) > 0 ? (
-                      <>
-                        <span className="text-[15px] font-semibold text-[#F2F2F0] leading-tight">
-                          {exStats.totalVolume.toLocaleString()} kg
-                        </span>
-                        <span className="text-[12px] text-[#AEB4BD]">
-                          Est. 1RM {exStats.est1RM > 0 ? `${exStats.est1RM.toLocaleString()} kg` : '—'}
-                        </span>
-                        {exStats.est1RM > 0 && exStats.est1RMUnreliable && (
-                          <span className="text-[12px] text-[#E8964F] leading-tight">
-                            estimate unreliable
-                          </span>
-                        )}
-                      </>
-                    ) : (
-                      <>
-                        <span className="text-[15px] font-semibold text-[#AEB4BD] leading-tight">—</span>
-                        <span className="text-[12px] text-[#AEB4BD]">No data</span>
-                      </>
-                    )}
-                  </div>
-                  <ChevronRight size={18} className="text-[#AEB4BD]" />
-                </div>
-              </button>
+                </button>
               </Reveal>
             );
           })}

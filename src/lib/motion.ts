@@ -6,10 +6,12 @@ export const ACCORDION_OPACITY_MS = 240;
 export const ACCORDION_CHEVRON_MS = 280;
 
 export const REVEAL_OFFSET_PX = 12;
-export const REVEAL_DURATION_MS = 480;
+export const REVEAL_DURATION_MS = 360;
 export const REVEAL_THRESHOLD = 0.08;
-export const REVEAL_STAGGER_MS = 30;
-export const REVEAL_MAX_DELAY_MS = 180;
+export const REVEAL_ROOT_MARGIN = '0px 0px 12% 0px';
+export const REVEAL_STAGGER_MS = 45;
+export const REVEAL_MAX_DELAY_MS = 240;
+export const REVEAL_GROUP_CAP = 6;
 
 export const TAB_SWITCH_OFFSET_PX = 6;
 export const TAB_SWITCH_DURATION_MS = 240;

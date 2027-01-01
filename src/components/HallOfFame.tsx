@@ -139,7 +139,7 @@ export const HallOfFame: React.FC = () => {
           id: 'first-step',
           title: 'First workout',
           description: 'Complete your first logged workout.',
-          icon: <Zap size={16} />,
+          icon: <Zap size={18} />,
           achieved: workouts.length >= 1,
           progress: Math.min(100, (workouts.length / 1) * 100),
         },
@@ -147,7 +147,7 @@ export const HallOfFame: React.FC = () => {
           id: 'consistency',
           title: '10 workouts',
           description: 'Complete 10 logged workouts.',
-          icon: <TrendingUp size={16} />,
+          icon: <TrendingUp size={18} />,
           achieved: workouts.length >= 10,
           progress: Math.min(100, (workouts.length / 10) * 100),
         },
@@ -155,7 +155,7 @@ export const HallOfFame: React.FC = () => {
           id: 'strength',
           title: '500 kg PB total',
           description: 'Reach 500 kg combined across all personal bests.',
-          icon: <Trophy size={16} />,
+          icon: <Trophy size={18} />,
           achieved: totalWeight >= 500,
           progress: Math.min(100, (totalWeight / 500) * 100),
         },
@@ -163,7 +163,7 @@ export const HallOfFame: React.FC = () => {
           id: 'streak-master',
           title: '5-day streak',
           description: 'Stay active for 5 consecutive training windows.',
-          icon: <Zap size={16} />,
+          icon: <Zap size={18} />,
           achieved: currentStreak >= 5,
           progress: Math.min(100, (currentStreak / 5) * 100),
         },
@@ -226,12 +226,12 @@ export const HallOfFame: React.FC = () => {
 
   return (
     <div className={UI_TOKENS.pageShell}>
-      <div className="flex justify-between items-center gap-2">
-        <p className="text-[0.75rem] font-normal text-[#AEB4BD] truncate">Achievements &amp; personal bests</p>
-        <div className="h-[32px] px-3 rounded-full glass flex items-center shrink-0">
+      <div className="flex justify-between items-baseline gap-3">
+        <p className="text-[13px] font-normal text-[#AEB4BD] truncate">Achievements &amp; personal bests</p>
+        <div className="h-[32px] px-3 rounded-full glass-lite inline-flex items-center shrink-0">
           <span
             className={cn(
-              'text-[0.8125rem] font-medium',
+              'text-[13px] font-medium leading-none',
               stats.workoutCount === 0 ? 'text-[#AEB4BD]' : 'text-[#E8964F]'
             )}
           >
@@ -240,8 +240,8 @@ export const HallOfFame: React.FC = () => {
         </div>
       </div>
 
-      <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start lg:space-y-0">
-        <Reveal index={0} className={cn(UI_TOKENS.card, 'relative divide-y divide-white/[0.12] overflow-hidden')}>
+      <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-5 lg:items-start lg:space-y-0">
+        <Reveal index={0} className={cn(UI_TOKENS.card, 'relative divide-y divide-white/[0.08] overflow-hidden')}>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,rgba(200,117,51,0.16),transparent_62%)]"
@@ -284,9 +284,9 @@ export const HallOfFame: React.FC = () => {
             </div>
           </div>
           <div className="flex items-center gap-3 w-full">
-            <div className="h-2 flex-1 bg-white/[0.12] rounded-full overflow-hidden">
+            <div className="h-[6px] flex-1 bg-white/[0.14] rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#C87533] rounded-full"
+                className="h-full bg-gradient-to-r from-[#E8964F] to-[#C87533] rounded-full"
                 style={{ width: `${stats.progressPct}%` }}
               />
             </div>
@@ -296,11 +296,11 @@ export const HallOfFame: React.FC = () => {
           </div>
         </button>
 
-        <div className="relative z-10 grid grid-cols-2 divide-x divide-white/[0.12]">
+        <div className="relative z-10 grid grid-cols-2 divide-x divide-white/[0.08]">
           <div className="p-4 flex flex-col gap-1">
             <div className="flex items-center justify-between">
-              <span className="text-[0.75rem] font-medium text-[#AEB4BD]">Streak</span>
-              <Zap size={13} className="text-[#E8964F]" />
+              <span className="text-[12px] font-medium text-[#C9CED6]">Streak</span>
+              <Zap size={18} className="text-[#E8964F]" />
             </div>
             <div className="flex items-baseline gap-1.5 tabular-nums">
               <span className="text-[1.375rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-none">
@@ -314,8 +314,8 @@ export const HallOfFame: React.FC = () => {
 
           <div className="p-4 flex flex-col gap-1">
             <div className="flex items-center justify-between">
-              <span className="text-[0.75rem] font-medium text-[#AEB4BD]">Total volume</span>
-              <TrendingUp size={13} className="text-[#AEB4BD]" />
+              <span className="text-[12px] font-medium text-[#C9CED6]">Total volume</span>
+              <TrendingUp size={18} className="text-[#AEB4BD]" />
             </div>
             <div className="flex items-baseline gap-1.5 tabular-nums">
               <span className="text-[1.375rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-none">
@@ -346,21 +346,21 @@ export const HallOfFame: React.FC = () => {
       )}
 
       <Reveal index={2} className={cn(UI_TOKENS.card, 'overflow-hidden')}>
-        <div className="px-4 pt-4 pb-2 flex items-center justify-between">
-          <span className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Bench press history</span>
-          <span className="text-[0.75rem] text-[#AEB4BD]">Last 6 sessions</span>
+        <div className="px-4 pt-4 pb-2.5 flex items-baseline justify-between gap-2">
+          <span className="text-[16px] font-semibold text-[#F2F2F0]">Bench press history</span>
+          <span className="text-[12px] text-[#AEB4BD]">Last 6 sessions</span>
         </div>
-        <div className="border-t border-white/[0.12]">
+        <div className="border-t border-white/[0.08]">
           {evolutionData.length === 0 ? (
-            <div className="px-4 py-3 text-[0.8125rem] text-[#AEB4BD]">
+            <div className="px-4 py-3.5 text-[13px] text-[#AEB4BD]">
               Log Bench Press sessions to view progression.
             </div>
           ) : (
-            <div className="divide-y divide-white/[0.12]">
+            <div className="divide-y divide-white/[0.08]">
               {evolutionData.map((d, i) => (
-                <div key={i} className="min-h-[56px] max-h-[64px] px-4 py-2 flex items-center justify-between">
-                  <span className="text-[0.8125rem] text-[#AEB4BD]">{d.date}</span>
-                  <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] tabular-nums">{d.weight} kg</span>
+                <div key={i} className="min-h-[52px] px-4 py-[14px] flex items-baseline justify-between gap-3">
+                  <span className="text-[13px] text-[#C9CED6]">{d.date}</span>
+                  <span className="text-[15px] font-semibold text-[#F2F2F0] tabular-nums">{d.weight} kg</span>
                 </div>
               ))}
             </div>
@@ -369,11 +369,11 @@ export const HallOfFame: React.FC = () => {
       </Reveal>
 
       <Reveal index={3} className={cn(UI_TOKENS.card, 'overflow-hidden')}>
-        <div className="px-4 pt-4 pb-2 flex items-center justify-between">
-          <span className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Strength benchmarks</span>
-          <ShieldCheck size={16} className="text-[#AEB4BD]" />
+        <div className="px-4 pt-4 pb-2.5 flex items-center justify-between gap-2">
+          <span className="text-[16px] font-semibold text-[#F2F2F0]">Strength benchmarks</span>
+          <ShieldCheck size={18} className="text-[#AEB4BD]" />
         </div>
-        <div className="divide-y divide-white/[0.12] border-t border-white/[0.12]">
+        <div className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
           {[
             { id: 'bench-press', label: 'Bench Press', pb: pbs['bench-press']?.weight || 0, targets: [1.0, 1.25, 1.5] },
             { id: 'squat', label: 'Squat', pb: pbs['squat']?.weight || 0, targets: [1.25, 1.5, 1.75] },
@@ -423,9 +423,9 @@ export const HallOfFame: React.FC = () => {
                     </span>
                   </div>
                 </div>
-                <div className="h-1.5 w-full bg-white/[0.12] rounded-full overflow-hidden">
+                <div className="h-[6px] w-full bg-white/[0.14] rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-[#C87533] rounded-full"
+                    className="h-full bg-gradient-to-r from-[#E8964F] to-[#C87533] rounded-full"
                     style={{ width: `${Math.min(100, progress)}%` }}
                   />
                 </div>
@@ -435,7 +435,7 @@ export const HallOfFame: React.FC = () => {
                       <div
                         className={cn(
                           'w-2 h-2 rounded-[2px]',
-                          currentRatio !== null && currentRatio >= t ? 'bg-[#C87533]' : 'bg-white/[0.18]'
+                          currentRatio !== null && currentRatio >= t ? 'bg-[#E8964F]' : 'bg-white/[0.18]'
                         )}
                       />
                       <span className="text-[0.75rem] text-[#AEB4BD] tabular-nums">{t}×</span>
@@ -449,17 +449,17 @@ export const HallOfFame: React.FC = () => {
       </Reveal>
 
       <Reveal index={4} className={cn(UI_TOKENS.card, 'overflow-hidden')}>
-        <div className="px-4 pt-4 pb-2 flex items-center justify-between">
-          <span className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Personal bests</span>
-          <Trophy size={16} className="text-[#AEB4BD]" />
+        <div className="px-4 pt-4 pb-2.5 flex items-center justify-between gap-2">
+          <span className="text-[16px] font-semibold text-[#F2F2F0]">Personal bests</span>
+          <Trophy size={18} className="text-[#AEB4BD]" />
         </div>
-        <div className="border-t border-white/[0.12]">
+        <div className="border-t border-white/[0.08]">
           {Object.keys(pbs).length === 0 ? (
-            <div className="px-4 py-3 text-[0.8125rem] text-[#AEB4BD]">
+            <div className="px-4 py-3.5 text-[13px] text-[#AEB4BD]">
               Complete workouts to record personal bests.
             </div>
           ) : (
-            <div className="grid grid-cols-2 divide-x divide-y divide-white/[0.12]">
+            <div className="grid grid-cols-2 auto-rows-fr divide-x divide-y divide-white/[0.08]">
               {Object.entries(pbs)
                 .slice(0, 4)
                 .map(([exId, pb]) => {
@@ -474,17 +474,19 @@ export const HallOfFame: React.FC = () => {
                         setActiveSource(findBestPBSource(allWorkouts, exId, exercise.name));
                       }}
                       aria-label={`View source for ${exercise.name} personal best`}
-                      className="p-4 flex flex-col gap-1 text-left hover:bg-white/[0.05] transition-colors cursor-pointer"
+                      className="p-4 h-full flex flex-col justify-between gap-2 text-left hover:bg-white/[0.05] transition-colors cursor-pointer"
                     >
-                      <div className="flex justify-between items-start gap-1 w-full">
-                        <span className="text-[0.75rem] font-medium text-[#AEB4BD] leading-tight break-words">{exercise.name}</span>
-                        <Award size={13} className="text-[#E8964F] shrink-0 mt-0.5" aria-hidden="true" />
+                      <div className="flex justify-between items-start gap-2 w-full">
+                        <span className="text-[13px] font-medium text-[#C9CED6] leading-tight break-words">{exercise.name}</span>
+                        <Award size={18} className="text-[#E8964F] shrink-0" aria-hidden="true" />
                       </div>
-                      <div className="flex items-baseline gap-1 tabular-nums">
-                        <span className="text-[1.0625rem] font-semibold text-[#F2F2F0]">{pb.weight}</span>
-                        <span className="text-[0.75rem] text-[#AEB4BD]">kg</span>
+                      <div className="space-y-0.5">
+                        <div className="flex items-baseline gap-1 tabular-nums">
+                          <span className="text-[18px] font-semibold text-[#F2F2F0]">{pb.weight}</span>
+                          <span className="text-[12px] text-[#AEB4BD]">kg</span>
+                        </div>
+                        <div className="text-[12px] text-[#AEB4BD] tabular-nums">{pb.reps} reps · Tap for source</div>
                       </div>
-                      <div className="text-[0.75rem] text-[#AEB4BD] tabular-nums">{pb.reps} reps · Tap for source</div>
                     </button>
                   );
                 })}
@@ -494,34 +496,34 @@ export const HallOfFame: React.FC = () => {
       </Reveal>
 
       <Reveal index={5} className={cn(UI_TOKENS.card, 'overflow-hidden')}>
-        <div className="px-4 pt-4 pb-2 flex items-center justify-between">
-          <span className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Milestones</span>
-          <Star size={16} className="text-[#AEB4BD]" />
+        <div className="px-4 pt-4 pb-2.5 flex items-center justify-between gap-2">
+          <span className="text-[16px] font-semibold text-[#F2F2F0]">Milestones</span>
+          <Star size={18} className="text-[#AEB4BD]" />
         </div>
-        <div className="divide-y divide-white/[0.12] border-t border-white/[0.12]">
+        <div className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
           {milestones.map((m) => (
             <div key={m.id} className="p-4 flex items-center gap-3">
               <div
                 className={cn(
-                  'w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0',
+                  'w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0',
                   m.achieved
                     ? 'glass-primary-cta'
-                    : 'bg-white/[0.06] border border-white/[0.14] text-[#AEB4BD]'
+                    : 'bg-white/[0.08] border border-white/[0.14] text-[#C9CED6]'
                 )}
               >
                 {m.icon}
               </div>
               <div className="flex-1 min-w-0 space-y-1.5">
-                <div className="flex justify-between items-center gap-2">
-                  <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] leading-tight break-words">{m.title}</span>
-                  <span className="text-[0.75rem] font-medium text-[#AEB4BD] tabular-nums shrink-0">
+                <div className="flex justify-between items-baseline gap-2">
+                  <span className="text-[15px] font-semibold text-[#F2F2F0] leading-tight break-words">{m.title}</span>
+                  <span className="text-[12px] font-medium text-[#C9CED6] tabular-nums shrink-0">
                     {Math.round(m.progress)}%
                   </span>
                 </div>
-                <p className="text-[0.75rem] text-[#AEB4BD] leading-snug break-words">{m.description}</p>
-                <div className="h-1.5 w-full bg-white/[0.12] rounded-full overflow-hidden">
+                <p className="text-[13px] text-[#AEB4BD] leading-snug break-words">{m.description}</p>
+                <div className="h-[6px] w-full bg-white/[0.14] rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-[#C87533] rounded-full"
+                    className="h-full bg-gradient-to-r from-[#E8964F] to-[#C87533] rounded-full"
                     style={{ width: `${m.progress}%` }}
                   />
                 </div>

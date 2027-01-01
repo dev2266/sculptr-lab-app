@@ -497,7 +497,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
   };
 
   return (
-    <div className={cn(UI_TOKENS.pageShell, 'no-scrollbar')}>
+    <div className={cn(UI_TOKENS.pageShell, 'lg:max-w-[960px] no-scrollbar')}>
       <div className="flex items-center justify-between gap-2">
         <p className="text-[0.75rem] font-normal text-[#AEB4BD] tabular-nums">
           {workouts.length} {workouts.length === 1 ? 'workout' : 'workouts'} saved
@@ -623,8 +623,8 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
           </div>
         </div>
       ) : (
-        <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start lg:space-y-0">
-          <Reveal delay={0} className={cn(UI_TOKENS.card, 'p-4 space-y-2')}>
+        <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-5 lg:items-start lg:space-y-0">
+          <Reveal delay={0} className={cn(UI_TOKENS.card, 'p-4 lg:p-5 space-y-2.5')}>
             <div className="flex items-center justify-between px-0">
               <div className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">
                 {format(viewDate, 'MMMM yyyy')}
@@ -637,9 +637,9 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                     setViewDate(subMonths(viewDate, 1));
                   }}
                   aria-label="Previous month"
-                  className={cn(UI_TOKENS.iconCircleNested, 'text-[#AEB4BD] hover:text-[#F2F2F0]')}
+                  className={cn(UI_TOKENS.iconCircleNested, 'text-[#C9CED6] hover:text-[#F2F2F0]')}
                 >
-                  <ChevronDown className="rotate-90" size={16} />
+                  <ChevronDown className="rotate-90" size={18} />
                 </button>
                 <button
                   type="button"
@@ -648,24 +648,24 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                     setViewDate(addMonths(viewDate, 1));
                   }}
                   aria-label="Next month"
-                  className={cn(UI_TOKENS.iconCircleNested, 'text-[#AEB4BD] hover:text-[#F2F2F0]')}
+                  className={cn(UI_TOKENS.iconCircleNested, 'text-[#C9CED6] hover:text-[#F2F2F0]')}
                 >
-                  <ChevronUp className="rotate-90" size={16} />
+                  <ChevronUp className="rotate-90" size={18} />
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-7 gap-0 sm:gap-1 text-center">
+            <div className="grid grid-cols-7 gap-1 text-center">
               {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((wd) => (
-                <span key={wd} className="text-[0.75rem] font-medium text-[#AEB4BD]">
+                <span key={wd} className="text-[11px] font-medium text-[#AEB4BD] py-1">
                   {wd}
                 </span>
               ))}
             </div>
 
-            <div ref={scrollRef} className="grid grid-cols-7 gap-0 sm:gap-1">
+            <div ref={scrollRef} className="grid grid-cols-7 gap-1">
               {Array.from({ length: startDayOffset }).map((_, idx) => (
-                <div key={`pad-${idx}`} className="min-h-[44px]" aria-hidden="true" />
+                <div key={`pad-${idx}`} className="aspect-square min-h-[44px]" aria-hidden="true" />
               ))}
               {timelineDays.map((day, i) => {
                 const isSelected = isSameDay(day, selectedDate);
@@ -688,24 +688,24 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                     aria-disabled={isFuture}
                     onClick={() => !isFuture && handleDateClick(day)}
                     className={cn(
-                      'min-w-[44px] min-h-[44px] w-full flex flex-col items-center justify-center gap-1 transition-colors rounded-[12px]',
+                      'aspect-square min-w-[44px] min-h-[44px] w-full flex flex-col items-center justify-center gap-1 transition-colors rounded-[12px]',
                       isSelected
-                        ? 'bg-[#C87533] text-[#0E0F10]'
+                        ? 'glass-primary-cta font-semibold text-[#0E0F10]'
                         : isFuture
-                        ? 'bg-transparent text-[#AEB4BD]/40 cursor-not-allowed opacity-40'
-                        : 'bg-transparent text-[#AEB4BD] hover:bg-white/[0.08] hover:text-[#F2F2F0] cursor-pointer',
-                      isTodayDate && 'ring-2 ring-[#F0A35E] ring-offset-2 ring-offset-[#121318] z-10'
+                        ? 'glass-disabled-readable bg-transparent text-[#8A9099] cursor-not-allowed'
+                        : 'bg-transparent text-[#C9CED6] hover:bg-white/[0.08] hover:text-[#F2F2F0] cursor-pointer',
+                      isTodayDate && !isSelected && 'ring-[1.5px] ring-[#E8964F] ring-inset text-[#F2F2F0] z-10'
                     )}
                   >
-                    <span className="text-[0.9375rem] font-semibold tabular-nums leading-none">
+                    <span className="text-[14px] font-semibold tabular-nums leading-none">
                       {format(day, 'd')}
                     </span>
                     <div className="h-1 flex items-center">
                       {hasWorkout && (
-                        <div className={cn('w-2 h-1 rounded-full', isSelected ? 'bg-[#0E0F10]' : 'bg-[#C87533]')} />
+                        <div className={cn('w-2 h-1 rounded-full', isSelected ? 'bg-[#0E0F10]' : 'bg-[#E8964F]')} />
                       )}
                       {isRestLogged && (
-                        <div className={cn('w-2 h-1 rounded-full', isSelected ? 'bg-[#0E0F10]' : 'bg-[#AEB4BD]')} />
+                        <div className={cn('w-2 h-1 rounded-full', isSelected ? 'bg-[#0E0F10]' : 'bg-[#C9CED6]')} />
                       )}
                     </div>
                   </button>
@@ -774,21 +774,21 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
               }
               if (selectedWorkouts.length === 0 && nutrientEntries.length === 0 && !pumpImage) {
                 return (
-                  <div className={cn(UI_TOKENS.card, 'p-4 space-y-3')}>
+                  <div className={cn(UI_TOKENS.card, 'p-4 lg:p-5 space-y-4')}>
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-[12px] bg-white/[0.06] border border-white/[0.14] flex items-center justify-center shrink-0">
-                        <Clock size={16} className="text-[#AEB4BD]" />
+                      <div className="w-10 h-10 rounded-[12px] bg-white/[0.08] border border-white/[0.14] flex items-center justify-center shrink-0">
+                        <Clock size={18} className="text-[#C9CED6]" />
                       </div>
                       <div className="min-w-0">
-                        <span className="text-[0.9375rem] font-medium text-[#F2F2F0] block leading-tight">
+                        <span className="text-[15px] font-semibold text-[#F2F2F0] block leading-tight">
                           No entries logged
                         </span>
-                        <span className="text-[0.75rem] text-[#AEB4BD] block">
+                        <span className="text-[13px] text-[#AEB4BD] block mt-0.5">
                           Log a workout or mark recovery
                         </span>
                       </div>
                     </div>
-                    <div className="flex flex-col gap-3 w-full">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
                       <button
                         type="button"
                         onClick={() => {
@@ -808,7 +808,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                           }}
                           className={cn(UI_TOKENS.primaryBtn, 'w-full')}
                         >
-                          <Play size={14} fill="currentColor" />
+                          <Play size={16} fill="currentColor" />
                           Start a workout
                         </button>
                       )}

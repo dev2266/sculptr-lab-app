@@ -267,14 +267,14 @@ export const BodyMeasurementsSection: React.FC = () => {
   const bmiCategory = bmiValue !== null ? getAdultBMICategory(bmiValue) : null;
 
   return (
-    <section className="w-full rounded-[20px] glass-card p-4 flex flex-col gap-3">
+    <section className="w-full h-full rounded-[20px] glass-card p-4 lg:p-5 flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] flex items-center gap-2">
+          <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-[#F2F2F0] flex items-center gap-2">
             <Ruler size={18} className="text-[#E8964F]" />
             Body measurements
           </h2>
-          <p className="text-[0.75rem] text-[#AEB4BD] mt-0.5">
+          <p className="text-[12px] text-[#AEB4BD] mt-0.5">
             Track circumference ({unit === 'cm' ? 'centimetres' : 'inches → saved as cm'})
           </p>
         </div>
@@ -287,8 +287,8 @@ export const BodyMeasurementsSection: React.FC = () => {
                 aria-pressed={unit === u}
                 onClick={() => handleUnitToggle(u)}
                 className={cn(
-                  'min-h-[32px] px-2.5 rounded-full text-[0.75rem] font-semibold glass-press',
-                  unit === u ? 'glass-primary-cta' : 'text-[#AEB4BD] hover:text-[#F2F2F0]'
+                  'min-h-[32px] px-3 rounded-full text-[12px] font-semibold glass-press cursor-pointer',
+                  unit === u ? 'glass-primary-cta rounded-full' : 'text-[#C9CED6] hover:text-[#F2F2F0]'
                 )}
               >
                 {u}
@@ -319,9 +319,9 @@ export const BodyMeasurementsSection: React.FC = () => {
       </div>
 
       {/* Height & WHO Adult BMI reference */}
-      <div className="rounded-[16px] glass-dense p-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-[14px] glass-dense p-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-[140px]">
-          <label htmlFor="body-height-input" className="text-[0.8125rem] font-medium text-[#AEB4BD] shrink-0">
+          <label htmlFor="body-height-input" className="text-[13px] font-medium text-[#C9CED6] shrink-0">
             Height ({unit})
           </label>
           <input
@@ -332,7 +332,7 @@ export const BodyMeasurementsSection: React.FC = () => {
             value={heightInput}
             onChange={(e) => setHeightInput(e.target.value)}
             onBlur={handleHeightBlur}
-            className="w-[76px] h-[36px] px-2 rounded-[12px] glass-input-opaque focus:outline-none text-center text-[0.875rem] font-semibold tabular-nums text-[#F2F2F0]"
+            className="w-[80px] h-[40px] px-2 rounded-[14px] glass-input-opaque focus:outline-none text-center text-[14px] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#9AA1AB]"
           />
         </div>
         <div className="text-right ml-auto">

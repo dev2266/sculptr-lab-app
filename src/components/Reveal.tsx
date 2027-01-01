@@ -2,8 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   MOTION_EASE_CSS,
   REVEAL_DURATION_MS,
+  REVEAL_GROUP_CAP,
   REVEAL_MAX_DELAY_MS,
   REVEAL_OFFSET_PX,
+  REVEAL_ROOT_MARGIN,
   REVEAL_STAGGER_MS,
   REVEAL_THRESHOLD,
 } from '../lib/motion';
@@ -34,10 +36,11 @@ export interface RevealProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 export const Reveal = React.forwardRef<HTMLElement, RevealProps>(function Reveal(
-  { children, className, index, delay, as: Component = 'div', style: propStyle, ...rest },
+  { children, className, index, delay, as: Component = 'div', style: propStyle, onTransitionEnd, ...rest },
   forwardedRef
 ) {
   const localRef = useRef<HTMLElement | null>(null);
+  const mountedAtRef = useRef<number>(typeof performance !== 'undefined' ? performance.now() : Date.now());
   const isReduced = usePrefersReducedMotion();
 
   const [isRevealed, setIsRevealed] = useState<boolean>(() => {
@@ -47,12 +50,19 @@ export const Reveal = React.forwardRef<HTMLElement, RevealProps>(function Reveal
     return false;
   });
 
-  const delayMs = isReduced
+  const [isSettled, setIsSettled] = useState<boolean>(() => isRevealed || isReduced);
+  const [scrolledIn, setScrolledIn] = useState<boolean>(false);
+
+  const rawDelayMs = isReduced
+    ? 0
+    : scrolledIn
     ? 0
     : typeof delay === 'number'
     ? Math.min(delay, REVEAL_MAX_DELAY_MS)
     : typeof index === 'number'
-    ? Math.min(index * REVEAL_STAGGER_MS, REVEAL_MAX_DELAY_MS)
+    ? index >= REVEAL_GROUP_CAP
+      ? REVEAL_MAX_DELAY_MS
+      : Math.min(index * REVEAL_STAGGER_MS, REVEAL_MAX_DELAY_MS)
     : 0;
 
   useEffect(() => {
@@ -69,6 +79,10 @@ export const Reveal = React.forwardRef<HTMLElement, RevealProps>(function Reveal
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting || entry.intersectionRatio >= REVEAL_THRESHOLD) {
+            const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+            if (now - mountedAtRef.current > 180) {
+              setScrolledIn(true);
+            }
             setIsRevealed(true);
             observer.unobserve(entry.target);
             observer.disconnect();
@@ -78,6 +92,7 @@ export const Reveal = React.forwardRef<HTMLElement, RevealProps>(function Reveal
       },
       {
         threshold: REVEAL_THRESHOLD,
+        rootMargin: REVEAL_ROOT_MARGIN,
       }
     );
 
@@ -88,6 +103,14 @@ export const Reveal = React.forwardRef<HTMLElement, RevealProps>(function Reveal
     };
   }, [isRevealed, isReduced]);
 
+  useEffect(() => {
+    if (!isRevealed || isSettled || isReduced) return;
+    const timer = window.setTimeout(() => {
+      setIsSettled(true);
+    }, REVEAL_DURATION_MS + rawDelayMs + 60);
+    return () => window.clearTimeout(timer);
+  }, [isRevealed, isSettled, isReduced, rawDelayMs]);
+
   const setRefs = (node: HTMLElement | null) => {
     localRef.current = node;
     if (typeof forwardedRef === 'function') {
@@ -97,24 +120,32 @@ export const Reveal = React.forwardRef<HTMLElement, RevealProps>(function Reveal
     }
   };
 
+  const handleTransitionEnd = (e: React.TransitionEvent<HTMLElement>) => {
+    if (e.target === e.currentTarget && (e.propertyName === 'opacity' || e.propertyName === 'transform')) {
+      setIsSettled(true);
+    }
+    onTransitionEnd?.(e);
+  };
+
   const style: React.CSSProperties = {
     ...propStyle,
     opacity: isRevealed || isReduced ? 1 : 0,
     transform: isReduced
       ? 'none'
       : isRevealed
-      ? 'translateY(0)'
-      : `translateY(${REVEAL_OFFSET_PX}px)`,
+      ? 'translate3d(0, 0, 0)'
+      : `translate3d(0, ${REVEAL_OFFSET_PX}px, 0)`,
     transition: isReduced
       ? 'none'
       : `opacity ${REVEAL_DURATION_MS}ms ${MOTION_EASE_CSS}, transform ${REVEAL_DURATION_MS}ms ${MOTION_EASE_CSS}`,
-    transitionDelay: !isReduced && delayMs > 0 ? `${delayMs}ms` : '0ms',
+    transitionDelay: !isReduced && rawDelayMs > 0 ? `${rawDelayMs}ms` : '0ms',
+    willChange: !isReduced && !isSettled ? 'transform, opacity' : undefined,
   };
 
   const Tag = Component as any;
 
   return (
-    <Tag ref={setRefs} className={className} style={style} {...rest}>
+    <Tag ref={setRefs} className={className} style={style} onTransitionEnd={handleTransitionEnd} {...rest}>
       {children}
     </Tag>
   );

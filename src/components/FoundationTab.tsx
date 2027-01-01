@@ -466,11 +466,11 @@ export const FoundationTab: React.FC = () => {
         actionLabel="Backup & export"
       />
 
-      <div className="w-full space-y-3 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start lg:space-y-0">
-        <div className="space-y-3">
+      <div className="w-full space-y-4 lg:grid lg:grid-cols-2 lg:gap-5 lg:items-stretch lg:space-y-0">
+        <div className="flex flex-col gap-4 h-full">
           <Reveal as="section" delay={0} className="w-full rounded-[20px] glass-card overflow-hidden">
             {isLoading ? (
-              <div className="p-4 flex flex-col gap-2" aria-busy="true" aria-label="Loading recovery score">
+              <div className="p-4 lg:p-5 flex flex-col gap-2" aria-busy="true" aria-label="Loading recovery score">
                 <div className="flex items-baseline justify-between gap-3">
                   <div className="space-y-1.5">
                     <div className="h-3 w-24 rounded bg-white/[0.08] animate-pulse" />
@@ -499,17 +499,17 @@ export const FoundationTab: React.FC = () => {
                   );
                 }}
                 aria-label="View recovery score formula and source"
-                className="w-full p-4 flex flex-col gap-1.5 text-left hover:bg-white/[0.04] transition-colors"
+                className="w-full p-4 lg:p-5 flex flex-col gap-2 text-left hover:bg-white/[0.04] transition-colors cursor-pointer"
               >
-                <div className="flex items-baseline justify-between gap-3 w-full">
+                <div className="flex items-start justify-between gap-3 w-full">
                   <div>
-                    <span className="text-[0.75rem] text-[#AEB4BD] inline-flex items-center gap-1">
+                    <span className="text-[12px] text-[#AEB4BD] inline-flex items-center gap-1">
                       Recovery estimate
                       <Info size={12} className="text-[#E8964F] shrink-0" aria-hidden="true" />
                     </span>
-                    <h2 className={cn('text-[1.0625rem] font-semibold tracking-[-0.02em] mt-0.5', scoreStatusColor)}>
+                    <h2 className={cn('text-[16px] font-semibold tracking-[-0.01em] mt-0.5', scoreStatusColor)}>
                       {recoveryScore === null
-                        ? 'No data'
+                        ? 'Recovery'
                         : recoveryScore > 80
                         ? 'Recovered'
                         : recoveryScore > 60
@@ -517,14 +517,15 @@ export const FoundationTab: React.FC = () => {
                         : 'Fatigued'}
                     </h2>
                   </div>
-                  <span
-                    className={cn(
-                      'text-[1.375rem] font-semibold tracking-[-0.02em] tabular-nums leading-none',
-                      recoveryScore !== null ? 'text-[#F2F2F0]' : 'text-[#AEB4BD]'
-                    )}
-                  >
-                    {recoveryScore !== null ? `${recoveryScore}%` : '—'}
-                  </span>
+                  {recoveryScore !== null ? (
+                    <span className="text-[22px] font-semibold tracking-[-0.02em] tabular-nums leading-none text-[#F2F2F0]">
+                      {recoveryScore}%
+                    </span>
+                  ) : (
+                    <span className="h-[28px] px-2.5 rounded-full glass-chip text-[12px] font-medium text-[#AEB4BD] inline-flex items-center shrink-0">
+                      No data
+                    </span>
+                  )}
                 </div>
 
                 <p className="text-[0.75rem] text-[#AEB4BD]">
@@ -561,14 +562,14 @@ export const FoundationTab: React.FC = () => {
                     setSaveState('unsaved');
                   }}
                   onBlur={handleWeightSubmit}
-                  className="w-full h-[46px] px-1.5 glass-input-opaque rounded-[14px] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#AEB4BD]"
+                  className="w-full h-[48px] px-2.5 glass-input-opaque rounded-[14px] focus:outline-none text-center text-[15px] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#9AA1AB]"
                 />
               </div>
 
               <div className="p-3.5 sm:p-4 flex flex-col gap-1.5">
                 <div className="flex items-center gap-1.5">
                   <Moon size={13} className="text-[#E8964F] shrink-0" />
-                  <span className="text-[0.75rem] font-medium text-[#AEB4BD]">Sleep</span>
+                  <span className="text-[12px] font-medium text-[#C9CED6]">Sleep</span>
                 </div>
                 <input
                   type="number"
@@ -584,14 +585,14 @@ export const FoundationTab: React.FC = () => {
                     setSaveState('unsaved');
                   }}
                   onBlur={handleSleepSubmit}
-                  className="w-full h-[46px] px-1.5 glass-input-opaque rounded-[14px] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#AEB4BD]"
+                  className="w-full h-[48px] px-2.5 glass-input-opaque rounded-[14px] focus:outline-none text-center text-[15px] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#9AA1AB]"
                 />
               </div>
 
               <div className="p-3.5 sm:p-4 flex flex-col gap-1.5">
                 <div className="flex items-center gap-1.5">
                   <Beef size={13} className="text-[#E8964F] shrink-0" />
-                  <span className="text-[0.75rem] font-medium text-[#AEB4BD]">Protein</span>
+                  <span className="text-[12px] font-medium text-[#C9CED6]">Protein</span>
                 </div>
                 <input
                   type="number"
@@ -606,7 +607,7 @@ export const FoundationTab: React.FC = () => {
                     setSaveState('unsaved');
                   }}
                   onBlur={handleProteinSubmit}
-                  className="w-full h-[46px] px-1.5 glass-input-opaque rounded-[14px] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#AEB4BD]"
+                  className="w-full h-[48px] px-2.5 glass-input-opaque rounded-[14px] focus:outline-none text-center text-[15px] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#9AA1AB]"
                 />
               </div>
             </div>
@@ -646,15 +647,15 @@ export const FoundationTab: React.FC = () => {
           </Reveal>
         </div>
 
-        <div>
+        <div className="h-full flex flex-col">
           <BodyMeasurementsSection />
         </div>
       </div>
 
       {activeOverlay === 'vault' && (
-        <div className="fixed inset-0 z-[200] bg-[#0E0F10] flex flex-col animate-sheet-slide-up">
+        <div className="fixed inset-0 z-[200] bg-[#0B0C0E] flex flex-col animate-sheet-slide-up">
           <div aria-hidden="true" className="app-ambient-backdrop" />
-          <div className="relative z-10 w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto flex flex-col flex-1 min-h-0">
+          <div className="relative z-10 w-full max-w-2xl md:max-w-3xl lg:max-w-[1180px] box-border mx-auto flex flex-col flex-1 min-h-0">
             <div className="flex justify-between items-center px-4 md:px-6 h-[56px] pt-[env(safe-area-inset-top)] glass-strong rounded-none border-x-0 border-t-0">
               <div>
                 <p className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-[#AEB4BD] leading-none">Local data</p>

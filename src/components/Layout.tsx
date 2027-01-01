@@ -129,7 +129,7 @@ export const Layout: React.FC<LayoutProps> = ({
     <div
       ref={scrollContainerRef}
       className={cn(
-        'flex flex-col h-[100dvh] bg-[#0E0F10] text-[#F2F2F0] relative overflow-y-auto no-scrollbar',
+        'flex flex-col h-[100dvh] bg-[#0B0C0E] text-[#F2F2F0] relative overflow-y-auto no-scrollbar',
         isHome && 'overscroll-y-contain',
         activeTab === 'training' && 'scroll-pt-[128px]'
       )}
@@ -141,7 +141,7 @@ export const Layout: React.FC<LayoutProps> = ({
         const activeTabMeta = TABS.find((t) => t.id === activeTab);
         return (
           <header className="sticky top-0 z-40 pt-[env(safe-area-inset-top)] glass rounded-none border-x-0 border-t-0 will-change-transform shrink-0">
-            <div className="h-[56px] px-4 md:px-6 max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto flex items-center justify-between gap-3">
+            <div className="h-[56px] px-4 md:px-6 max-w-2xl md:max-w-3xl lg:max-w-[1180px] box-border mx-auto flex items-center justify-between gap-3">
               <div className="min-w-0 flex flex-col justify-center">
                 <span className="text-[12px] font-semibold tracking-[0.16em] uppercase text-[#AEB4BD] leading-none whitespace-nowrap">
                   SCULPTR LAB
@@ -165,7 +165,7 @@ export const Layout: React.FC<LayoutProps> = ({
       })()}
 
       <main
-        className="relative z-10 w-full pb-[calc(88px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))] lg:pb-[calc(96px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))]"
+        className="relative z-10 w-full pb-[calc(88px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))]"
       >
         <LayoutActionsContext.Provider
           value={{ openSettings, scrollContainerRef }}
@@ -181,9 +181,9 @@ export const Layout: React.FC<LayoutProps> = ({
 
       <nav
         aria-label="Primary navigation"
-        className="fixed bottom-0 left-0 right-0 h-[calc(64px+env(safe-area-inset-bottom))] glass-strong rounded-t-[24px] rounded-b-none border-x-0 border-b-0 px-1 md:px-6 pb-[env(safe-area-inset-bottom)] z-50 overflow-x-auto no-scrollbar will-change-transform"
+        className="fixed bottom-0 left-0 right-0 h-[calc(64px+env(safe-area-inset-bottom))] bg-[#0C0D11]/75 bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.08))] backdrop-blur-[20px] backdrop-saturate-[165%] border-t border-white/[0.16] rounded-t-[20px] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_-8px_32px_rgba(0,0,0,0.35)] px-1.5 md:px-6 pb-[env(safe-area-inset-bottom)] z-50 will-change-transform"
       >
-        <div className="grid grid-cols-7 items-center h-[64px] max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto min-w-[320px]">
+        <div className="flex items-center justify-between gap-0.5 sm:gap-1 h-[64px] max-w-2xl md:max-w-3xl lg:max-w-[1180px] box-border mx-auto">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -194,14 +194,14 @@ export const Layout: React.FC<LayoutProps> = ({
                 onClick={() => onTabChange(tab.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'min-w-[44px] min-h-[44px] h-[52px] my-auto mx-0.5 flex flex-col items-center justify-center gap-0.5 px-0.5 whitespace-nowrap rounded-[16px] glass-press cursor-pointer',
+                  'flex-1 min-w-0 min-h-[44px] h-[48px] my-auto flex flex-col items-center justify-center gap-1 px-0.5 sm:px-1.5 rounded-[14px] glass-press cursor-pointer transition-colors',
                   isActive
-                    ? 'bg-[#C87533]/20 border border-[#C87533]/40 text-[#F0A35E] shadow-[inset_0_1px_0_rgba(255,220,185,0.2)]'
-                    : 'text-[#AEB4BD] hover:text-[#F2F2F0]'
+                    ? 'bg-[rgba(232,150,79,0.22)] border border-[#E8964F]/40 text-[#E8964F] shadow-[inset_0_1px_0_rgba(255,220,185,0.2)]'
+                    : 'text-[#B9BFC8] hover:text-[#F2F2F0] border border-transparent'
                 )}
               >
-                <Icon size={19} strokeWidth={1.75} aria-hidden="true" />
-                <span className="text-[12px] font-medium leading-none whitespace-nowrap max-w-full">
+                <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+                <span className="text-[10px] font-medium leading-none tracking-normal whitespace-nowrap">
                   {tab.label}
                 </span>
               </button>
@@ -220,12 +220,12 @@ export const Layout: React.FC<LayoutProps> = ({
                   className="fixed inset-0 z-[100] glass-strong rounded-none border-0 flex flex-col"
                 >
                   <div className="h-[56px] px-4 md:px-6 border-b border-white/[0.14]">
-                    <div className="h-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto flex items-center justify-between">
+                    <div className="h-full max-w-2xl md:max-w-3xl lg:max-w-[1180px] box-border mx-auto flex items-center justify-between">
                       <div className="h-4 w-24 rounded bg-white/10 animate-pulse" />
                       <div className="w-10 h-10 rounded-full glass-lite animate-pulse" />
                     </div>
                   </div>
-                  <div className="p-4 md:px-6 space-y-3 max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border w-full mx-auto">
+                  <div className="p-4 md:px-6 space-y-3 max-w-2xl md:max-w-3xl lg:max-w-[1180px] box-border w-full mx-auto">
                     <div className="h-[112px] glass-card animate-pulse" />
                     <div className="h-[168px] glass-card animate-pulse" />
                   </div>

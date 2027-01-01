@@ -815,13 +815,15 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
         id={`body-map-panel-${slideView}`}
         aria-labelledby={`body-map-tab-${slideView}`}
         className={cn(
-          'relative w-1/2 h-full shrink-0 flex items-center justify-center bg-black',
+          'relative w-1/2 h-full shrink-0 flex items-center justify-center bg-[#0B0C0E] bg-[radial-gradient(68%_56%_at_22%_18%,rgba(232,150,79,0.12)_0%,transparent_66%),radial-gradient(64%_54%_at_80%_24%,rgba(139,92,246,0.09)_0%,transparent_66%)]',
           !prefersReducedMotion &&
             'transition-[padding] duration-[280ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]',
-          expanded ? 'pt-2 pb-[120px] max-[374px]:pb-[140px]' : 'pt-0 pb-0'
+          expanded
+            ? 'pt-12 pb-[156px] sm:pt-14 sm:pb-[156px]'
+            : 'pt-12 pb-[148px] sm:pt-14 sm:pb-[150px]'
         )}
       >
-        <div className="relative z-[2] h-full max-w-full aspect-[600/1352] overflow-hidden bg-black">
+        <div className="relative z-[2] h-full max-w-full aspect-[600/1352] overflow-hidden bg-transparent">
           <img
             src="/media/body-os-front-back.jpg"
             alt={
@@ -833,7 +835,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
             decoding="async"
             draggable={false}
             className={cn(
-              'absolute top-0 h-full w-[200%] max-w-none block select-none pointer-events-none object-contain',
+              'absolute top-0 h-full w-[200%] max-w-none block select-none pointer-events-none object-contain mix-blend-lighten',
               slideView === 'front' ? 'left-0' : '-left-full'
             )}
           />
@@ -996,10 +998,10 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
       aria-label="Muscle recovery map"
       data-expanded={expanded ? 'true' : 'false'}
       className={cn(
-        'relative w-full min-h-[420px] sm:max-w-2xl sm:mx-auto sm:rounded-[20px] sm:border sm:border-white/[0.18] sm:shadow-[0_8px_32px_rgba(0,0,0,0.35)] lg:max-w-none lg:mx-0 bg-black overflow-hidden select-none',
+        'relative w-full min-h-[440px] sm:max-w-2xl sm:mx-auto sm:rounded-[20px] sm:border sm:border-white/[0.16] sm:shadow-[0_12px_32px_rgba(0,0,0,0.35)] lg:max-w-none lg:mx-0 bg-[#0B0C0E] overflow-hidden select-none',
         !prefersReducedMotion &&
           'transition-[height] duration-[280ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]',
-        expanded ? 'h-[82vh] max-h-[100dvh] lg:h-[680px] lg:max-h-[760px]' : 'h-[62vh] lg:h-[640px]'
+        expanded ? 'h-[78svh] max-h-[82svh] lg:h-[680px] lg:max-h-[760px]' : 'h-[62svh] max-h-[62svh] lg:h-[640px] lg:max-h-[640px]'
       )}
     >
       <div
@@ -1010,14 +1012,14 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
         onPointerCancel={handlePointerCancel}
         onLostPointerCapture={handlePointerCancel}
         className={cn(
-          'relative w-full h-full bg-black overflow-hidden touch-pan-y overscroll-y-contain select-none',
+          'relative w-full h-full bg-[#0B0C0E] overflow-hidden touch-pan-y overscroll-y-contain select-none',
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         )}
       >
-        {/* Subtle top & bottom contrast scrims inside hero */}
+        {/* Subtle top & bottom contrast scrims + ambient vignette inside hero */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-0 h-28 bg-gradient-to-b from-black/85 via-black/35 to-transparent z-10"
+          className="pointer-events-none absolute top-0 inset-x-0 h-28 bg-gradient-to-b from-[#0B0C0E]/85 via-[#0B0C0E]/35 to-transparent z-10"
         />
         <div
           aria-hidden="true"
@@ -1026,8 +1028,8 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
             !prefersReducedMotion &&
               'transition-[height,opacity] duration-[280ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]',
             expanded
-              ? 'h-32 from-black/85 via-black/30 to-transparent'
-              : 'h-40 from-black/90 via-black/50 to-transparent'
+              ? 'h-36 from-[#0B0C0E]/90 via-[#0B0C0E]/35 to-transparent'
+              : 'h-44 from-[#0B0C0E]/92 via-[#0B0C0E]/55 to-transparent'
           )}
         />
 
@@ -1124,55 +1126,54 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
           {renderSlide('back')}
         </div>
 
-        {/* 5. Muscle status legend: vertical stack on mobile, bottom row on sm+ */}
-        <div className="pointer-events-none absolute right-3 top-[38%] z-20 flex flex-col gap-1.5 items-end select-none sm:top-auto sm:bottom-[72px] sm:left-3 sm:items-center">
-
+        {/* 5. Muscle status legend: clean 3+2 grid on mobile, auto-width wrapping pills on sm+, 12px above TODAY bar */}
+        <div className="pointer-events-none absolute inset-x-3 sm:inset-x-4 bottom-[80px] sm:bottom-[84px] z-20 select-none">
           <div
             aria-label="Muscle status legend"
-            className="flex flex-col items-end gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center"
+            className="grid grid-cols-3 sm:flex sm:flex-wrap sm:justify-center gap-1.5"
           >
-          <div className="h-[28px] px-2.5 sm:h-[24px] sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1 whitespace-nowrap">
-            <span
-              className="w-[6px] h-[6px] rounded-[2px] bg-[#B91C1C] border border-[#F87171] shrink-0"
-              aria-hidden="true"
-            />
-            <span className="text-[0.75rem] font-medium text-[#F2F2F0] leading-none">Trained</span>
-          </div>
-          <div className="h-[28px] px-2.5 sm:h-[24px] sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1 whitespace-nowrap">
-            <span
-              className="w-[6px] h-[6px] rounded-[2px] bg-[#7C3AED] border border-[#A78BFA] shrink-0"
-              aria-hidden="true"
-            />
-            <span className="text-[0.75rem] font-medium text-[#F2F2F0] leading-none">Recovering</span>
-          </div>
-          <div className="h-[28px] px-2.5 sm:h-[24px] sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1 whitespace-nowrap">
-            <span
-              className="w-[6px] h-[6px] rounded-[2px] bg-[#7C3AED]/30 border border-[#A78BFA]/60 shrink-0"
-              aria-hidden="true"
-            />
-            <span className="text-[0.75rem] font-medium text-[#F2F2F0] leading-none">Secondary</span>
-          </div>
-          <div className="h-[28px] px-2.5 sm:h-[24px] sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1 whitespace-nowrap">
-            <span
-              className="w-[6px] h-[6px] rounded-[2px] bg-transparent border border-[#8E939D] shrink-0"
-              aria-hidden="true"
-            />
-            <span className="text-[0.75rem] font-medium text-[#F2F2F0] leading-none">Rested</span>
-          </div>
-          <div className="h-[28px] px-2.5 sm:h-[24px] sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1 whitespace-nowrap">
-            <span
-              className="w-[6px] h-[6px] rounded-[2px] bg-[#666B78]/45 border border-[#AEB4BD] shrink-0"
-              aria-hidden="true"
-            />
-            <span className="text-[0.75rem] font-medium text-[#AEB4BD] leading-none">No data</span>
-          </div>
+            <div className="h-[32px] px-2.5 rounded-full glass inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <span
+                className="w-2 h-2 rounded-full bg-[#B91C1C] border border-[#F87171] shrink-0"
+                aria-hidden="true"
+              />
+              <span className="text-[12px] font-medium text-[#F2F2F0] leading-none">Trained</span>
+            </div>
+            <div className="h-[32px] px-2.5 rounded-full glass inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <span
+                className="w-2 h-2 rounded-full bg-[#7C3AED] border border-[#A78BFA] shrink-0"
+                aria-hidden="true"
+              />
+              <span className="text-[12px] font-medium text-[#F2F2F0] leading-none">Recovering</span>
+            </div>
+            <div className="h-[32px] px-2.5 rounded-full glass inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <span
+                className="w-2 h-2 rounded-full bg-[#7C3AED]/30 border border-[#A78BFA]/60 shrink-0"
+                aria-hidden="true"
+              />
+              <span className="text-[12px] font-medium text-[#F2F2F0] leading-none">Secondary</span>
+            </div>
+            <div className="h-[32px] px-2.5 rounded-full glass inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <span
+                className="w-2 h-2 rounded-full bg-transparent border border-[#8E939D] shrink-0"
+                aria-hidden="true"
+              />
+              <span className="text-[12px] font-medium text-[#F2F2F0] leading-none">Rested</span>
+            </div>
+            <div className="h-[32px] px-2.5 rounded-full glass inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <span
+                className="w-2 h-2 rounded-full bg-[#666B78]/45 border border-[#AEB4BD] shrink-0"
+                aria-hidden="true"
+              />
+              <span className="text-[12px] font-medium text-[#C9CED6] leading-none">No data</span>
+            </div>
           </div>
         </div>
 
         {/* 4. Bottom overlay INSIDE the figure: glass bar */}
         {(todayWorkoutName || onStartToday) && (
           <div
-            className="absolute bottom-3 sm:bottom-4 inset-x-3 sm:inset-x-4 z-30 h-[56px] px-3.5 sm:px-4 rounded-[16px] glass flex items-center justify-between gap-2.5 pointer-events-auto select-none"
+            className="absolute bottom-3 sm:bottom-4 inset-x-3 sm:inset-x-4 z-30 h-[56px] px-3.5 sm:px-4 rounded-[14px] glass flex items-center justify-between gap-2.5 pointer-events-auto select-none"
           >
             {/* Today's workout name + TODAY eyebrow */}
             <div className="min-w-0 flex-1 flex flex-col justify-center select-none">

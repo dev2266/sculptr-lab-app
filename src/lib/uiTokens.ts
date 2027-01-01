@@ -5,47 +5,47 @@
  * .glass-input-opaque, .glass-dense, .glass-primary-cta, .glass-press.
  */
 export const UI_TOKENS = {
-  /** Responsive container: 16px sides on mobile, 24px on tablet/desktop (max-w 1240px). */
+  /** Responsive container: 16px sides on mobile, 24px on tablet/desktop (max-w 1180px). */
   pageShell:
-    'w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto px-4 md:px-6 pt-2 pb-3 flex flex-col gap-3',
+    'w-full max-w-2xl md:max-w-3xl lg:max-w-[1180px] box-border mx-auto px-4 md:px-6 pt-3 pb-6 flex flex-col gap-4',
   /** Root floating card (radius 20px, composite blur + specular edge). */
   card: 'glass-card rounded-[20px]',
   /** Repeated row/card or nested panel inside cards/sheets (no backdrop-filter). */
   cardLite: 'glass-lite rounded-[20px]',
-  /** Dense numeric/form/log surface (zero blur + dark high-contrast interior). */
+  /** Dense numeric/form/log surface (zero blur + high-contrast interior). */
   cardDense: 'glass-dense rounded-[20px]',
-  /** Nested inset panel inside an already-blurred card or sheet (16px radius, no blur). */
-  cardNested: 'glass-lite rounded-[16px]',
-  /** Standard interactive small glass surface (radius 16px). */
-  controlCard: 'glass rounded-[16px] glass-press',
-  /** Nested interactive control inside a blurred surface (radius 16px, no blur). */
-  controlNested: 'glass-lite rounded-[16px] glass-press',
-  /** Bottom sheet / floating modal container (radius 24px, strong 0.82 composite glass). */
+  /** Nested inset panel inside an already-blurred card or sheet (14px radius, no blur). */
+  cardNested: 'glass-lite rounded-[14px]',
+  /** Standard interactive small glass surface (radius 14px). */
+  controlCard: 'glass rounded-[14px] glass-press',
+  /** Nested interactive control inside a blurred surface (radius 14px, no blur). */
+  controlNested: 'glass-lite rounded-[14px] glass-press',
+  /** Bottom sheet / floating modal container (radius 24px, strong composite glass). */
   sheet: 'glass-strong rounded-t-[24px] sm:rounded-[24px]',
-  /** Centered dialog container (radius 24px, strong 0.82 composite glass). */
+  /** Centered dialog container (radius 24px, strong composite glass). */
   dialog: 'glass-strong rounded-[24px]',
   /** Sticky / floating bar (header, nav, rest timer, sticky CTA bar). */
   bar: 'glass-strong',
-  /** Standard card padding (16px). */
-  cardPad: 'p-4',
-  /** Primary thumb-reach CTA (48px solid copper #C87533 with #0E0F10 text + top specular highlight). */
+  /** Standard card padding (16px mobile, 20px desktop). */
+  cardPad: 'p-4 lg:p-5',
+  /** Primary thumb-reach CTA (48px copper gradient #E8964F -> #C87533 with #0E0F10 text + top specular highlight). */
   primaryBtn:
-    'h-[48px] glass-primary-cta glass-press rounded-[16px] text-[15px] font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-40 cursor-pointer',
-  /** Secondary root glass button (48px, 16px radius). */
+    'h-[48px] glass-primary-cta glass-press rounded-[14px] text-[15px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer',
+  /** Secondary root glass button (48px, 14px radius). */
   secondaryBtn:
-    'h-[48px] glass glass-press rounded-[16px] text-[15px] font-medium text-[#F2F2F0] inline-flex items-center justify-center gap-2 disabled:opacity-40 cursor-pointer',
-  /** Secondary nested button inside a card/sheet/modal (48px, no nested blur). */
+    'h-[48px] glass glass-press rounded-[14px] text-[15px] font-medium text-[#F2F2F0] inline-flex items-center justify-center gap-2 cursor-pointer',
+  /** Secondary nested button inside a card/sheet/modal (48px, no nested blur, 14px radius). */
   secondaryBtnNested:
-    'h-[48px] glass-lite glass-press rounded-[16px] text-[15px] font-medium text-[#F2F2F0] inline-flex items-center justify-center gap-2 disabled:opacity-40 cursor-pointer',
+    'h-[48px] glass-lite glass-press rounded-[14px] text-[15px] font-medium text-[#F2F2F0] inline-flex items-center justify-center gap-2 cursor-pointer',
   /** Pill chip / filter tab (44px hit height, automatically unblurred when nested). */
   chip:
-    'min-h-[44px] h-[44px] px-3.5 rounded-full glass-chip glass-press text-[13px] font-medium text-[#AEB4BD] hover:text-[#F2F2F0] inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer',
-  /** Glass input / select / search field (48px, 16px radius, auto-unblurred when nested). */
+    'min-h-[44px] h-[44px] px-3.5 rounded-full glass-chip glass-press text-[13px] font-medium text-[#C9CED6] hover:text-[#F2F2F0] inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer',
+  /** Glass input / select / search field (48px, 14px radius, auto-unblurred when nested). */
   input:
-    'h-[48px] glass-input rounded-[16px] px-3 text-[15px] text-[#F2F2F0] placeholder:text-[#AEB4BD] focus:outline-none',
-  /** Opaque-dark crisp numeric/dense input (zero blur, 16px radius). */
+    'h-[48px] glass-input rounded-[14px] px-3.5 text-[15px] text-[#F2F2F0] placeholder:text-[#9AA1AB] focus:outline-none',
+  /** Crisp numeric/dense input (zero blur, 14px radius). */
   inputOpaque:
-    'h-[48px] glass-input-opaque rounded-[16px] px-3 text-[15px] text-[#F2F2F0] placeholder:text-[#AEB4BD] focus:outline-none',
+    'h-[48px] glass-input-opaque rounded-[14px] px-3.5 text-[15px] text-[#F2F2F0] placeholder:text-[#9AA1AB] focus:outline-none',
   /** Glass circle icon button (44x44). */
   iconCircle:
     'w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full glass glass-press text-[#F2F2F0] inline-flex items-center justify-center shrink-0 cursor-pointer',
@@ -57,7 +57,7 @@ export const UI_TOKENS = {
     'inline-flex items-center min-h-[44px] h-[44px] p-1 gap-1 rounded-full glass',
   /** Liquid Glass icon button overlay inside media (44x44 glass circle). */
   glassIconBtn:
-    'w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full glass glass-press text-[#F2F2F0] hover:text-white inline-flex items-center justify-center disabled:opacity-40 cursor-pointer',
+    'w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full glass glass-press text-[#F2F2F0] hover:text-white inline-flex items-center justify-center cursor-pointer',
   /** Liquid Glass pill button overlay inside media (min-h 44px). */
   glassPillBtn:
     'min-h-[44px] h-[44px] px-3.5 rounded-full glass glass-press text-[13px] font-semibold text-[#F2F2F0] hover:text-white inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer',
@@ -73,11 +73,11 @@ export const UI_TOKENS = {
   /** Invisible hit-area expander for 36x36 buttons -> 44x44px. */
   hit36: "relative after:content-[''] after:absolute after:-inset-1",
   /** Compact list row (56-64px single-row height). */
-  listRow: 'min-h-[56px] max-h-[64px] px-4 py-2 flex items-center justify-between gap-2.5 text-left transition-colors',
+  listRow: 'min-h-[60px] px-4 py-2.5 flex items-center justify-between gap-3 text-left transition-colors',
   /** Sticky bottom footer inside full-screen overlays / sheets (no extra blur inside already blurred sheets). */
   sheetFooter:
-    'shrink-0 px-4 pt-2.5 pb-[max(env(safe-area-inset-bottom),12px)] bg-white/[0.04] border-t border-white/[0.14]',
+    'shrink-0 px-4 pt-3 pb-[max(env(safe-area-inset-bottom),16px)] bg-white/[0.04] border-t border-white/[0.14]',
   /** Fixed glass thumb-reach primary CTA bar sitting above the 64px bottom nav + active rest timer. */
   navBottomBar:
-    'fixed left-0 right-0 bottom-[calc(64px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))] z-40 px-4 py-2 glass-strong rounded-t-[20px] rounded-b-none border-x-0 border-b-0',
+    'fixed left-0 right-0 bottom-[calc(64px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))] z-40 px-4 py-2.5 glass-strong rounded-t-[20px] rounded-b-none border-x-0 border-b-0',
 } as const;

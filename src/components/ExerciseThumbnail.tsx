@@ -8,6 +8,7 @@ export interface ExerciseThumbnailProps {
   exercise: Pick<Exercise, 'id' | 'name' | 'category' | 'isCustom' | 'customAnatomyImage'>;
   customImage?: string;
   src?: string;
+  size?: 'md' | 'lg';
   className?: string;
 }
 
@@ -22,6 +23,7 @@ export const ExerciseThumbnail: React.FC<ExerciseThumbnailProps> = ({
   exercise,
   customImage,
   src,
+  size = 'md',
   className,
 }) => {
   const resolvedSrc =
@@ -48,7 +50,10 @@ export const ExerciseThumbnail: React.FC<ExerciseThumbnailProps> = ({
   return (
     <div
       className={cn(
-        'relative w-[56px] h-[56px] min-w-[56px] min-h-[56px] max-w-[56px] max-h-[56px] aspect-square shrink-0 rounded-[12px] overflow-hidden bg-[#17171c] border border-white/[0.18] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] select-none box-border',
+        'relative aspect-square shrink-0 rounded-[14px] overflow-hidden bg-[#17171c] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] select-none box-border',
+        size === 'lg'
+          ? 'w-[64px] h-[64px] min-w-[64px] min-h-[64px] max-w-[64px] max-h-[64px]'
+          : 'w-[56px] h-[56px] min-w-[56px] min-h-[56px] max-w-[56px] max-h-[56px]',
         className
       )}
     >

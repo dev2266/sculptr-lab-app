@@ -20,6 +20,8 @@ import {
   Activity,
   FileText,
   Info,
+  Sun,
+  Lock,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { dbService } from '../../lib/db';
@@ -66,13 +68,13 @@ const SwitchIndicator: React.FC<{ enabled: boolean }> = ({ enabled }) => (
     <span
       className={cn(
         'w-11 h-6 rounded-full transition-colors relative border inline-block',
-        enabled ? 'bg-[#C87533] border-[#E8964F]' : 'bg-white/[0.08] border-white/[0.18]'
+        enabled ? 'bg-[#C87533] border-[#E8964F]' : 'bg-white/[0.16] border-white/[0.18]'
       )}
     >
       <span
         className={cn(
-          'w-5 h-5 rounded-full absolute top-0.5 transition-all block',
-          enabled ? 'left-[21px] bg-[#0E0F10]' : 'left-0.5 bg-[#AEB4BD]'
+          'w-5 h-5 rounded-full bg-[#FFFFFF] shadow-[0_2px_6px_rgba(0,0,0,0.35)] absolute top-0.5 transition-all block',
+          enabled ? 'left-[21px]' : 'left-0.5'
         )}
       />
     </span>
@@ -94,11 +96,11 @@ const SettingsRow: React.FC<SettingsRowProps> = ({
     role={switchChecked !== undefined ? 'switch' : undefined}
     aria-checked={switchChecked !== undefined ? switchChecked : undefined}
     onClick={onClick}
-    className="w-full flex items-center px-4 py-3 min-h-[72px] hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
+    className="w-full flex items-center px-4 py-3 min-h-[64px] hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
   >
     <div
       className={cn(
-        'w-9 h-9 rounded-[12px] mr-3 flex items-center justify-center bg-white/[0.06] border shrink-0 text-[#E8964F]',
+        'w-9 h-9 rounded-[14px] mr-3 flex items-center justify-center bg-white/[0.06] border shrink-0 text-[#E8964F]',
         danger ? 'border-[#E8964F]/45' : 'border-white/[0.14]'
       )}
     >
@@ -107,20 +109,20 @@ const SettingsRow: React.FC<SettingsRowProps> = ({
     <div className="flex-1 min-w-0 pr-2">
       <div
         className={cn(
-          'text-[0.9375rem] font-medium leading-tight truncate',
+          'text-[15px] font-medium leading-tight',
           danger ? 'text-[#E8964F]' : 'text-[#F2F2F0]'
         )}
       >
         {title}
       </div>
       {description && (
-        <div className="text-[0.8125rem] text-[#AEB4BD] leading-snug mt-0.5 line-clamp-2 whitespace-normal">
+        <div className="text-[13px] text-[#C9CED6] leading-snug mt-0.5 whitespace-normal">
           {description}
         </div>
       )}
     </div>
     <div className="flex items-center gap-2 shrink-0">
-      {value && <span className="text-[0.8125rem] font-semibold text-[#E8964F] tabular-nums">{value}</span>}
+      {value && <span className="text-[14px] font-semibold text-[#E8964F] tabular-nums">{value}</span>}
       {switchChecked !== undefined ? (
         <SwitchIndicator enabled={switchChecked} />
       ) : (
@@ -280,7 +282,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
 
   return (
     <div className="flex-1 overflow-y-auto no-scrollbar">
-      <div className="px-4 md:px-6 pt-3 pb-6 max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border w-full mx-auto space-y-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start lg:space-y-0">
+      <div className="px-4 md:px-6 pt-3 pb-8 max-w-2xl md:max-w-3xl lg:max-w-[1180px] box-border w-full mx-auto space-y-3 lg:grid lg:grid-cols-2 lg:gap-5 lg:items-start lg:space-y-0">
       <FirstSaveExportReminder
         onExportClick={handleExport}
         actionLabel="Export JSON now"
@@ -291,7 +293,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
         actionLabel="Export JSON now"
         className="lg:col-span-2"
       />
-      <div className="space-y-4 min-w-0">
+      <div className="space-y-3 min-w-0">
       {/* Account */}
       <Reveal as="section" index={0} className="space-y-1.5">
         <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Account</div>
@@ -353,7 +355,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
       {/* Training Preferences */}
       <Reveal as="section" index={1} className="space-y-1.5">
         <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Training preferences</div>
-        <div className={cn(UI_TOKENS.card, 'divide-y divide-white/[0.12] overflow-hidden')}>
+        <div className={cn(UI_TOKENS.card, 'divide-y divide-white/[0.08] overflow-hidden')}>
           <SettingsRow
             icon={Smartphone}
             title="Quick-log suggestions"
@@ -411,7 +413,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
       </Reveal>
       </div>
 
-      <div className="space-y-4 min-w-0">
+      <div className="space-y-3 min-w-0">
       {/* Data */}
       <Reveal as="section" index={2} className="space-y-1.5">
         <input
@@ -422,10 +424,10 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
           className="text-[16px] hidden"
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Data &amp; storage</div>
+          <div className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Data &amp; storage</div>
           <LastExportedBadge />
         </div>
-        <div className={cn(UI_TOKENS.card, 'divide-y divide-white/[0.12] overflow-hidden')}>
+        <div className={cn(UI_TOKENS.card, 'divide-y divide-white/[0.08] overflow-hidden')}>
           <SettingsRow
             icon={Database}
             title="Export all data (JSON)"
@@ -527,16 +529,16 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
 
       {/* App & Help */}
       <Reveal as="section" index={4} className="space-y-1.5">
-        <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Appearance, legal &amp; support</div>
-        <div className={cn(UI_TOKENS.card, 'divide-y divide-white/[0.12] overflow-hidden')}>
+        <div className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Appearance, legal &amp; support</div>
+        <div className={cn(UI_TOKENS.card, 'divide-y divide-white/[0.08] overflow-hidden')}>
           <SettingsRow
-            icon={Shield}
+            icon={Sun}
             title="Appearance"
             description="Theme preference"
             onClick={() => onNavigate('privacy')}
           />
           <SettingsRow
-            icon={Shield}
+            icon={Lock}
             title="Privacy"
             description="Local storage, cloud sync, export &amp; deletion"
             onClick={() => {
