@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { dbService, initDB } from '../lib/db';
 import { AnabolicNutrientTracker } from './AnabolicNutrientTracker';
@@ -6,7 +6,7 @@ import { useTimer } from '../contexts/TimerContext';
 import { useSettings } from '../contexts/SettingsContext';
 import { getAllExercises, resolveExerciseName } from '../lib/customExercises';
 import { ExerciseThumbnail } from './ExerciseThumbnail';
-import { BodyMuscleMap } from './BodyMuscleMap';
+import { BodyMuscleMap, MuscleStatusLegend, TodayActionBar } from './BodyMuscleMap';
 import { MuscleDetailSheet } from './MuscleDetailSheet';
 import { UnifiedExerciseDetailModal } from './ExerciseDetailView';
 import { Reveal } from './Reveal';
@@ -38,7 +38,7 @@ import { haptics } from '../lib/haptics';
 import { Check, ChevronRight, Play, Clock, X, Share2, TrendingUp } from 'lucide-react';
 import { ShareWorkoutModal } from './ShareWorkoutModal';
 import { UI_TOKENS } from '../lib/uiTokens';
-import { useOpenSettings } from './Layout';
+import { useOpenSettings, useScrollContainerRef } from './Layout';
 import { deriveWorkoutMetrics } from '../services/analyticsService';
 import { countLoggedSets, filterValidLoggedSets } from '../lib/calculations';
 import { computeWeeklyInsight } from '../lib/habits';
@@ -56,6 +56,11 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
   const { settings } = useSettings();
   const { isWorkoutTimerActive, startWorkoutTimer, startTimer } = useTimer();
   const openSettings = useOpenSettings();
+  const scrollContainerRef = useScrollContainerRef();
+  const modelLayerRef = useRef<HTMLDivElement>(null);
+  const desktopOverlayRef = useRef<HTMLDivElement>(null);
+  const mobileStackRef = useRef<HTMLDivElement>(null);
+  const heroTrackRef = useRef<HTMLDivElement>(null);
 
   const [workouts, setWorkouts] = useState<WorkoutLog[]>([]);
   const [allExercises, setAllExercises] = useState<Exercise[]>(() => getAllExercises());
@@ -350,46 +355,142 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
     return { sets: metrics.setCount, volume: metrics.totalVolume };
   };
 
+  // Direct 1:1 scroll-driven reveal (no CSS transition, no lerp, zero React re-renders).
+  // REVEAL_DISTANCE = 420px; model translates +24px -> 0px (scale never changes).
+  // Glass cards cover below knees at scroll=0 and translate down below viewport at p=1,
+  // then continue seamlessly in natural flow.
+  useLayoutEffect(() => {
+    const REVEAL_DISTANCE = 420;
+    const MODEL_START_TY = 24;
+    let rafId = 0;
+
+    const applyFrame = () => {
+      rafId = 0;
+      const scroller = scrollContainerRef.current;
+      const rawScroll = scroller ? scroller.scrollTop : window.scrollY;
+      const vh = scroller?.clientHeight || window.innerHeight || 844;
+      const isDesktop = window.innerWidth >= 1024;
+      const s = Math.max(0, Math.min(REVEAL_DISTANCE, rawScroll));
+      const p = s / REVEAL_DISTANCE;
+
+      const modelEl = modelLayerRef.current;
+      if (modelEl) {
+        const modelTy = (1 - p) * MODEL_START_TY;
+        modelEl.style.transform = `translate3d(0, ${modelTy.toFixed(2)}px, 0)`;
+      }
+
+      const mobileEl = mobileStackRef.current;
+      const deskGlassEl = desktopOverlayRef.current;
+
+      if (!isDesktop) {
+        if (deskGlassEl) deskGlassEl.style.transform = '';
+        if (mobileEl) {
+          const initialTop = vh * 0.67;
+          const exitDrop = vh - initialTop + 24;
+          const stackTy = s + p * exitDrop;
+          mobileEl.style.transform = `translate3d(0, ${stackTy.toFixed(2)}px, 0)`;
+          mobileEl.style.marginBottom = `${Math.round(REVEAL_DISTANCE + exitDrop)}px`;
+        }
+      } else {
+        if (mobileEl) {
+          mobileEl.style.transform = '';
+          mobileEl.style.marginBottom = '';
+        }
+        if (deskGlassEl) {
+          const initialTop = vh * 0.66;
+          const exitDrop = vh - initialTop + 24;
+          const deskTy = p * exitDrop;
+          deskGlassEl.style.transform = `translate3d(0, ${deskTy.toFixed(2)}px, 0)`;
+        }
+      }
+    };
+
+    const scheduleFrame = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(applyFrame);
+    };
+
+    applyFrame();
+
+    const scroller = scrollContainerRef.current;
+    scroller?.addEventListener('scroll', scheduleFrame, { passive: true });
+    window.addEventListener('resize', scheduleFrame, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      scroller?.removeEventListener('scroll', scheduleFrame);
+      window.removeEventListener('resize', scheduleFrame);
+    };
+  }, [scrollContainerRef]);
+
+  const todayWorkoutLabel = todayIsRest ? 'Rest day' : todayFocusLabel || 'Upper body';
+  const todayWeekCountText = `${weeklyWorkoutCount} this week`;
+  const todayStartLabel =
+    todayHasActiveSession && hasLoggedSetsInSession
+      ? `Resume (${inProgressSetCount})`
+      : todayHasActiveSession
+      ? 'Open'
+      : todayIsRest
+      ? 'Train'
+      : 'Start';
+  const todayStartAriaLabel =
+    todayHasActiveSession && hasLoggedSetsInSession
+      ? `Resume workout (${inProgressSetCount} sets logged)`
+      : todayHasActiveSession
+      ? 'Open active workout'
+      : todayIsRest
+      ? 'Open Train'
+      : `Start ${todayFocusLabel || 'workout'}`;
+
   return (
-    <div className="w-full lg:max-w-[1180px] lg:mx-auto lg:px-6 lg:box-border lg:pt-4 lg:pb-6 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start flex flex-col">
-      {/* 1) Figure Hero: full-bleed on mobile, 5-column sticky left panel on desktop */}
-      <div className="w-full lg:col-span-5 lg:sticky lg:top-[20px] min-w-0">
-        <BodyMuscleMap
-          statuses={subMuscleStatuses}
-          selectedSubMuscleId={selectedSubMuscleId}
-          onSelectSubMuscle={(subId) => {
-            haptics.light();
-            setSelectedSubMuscleId((prev) => (prev === subId ? null : subId));
-          }}
-          onClearSelection={() => setSelectedSubMuscleId(null)}
-          onOpenSettings={openSettings}
-          todayWorkoutName={todayIsRest ? 'Rest day' : todayFocusLabel || 'Upper body'}
-          isRestDay={todayIsRest}
-          weekCountText={`${weeklyWorkoutCount} this week`}
-          startLabel={
-            todayHasActiveSession && hasLoggedSetsInSession
-              ? `Resume (${inProgressSetCount})`
-              : todayHasActiveSession
-              ? 'Open'
-              : todayIsRest
-              ? 'Train'
-              : 'Start'
-          }
-          startAriaLabel={
-            todayHasActiveSession && hasLoggedSetsInSession
-              ? `Resume workout (${inProgressSetCount} sets logged)`
-              : todayHasActiveSession
-              ? 'Open active workout'
-              : todayIsRest
-              ? 'Open Train'
-              : `Start ${todayFocusLabel || 'workout'}`
-          }
-          onStartToday={handleStartToday}
-        />
+    <div className="w-full lg:max-w-[1180px] lg:mx-auto lg:px-6 lg:box-border lg:pb-6 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start flex flex-col">
+      {/* 1) Sticky 100dvh 3D Figure Hero inside tall scroll track (420px reveal distance) */}
+      <div
+        ref={heroTrackRef}
+        data-hero-scroll-track="true"
+        className="relative w-full h-[calc(100dvh+420px)] lg:col-span-5 lg:h-[calc(100dvh+420px)] min-w-0 z-0"
+      >
+        <div className="sticky top-0 h-[100dvh] w-full">
+          <BodyMuscleMap
+            statuses={subMuscleStatuses}
+            selectedSubMuscleId={selectedSubMuscleId}
+            onSelectSubMuscle={(subId) => {
+              haptics.light();
+              setSelectedSubMuscleId((prev) => (prev === subId ? null : subId));
+            }}
+            onClearSelection={() => setSelectedSubMuscleId(null)}
+            onOpenSettings={openSettings}
+            todayWorkoutName={todayWorkoutLabel}
+            isRestDay={todayIsRest}
+            weekCountText={todayWeekCountText}
+            startLabel={todayStartLabel}
+            startAriaLabel={todayStartAriaLabel}
+            onStartToday={handleStartToday}
+            heroReveal={true}
+            modelLayerRef={modelLayerRef}
+            desktopOverlayRef={desktopOverlayRef}
+          />
+        </div>
       </div>
 
-      {/* 2) Today panel & compact tracking cards: single column below on mobile, 7-column right panel on desktop */}
-      <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-none mx-auto px-4 md:px-6 lg:px-0 pt-4 lg:pt-0 pb-4 lg:pb-0 lg:col-span-7 flex flex-col gap-4 min-w-0">
+      {/* 2) Mobile frosted glass stack (starts at ~67dvh covering below knees, translates down to p=1 then flows naturally)
+             & Desktop right-column tracking cards */}
+      <div
+        ref={mobileStackRef}
+        data-hero-glass-stack="true"
+        className="relative z-20 w-full max-w-2xl md:max-w-3xl lg:max-w-none mx-auto mt-[calc(-33dvh-420px)] lg:mt-0 px-3.5 sm:px-4 md:px-6 lg:px-0 pt-3.5 lg:pt-4 pb-4 lg:pb-0 lg:col-span-7 flex flex-col gap-3.5 sm:gap-4 min-w-0 rounded-t-[24px] lg:rounded-none bg-[#0B0C0E]/74 lg:bg-transparent backdrop-blur-[18px] lg:backdrop-blur-none backdrop-saturate-[140%] lg:backdrop-saturate-100 border-t border-white/[0.16] lg:border-t-0 shadow-[0_-12px_36px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.14)] lg:shadow-none will-change-transform lg:will-change-auto"
+      >
+        {/* Mobile-only Legend + TODAY bar integrated at top of the moving glass stack */}
+        <div className="flex flex-col gap-2.5 lg:hidden">
+          <MuscleStatusLegend />
+          <TodayActionBar
+            todayWorkoutName={todayWorkoutLabel}
+            weekCountText={todayWeekCountText}
+            startLabel={todayStartLabel}
+            startAriaLabel={todayStartAriaLabel}
+            onStartToday={handleStartToday}
+          />
+        </div>
+
         <FirstSaveExportReminder
           onExportClick={openSettings}
           actionLabel="Export backup"

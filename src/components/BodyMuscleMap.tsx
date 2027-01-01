@@ -10,6 +10,9 @@ const LazyEcorche3DViewer = React.lazy(() =>
 
 type MapView = 'front' | 'back';
 
+export const HERO_CAMERA_DISTANCE = 3.80;
+export const HERO_TARGET_Y = -0.025;
+
 interface BodyMuscleMapProps {
   statuses: Record<SubMuscleId, SubMuscleStatus>;
   selectedSubMuscleId: SubMuscleId | null;
@@ -23,6 +26,9 @@ interface BodyMuscleMapProps {
   startAriaLabel?: string;
   onStartToday?: () => void;
   variant?: 'home' | 'body';
+  heroReveal?: boolean;
+  modelLayerRef?: React.RefObject<HTMLDivElement | null>;
+  desktopOverlayRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 function checkWebGLSupport(): boolean {
@@ -42,6 +48,115 @@ function checkWebGLSupport(): boolean {
   }
 }
 
+export const MuscleStatusLegend: React.FC<{ className?: string }> = ({ className }) => (
+  <div
+    aria-label="Muscle status legend"
+    className={cn('grid grid-cols-3 sm:flex sm:flex-wrap sm:justify-center gap-1.5', className)}
+  >
+    <div className="h-[28px] sm:h-[32px] px-2 sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+      <span
+        className="w-2 h-2 rounded-full bg-[#B91C1C] border border-[#F87171] shrink-0"
+        aria-hidden="true"
+      />
+      <span className="text-[11px] sm:text-[12px] font-medium text-[#F2F2F0] leading-none">
+        Trained
+      </span>
+    </div>
+    <div className="h-[28px] sm:h-[32px] px-2 sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+      <span
+        className="w-2 h-2 rounded-full bg-[#7C3AED] border border-[#A78BFA] shrink-0"
+        aria-hidden="true"
+      />
+      <span className="text-[11px] sm:text-[12px] font-medium text-[#F2F2F0] leading-none">
+        Recovering
+      </span>
+    </div>
+    <div className="h-[28px] sm:h-[32px] px-2 sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+      <span
+        className="w-2 h-2 rounded-full bg-[#7C3AED]/30 border border-[#A78BFA]/60 shrink-0"
+        aria-hidden="true"
+      />
+      <span className="text-[11px] sm:text-[12px] font-medium text-[#F2F2F0] leading-none">
+        Secondary
+      </span>
+    </div>
+    <div className="h-[28px] sm:h-[32px] px-2 sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+      <span
+        className="w-2 h-2 rounded-full bg-transparent border border-[#8E939D] shrink-0"
+        aria-hidden="true"
+      />
+      <span className="text-[11px] sm:text-[12px] font-medium text-[#F2F2F0] leading-none">
+        Rested
+      </span>
+    </div>
+    <div className="h-[28px] sm:h-[32px] px-2 sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+      <span
+        className="w-2 h-2 rounded-full bg-[#666B78]/45 border border-[#AEB4BD] shrink-0"
+        aria-hidden="true"
+      />
+      <span className="text-[11px] sm:text-[12px] font-medium text-[#C9CED6] leading-none">
+        No data
+      </span>
+    </div>
+  </div>
+);
+
+export const TodayActionBar: React.FC<{
+  todayWorkoutName?: string;
+  weekCountText?: string;
+  startLabel?: string;
+  startAriaLabel?: string;
+  onStartToday?: () => void;
+  className?: string;
+}> = ({
+  todayWorkoutName,
+  weekCountText,
+  startLabel,
+  startAriaLabel,
+  onStartToday,
+  className,
+}) => (
+  <div
+    className={cn(
+      'h-[52px] sm:h-[56px] px-3 sm:px-4 rounded-[14px] glass flex items-center justify-between gap-2.5 pointer-events-auto select-none',
+      className
+    )}
+  >
+    <div className="min-w-0 flex-1 flex flex-col justify-center select-none">
+      <span className="text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.12em] text-[#E8964F] leading-none mb-0.5 select-none">
+        TODAY
+      </span>
+      <span className="text-[14px] font-semibold text-[#F2F2F0] leading-tight truncate select-none">
+        {todayWorkoutName || 'Rest day'}
+      </span>
+    </div>
+
+    <div className="flex items-center gap-2 sm:gap-3 shrink-0 select-none">
+      {weekCountText && (
+        <span className="text-[12px] font-medium text-[#AEB4BD] tabular-nums whitespace-nowrap shrink-0 select-none">
+          {weekCountText}
+        </span>
+      )}
+
+      {onStartToday && (
+        <button
+          type="button"
+          data-hero-control="true"
+          onClick={(e) => {
+            e.stopPropagation();
+            onStartToday();
+          }}
+          aria-label={startAriaLabel || 'Start workout'}
+          className="min-h-[36px] h-[36px] sm:min-h-[44px] sm:h-[44px] px-3.5 sm:px-4 rounded-full glass-primary-cta glass-press text-[13px] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+        >
+          <Play size={13} fill="currentColor" aria-hidden="true" />
+          <span>{startLabel || 'Start'}</span>
+        </button>
+      )}
+    </div>
+  </div>
+);
+
 export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
   statuses,
   selectedSubMuscleId,
@@ -54,6 +169,9 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
   startAriaLabel,
   onStartToday,
   variant = 'home',
+  heroReveal = false,
+  modelLayerRef,
+  desktopOverlayRef,
 }) => {
   const [view, setView] = useState<MapView>('front');
   const [isNearViewport, setIsNearViewport] = useState(false);
@@ -142,33 +260,45 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
       aria-label="Muscle recovery map"
       data-map-mode={showing3D ? '3d' : isUnavailable ? 'unavailable' : 'loading'}
       className={cn(
-        'relative w-full bg-[#0B0C0E] overflow-hidden select-none h-[560px] lg:h-[620px]',
-        variant === 'home'
-          ? 'sm:max-w-2xl sm:mx-auto sm:rounded-[20px] sm:border sm:border-white/[0.16] sm:shadow-[0_12px_32px_rgba(0,0,0,0.35)] lg:max-w-none lg:mx-0'
-          : 'rounded-[20px] border border-white/[0.16] shadow-[0_12px_32px_rgba(0,0,0,0.35)]'
+        'relative w-full bg-[#0B0C0E] overflow-hidden select-none',
+        heroReveal
+          ? 'h-[100dvh] lg:rounded-[20px] lg:border lg:border-white/[0.14] lg:shadow-[0_12px_32px_rgba(0,0,0,0.35)]'
+          : cn(
+              'h-[560px] lg:h-[620px]',
+              variant === 'home'
+                ? 'sm:max-w-2xl sm:mx-auto sm:rounded-[20px] sm:border sm:border-white/[0.16] sm:shadow-[0_12px_32px_rgba(0,0,0,0.35)] lg:max-w-none lg:mx-0'
+                : 'rounded-[20px] border border-white/[0.16] shadow-[0_12px_32px_rgba(0,0,0,0.35)]'
+            )
       )}
     >
-      <div className="relative w-full h-full bg-[#0B0C0E] overflow-hidden touch-pan-y overscroll-y-contain select-none">
+      <div
+        className={cn(
+          'relative w-full h-full bg-[#0B0C0E] overflow-hidden touch-pan-y select-none',
+          !heroReveal && 'overscroll-y-contain'
+        )}
+      >
         {/* Ambient radial glows behind both placeholder and 3D canvas */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(68%_56%_at_22%_18%,rgba(232,150,79,0.12)_0%,transparent_66%),radial-gradient(64%_54%_at_80%_24%,rgba(139,92,246,0.09)_0%,transparent_66%)]"
         />
 
-        {/* Subtle top & bottom contrast scrims inside hero */}
+        {/* Subtle top scrim inside hero */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-0 h-24 sm:h-28 bg-gradient-to-b from-[#0B0C0E]/85 via-[#0B0C0E]/35 to-transparent z-10"
+          className="pointer-events-none absolute top-0 inset-x-0 h-20 sm:h-24 bg-gradient-to-b from-[#0B0C0E]/82 via-[#0B0C0E]/28 to-transparent z-10"
         />
-        <div
-          aria-hidden="true"
-          className={cn(
-            'pointer-events-none absolute bottom-0 inset-x-0 bg-gradient-to-t z-10',
-            !hasBottomBar
-              ? 'h-24 from-[#0B0C0E]/88 via-[#0B0C0E]/35 to-transparent'
-              : 'h-40 sm:h-44 from-[#0B0C0E]/92 via-[#0B0C0E]/55 to-transparent'
-          )}
-        />
+        {!heroReveal && (
+          <div
+            aria-hidden="true"
+            className={cn(
+              'pointer-events-none absolute bottom-0 inset-x-0 bg-gradient-to-t z-10',
+              !hasBottomBar
+                ? 'h-24 from-[#0B0C0E]/88 via-[#0B0C0E]/35 to-transparent'
+                : 'h-40 sm:h-44 from-[#0B0C0E]/92 via-[#0B0C0E]/55 to-transparent'
+            )}
+          />
+        )}
 
         {/* 1. Top-left eyebrow */}
         <div className="pointer-events-none absolute top-[max(env(safe-area-inset-top),14px)] left-4 sm:top-5 sm:left-5 z-20 flex items-center select-none">
@@ -286,7 +416,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
             aria-live="polite"
             className={cn(
               'absolute inset-0 z-[8] flex items-center justify-center px-6',
-              hasBottomBar ? 'pt-14 pb-36' : 'pt-14 pb-24'
+              hasBottomBar && !heroReveal ? 'pt-14 pb-36' : 'pt-14 pb-24'
             )}
           >
             <div className="relative w-full max-w-[230px] h-full max-h-[340px] rounded-[20px] border border-white/[0.12] bg-white/[0.04] backdrop-blur-[12px] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] flex flex-col items-center justify-center gap-3 overflow-hidden">
@@ -334,131 +464,86 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
           </div>
         )}
 
-        {/* Lazy-loaded 3D muscular écorché viewer — cross-fades in cleanly over the glass placeholder */}
+        {/* Outer layer receives direct 1:1 scroll translate3d (NO CSS transition, NO scale change) */}
         {shouldLoad3D && (
           <div
-            className={cn(
-              'absolute inset-0 z-[12]',
-              !prefersReducedMotion && 'transition-opacity duration-[260ms] ease-out',
-              is3DReady ? 'opacity-100' : 'opacity-0 pointer-events-none'
-            )}
+            ref={modelLayerRef}
+            data-ecorche-model-layer="true"
+            className="absolute inset-0 z-[12] will-change-transform"
           >
-            <Suspense fallback={null}>
-              <LazyEcorche3DViewer
-                key={retryKey}
-                view={view}
-                statuses={statuses}
-                selectedSubMuscleId={selectedSubMuscleId}
-                onSelectSubMuscle={onSelectSubMuscle}
-                onClearSelection={onClearSelection}
-                onViewChangeFromDrag={setView}
-                onReady={() => setIs3DReady(true)}
-                onLoadProgress={setLoadProgress}
-                onFallbackRequired={(reason) => setFallbackReason(reason)}
-                isExpanded={false}
-                variant={variant}
-                resetSignal={resetSignal}
-                viewSnapSignal={viewSnapSignal}
-              />
-            </Suspense>
+            <div
+              className={cn(
+                'w-full h-full',
+                !prefersReducedMotion && 'transition-opacity duration-[260ms] ease-out',
+                is3DReady ? 'opacity-100' : 'opacity-0 pointer-events-none'
+              )}
+            >
+              <Suspense fallback={null}>
+                <LazyEcorche3DViewer
+                  key={retryKey}
+                  view={view}
+                  statuses={statuses}
+                  selectedSubMuscleId={selectedSubMuscleId}
+                  onSelectSubMuscle={onSelectSubMuscle}
+                  onClearSelection={onClearSelection}
+                  onViewChangeFromDrag={setView}
+                  onReady={() => setIs3DReady(true)}
+                  onLoadProgress={setLoadProgress}
+                  onFallbackRequired={(reason) => setFallbackReason(reason)}
+                  isExpanded={false}
+                  variant={variant}
+                  resetSignal={resetSignal}
+                  viewSnapSignal={viewSnapSignal}
+                  cameraDistance={heroReveal ? HERO_CAMERA_DISTANCE : undefined}
+                  targetY={heroReveal ? HERO_TARGET_Y : undefined}
+                />
+              </Suspense>
+            </div>
           </div>
         )}
 
-        {/* 5. Muscle status legend */}
-        <div
-          className={cn(
-            'pointer-events-none absolute inset-x-3 sm:inset-x-4 z-20 select-none',
-            hasBottomBar ? 'bottom-[74px] sm:bottom-[84px]' : 'bottom-3 sm:bottom-4'
-          )}
-        >
+        {/* Desktop Home frosted glass overlay covering knees & below at scroll 0, translating down on scroll */}
+        {heroReveal && hasBottomBar && (
           <div
-            aria-label="Muscle status legend"
-            className="grid grid-cols-3 sm:flex sm:flex-wrap sm:justify-center gap-1.5"
+            ref={desktopOverlayRef}
+            data-desktop-hero-glass="true"
+            className="hidden lg:flex flex-col gap-3 absolute left-0 right-0 top-[66%] bottom-[-60px] z-20 px-4 pt-4 pb-20 rounded-t-[24px] bg-[#0B0C0E]/72 backdrop-blur-[18px] backdrop-saturate-[140%] border-t border-white/[0.16] shadow-[0_-12px_36px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.14)] will-change-transform"
           >
-            <div className="h-[28px] sm:h-[32px] px-2 sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
-              <span
-                className="w-2 h-2 rounded-full bg-[#B91C1C] border border-[#F87171] shrink-0"
-                aria-hidden="true"
-              />
-              <span className="text-[11px] sm:text-[12px] font-medium text-[#F2F2F0] leading-none">
-                Trained
-              </span>
-            </div>
-            <div className="h-[28px] sm:h-[32px] px-2 sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
-              <span
-                className="w-2 h-2 rounded-full bg-[#7C3AED] border border-[#A78BFA] shrink-0"
-                aria-hidden="true"
-              />
-              <span className="text-[11px] sm:text-[12px] font-medium text-[#F2F2F0] leading-none">
-                Recovering
-              </span>
-            </div>
-            <div className="h-[28px] sm:h-[32px] px-2 sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
-              <span
-                className="w-2 h-2 rounded-full bg-[#7C3AED]/30 border border-[#A78BFA]/60 shrink-0"
-                aria-hidden="true"
-              />
-              <span className="text-[11px] sm:text-[12px] font-medium text-[#F2F2F0] leading-none">
-                Secondary
-              </span>
-            </div>
-            <div className="h-[28px] sm:h-[32px] px-2 sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
-              <span
-                className="w-2 h-2 rounded-full bg-transparent border border-[#8E939D] shrink-0"
-                aria-hidden="true"
-              />
-              <span className="text-[11px] sm:text-[12px] font-medium text-[#F2F2F0] leading-none">
-                Rested
-              </span>
-            </div>
-            <div className="h-[28px] sm:h-[32px] px-2 sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
-              <span
-                className="w-2 h-2 rounded-full bg-[#666B78]/45 border border-[#AEB4BD] shrink-0"
-                aria-hidden="true"
-              />
-              <span className="text-[11px] sm:text-[12px] font-medium text-[#C9CED6] leading-none">
-                No data
-              </span>
-            </div>
+            <MuscleStatusLegend />
+            <TodayActionBar
+              todayWorkoutName={todayWorkoutName}
+              weekCountText={weekCountText}
+              startLabel={startLabel}
+              startAriaLabel={startAriaLabel}
+              onStartToday={onStartToday}
+            />
           </div>
-        </div>
+        )}
 
-        {/* 4. Bottom overlay INSIDE the figure: glass bar (Home only) */}
-        {hasBottomBar && (
-          <div className="absolute bottom-3 sm:bottom-4 inset-x-3 sm:inset-x-4 z-30 h-[52px] sm:h-[56px] px-3 sm:px-4 rounded-[14px] glass flex items-center justify-between gap-2.5 pointer-events-auto select-none">
-            <div className="min-w-0 flex-1 flex flex-col justify-center select-none">
-              <span className="text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.12em] text-[#E8964F] leading-none mb-0.5 select-none">
-                TODAY
-              </span>
-              <span className="text-[14px] font-semibold text-[#F2F2F0] leading-tight truncate select-none">
-                {todayWorkoutName || 'Rest day'}
-              </span>
+        {/* Standard non-reveal overlays (Body tab) */}
+        {!heroReveal && (
+          <>
+            <div
+              className={cn(
+                'pointer-events-none absolute inset-x-3 sm:inset-x-4 z-20 select-none',
+                hasBottomBar ? 'bottom-[74px] sm:bottom-[84px]' : 'bottom-3 sm:bottom-4'
+              )}
+            >
+              <MuscleStatusLegend />
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0 select-none">
-              {weekCountText && (
-                <span className="text-[12px] font-medium text-[#AEB4BD] tabular-nums whitespace-nowrap shrink-0 select-none">
-                  {weekCountText}
-                </span>
-              )}
-
-              {onStartToday && (
-                <button
-                  type="button"
-                  data-hero-control="true"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onStartToday();
-                  }}
-                  aria-label={startAriaLabel || 'Start workout'}
-                  className="min-h-[36px] h-[36px] sm:min-h-[44px] sm:h-[44px] px-3.5 sm:px-4 rounded-full glass-primary-cta glass-press text-[13px] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
-                >
-                  <Play size={13} fill="currentColor" aria-hidden="true" />
-                  <span>{startLabel || 'Start'}</span>
-                </button>
-              )}
-            </div>
-          </div>
+            {hasBottomBar && (
+              <div className="absolute bottom-3 sm:bottom-4 inset-x-3 sm:inset-x-4 z-30">
+                <TodayActionBar
+                  todayWorkoutName={todayWorkoutName}
+                  weekCountText={weekCountText}
+                  startLabel={startLabel}
+                  startAriaLabel={startAriaLabel}
+                  onStartToday={onStartToday}
+                />
+              </div>
+            )}
+          </>
         )}
       </div>
     </section>

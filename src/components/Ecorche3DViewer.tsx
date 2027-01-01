@@ -28,6 +28,8 @@ interface Ecorche3DViewerProps {
   variant?: 'home' | 'body';
   resetSignal?: number;
   viewSnapSignal?: number;
+  cameraDistance?: number;
+  targetY?: number;
   className?: string;
 }
 
@@ -562,9 +564,12 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
   variant = 'home',
   resetSignal = 0,
   viewSnapSignal = 0,
+  cameraDistance,
+  targetY,
   className,
 }) => {
-  const defaultDistance = FIXED_CAMERA_DISTANCE;
+  const defaultDistance = cameraDistance ?? FIXED_CAMERA_DISTANCE;
+  const fixedTargetY = targetY ?? FIXED_TARGET_Y;
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -785,7 +790,6 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
 
     const meshesForRaycast: THREE.Mesh[] = [];
     const scene = new THREE.Scene();
-    const fixedTargetY = FIXED_TARGET_Y;
 
     const camera = new THREE.PerspectiveCamera(FIXED_FOV, 1, 0.1, 30);
     camera.up.set(0, 1, 0);
@@ -1473,7 +1477,7 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       });
       renderer?.dispose();
     };
-  }, [defaultDistance, variant]);
+  }, [defaultDistance, fixedTargetY, variant]);
 
   return (
     <div
