@@ -34,15 +34,14 @@ const TARGET_HEIGHT = 1.80;
 const FRONT_AZIMUTH = 0;
 const BACK_AZIMUTH = Math.PI;
 const DEFAULT_POLAR = Math.PI * 0.488;
-const HOME_DISTANCE = 4.45;
-const BODY_DISTANCE = 3.82;
-const MIN_DISTANCE = 1.65;
-const MAX_DISTANCE = 5.8;
+const FIXED_FOV = 34;
+const FIXED_CAMERA_DISTANCE = 5.05;
+const FIXED_TARGET_Y = -0.26;
 const MODEL_URL = '/assets/ecorche.glb';
 const LOAD_TIMEOUT_MS = 25_000;
 const MIDLINE_X_EPS = 0.000015;
-const SEL_FADE_IN_DURATION_S = 0.24;
-const SEL_FADE_OUT_DURATION_S = 0.26;
+const SEL_FADE_IN_DURATION_S = 0.22;
+const SEL_FADE_OUT_DURATION_S = 0.24;
 const HOV_FADE_DURATION_S = 0.16;
 
 function easeOutCubic(t: number): number {
@@ -62,6 +61,14 @@ const _tmpNdc = new THREE.Vector2();
 const REGION_INDEX_BY_SUB_ID: Record<SubMuscleId, number> = ECORCHE_REGION_DEFS.reduce(
   (acc, r) => {
     acc[r.subId] = r.index;
+    return acc;
+  },
+  {} as Record<SubMuscleId, number>
+);
+
+const REGION_GROUP_BY_SUB_ID: Record<SubMuscleId, number> = ECORCHE_REGION_DEFS.reduce(
+  (acc, r) => {
+    acc[r.subId] = r.groupId;
     return acc;
   },
   {} as Record<SubMuscleId, number>
@@ -295,9 +302,10 @@ function buildSymmetricMuscularGeometry(mesh: THREE.Mesh): THREE.BufferGeometry 
  * Installs a model-space region outline, recovery-fill, and neon selection glow
  * shader onto `Object_4` via MeshStandardMaterial.onBeforeCompile.
  * - Idle boundaries: ultra-thin anti-aliased hairline (~0.6px, low alpha).
- * - Selection glow: exact Voronoi-clipped SDF for the full bilateral muscle
- *   region with translucent light-blue neon fill, crisp ice-blue inner/edge rim,
- *   and soft surface bloom falloff — cross-faded cleanly with zero post-processing.
+ * - Selection glow: exact Voronoi-clipped group-union SDF for the full bilateral
+ *   muscle (or distinct chest/delt sub-region) with bright luminous light-blue neon
+ *   fill (#3DD4FF @ 0.62 / 0.56 over recovery), sharp boundary with NO inner feather
+ *   wash, crisp ice-blue rim, and soft outer halo glow only outside the boundary.
  * - Recovery fills remain intact in linear diffuseColor so 3D shading and recovery
  *   hues are preserved and restored bit-for-bit after deselection.
  */
@@ -306,25 +314,27 @@ function attachMuscleRegionShader(
   regCenterUniform: THREE.Vector4[],
   regRadiiUniform: THREE.Vector4[],
   regGateUniform: THREE.Vector4[],
+  regMetaUniform: THREE.Vector2[],
   regTintUniform: THREE.Vector4[],
-  selCurrIdxUniform: { value: number },
+  selCurrGroupUniform: { value: number },
   selCurrAlphaUniform: { value: number },
-  selPrevIdxUniform: { value: number },
+  selPrevGroupUniform: { value: number },
   selPrevAlphaUniform: { value: number },
-  hoveredIdxUniform: { value: number },
+  hoveredGroupUniform: { value: number },
   hoveredAlphaUniform: { value: number }
 ): void {
-  mat.customProgramCacheKey = () => 'ecorche-muscle-shader-v2';
+  mat.customProgramCacheKey = () => 'ecorche-muscle-shader-v3';
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uRegCenter = { value: regCenterUniform };
     shader.uniforms.uRegRadii = { value: regRadiiUniform };
     shader.uniforms.uRegGate = { value: regGateUniform };
+    shader.uniforms.uRegMeta = { value: regMetaUniform };
     shader.uniforms.uRegTint = { value: regTintUniform };
-    shader.uniforms.uSelCurrIdx = selCurrIdxUniform;
+    shader.uniforms.uSelCurrGroup = selCurrGroupUniform;
     shader.uniforms.uSelCurrAlpha = selCurrAlphaUniform;
-    shader.uniforms.uSelPrevIdx = selPrevIdxUniform;
+    shader.uniforms.uSelPrevGroup = selPrevGroupUniform;
     shader.uniforms.uSelPrevAlpha = selPrevAlphaUniform;
-    shader.uniforms.uHoveredIdx = hoveredIdxUniform;
+    shader.uniforms.uHoveredGroup = hoveredGroupUniform;
     shader.uniforms.uHoveredAlpha = hoveredAlphaUniform;
 
     shader.vertexShader = shader.vertexShader
@@ -351,12 +361,13 @@ varying vec3 vEcorcheNorm;
 uniform vec4 uRegCenter[ECO_COUNT];
 uniform vec4 uRegRadii[ECO_COUNT];
 uniform vec4 uRegGate[ECO_COUNT];
+uniform vec2 uRegMeta[ECO_COUNT];
 uniform vec4 uRegTint[ECO_COUNT];
-uniform float uSelCurrIdx;
+uniform float uSelCurrGroup;
 uniform float uSelCurrAlpha;
-uniform float uSelPrevIdx;
+uniform float uSelPrevGroup;
 uniform float uSelPrevAlpha;
-uniform float uHoveredIdx;
+uniform float uHoveredGroup;
 uniform float uHoveredAlpha;`
       )
       .replace(
@@ -374,9 +385,9 @@ float ecoSelPrevOther = 1e5;
 float ecoHovSelf = 1e5;
 float ecoHovOther = 1e5;
 
-bool ecoTrackCurr = (uSelCurrIdx >= -0.5 && uSelCurrAlpha > 0.003);
-bool ecoTrackPrev = (uSelPrevIdx >= -0.5 && uSelPrevAlpha > 0.003);
-bool ecoTrackHov  = (uHoveredIdx >= -0.5 && uHoveredAlpha > 0.003);
+bool ecoTrackCurr = (uSelCurrGroup >= -0.5 && uSelCurrAlpha > 0.003);
+bool ecoTrackPrev = (uSelPrevGroup >= -0.5 && uSelPrevAlpha > 0.003);
+bool ecoTrackHov  = (uHoveredGroup >= -0.5 && uHoveredAlpha > 0.003);
 
 vec3 ecoP = vec3(abs(vEcorchePos.x), vEcorchePos.y, vEcorchePos.z);
 vec3 ecoN = normalize(vEcorcheNorm);
@@ -387,6 +398,7 @@ for (int i = 0; i < ECO_COUNT; i++) {
   vec4 rr = uRegRadii[i];
   if (abs(ecoP.y - rc.y) > rr.y + 0.14) continue;
   vec4 rg = uRegGate[i];
+  vec2 rm = uRegMeta[i];
 
   vec3 dp = ecoP - rc.xyz;
   float cosT = cos(rc.w);
@@ -396,7 +408,16 @@ for (int i = 0; i < ECO_COUNT; i++) {
   float qz = dp.z;
 
   vec3 u = vec3(qx, qy, qz) / rr.xyz;
-  float d = (length(u) - 1.0) * rr.w;
+  float rNorm;
+  if (rm.x > 0.5) {
+    float u2x = u.x * u.x;
+    float u2y = u.y * u.y;
+    float xy = pow(u2x * u2x + u2y * u2y, 0.25);
+    rNorm = sqrt(xy * xy + u.z * u.z);
+  } else {
+    rNorm = length(u);
+  }
+  float d = (rNorm - 1.0) * rr.w;
 
   if (rg.x > 0.5) {
     d += max(0.0, 0.04 - ecoN.z) * 0.36 + max(0.0, rg.z - ecoP.z) * 0.90;
@@ -407,20 +428,21 @@ for (int i = 0; i < ECO_COUNT; i++) {
     d += max(0.0, rg.y - ecoAnx) * 0.24;
   }
 
-  float fi = float(i);
+  float fg = rm.y;
   if (ecoTrackCurr) {
-    if (abs(fi - uSelCurrIdx) < 0.25) ecoSelCurrSelf = d;
+    if (abs(fg - uSelCurrGroup) < 0.25) ecoSelCurrSelf = min(ecoSelCurrSelf, d);
     else ecoSelCurrOther = min(ecoSelCurrOther, d);
   }
   if (ecoTrackPrev) {
-    if (abs(fi - uSelPrevIdx) < 0.25) ecoSelPrevSelf = d;
+    if (abs(fg - uSelPrevGroup) < 0.25) ecoSelPrevSelf = min(ecoSelPrevSelf, d);
     else ecoSelPrevOther = min(ecoSelPrevOther, d);
   }
   if (ecoTrackHov) {
-    if (abs(fi - uHoveredIdx) < 0.25) ecoHovSelf = d;
+    if (abs(fg - uHoveredGroup) < 0.25) ecoHovSelf = min(ecoHovSelf, d);
     else ecoHovOther = min(ecoHovOther, d);
   }
 
+  float fi = float(i);
   if (d < ecoD1) {
     ecoD2 = ecoD1;
     ecoD1 = d;
@@ -470,52 +492,56 @@ if (ecoBestIdx >= -0.5 && ecoD1 < 0.003) {
   gl_FragColor.rgb = mix(gl_FragColor.rgb, hairColor, hairMask * 0.22);
 }
 
-// 2) Hover: subtle light-blue sheen + thin rim (distinct from recovery red/violet)
+// 2) Hover: subtle luminous cyan sheen + crisp rim
 if (ecoTrackHov && ecoHovSelf < 0.045) {
   float hD = ecoHovDGlobal;
-  float hGrazing = smoothstep(0.03, 0.18, abs(vNormal.z));
+  float hGrazing = smoothstep(0.02, 0.16, abs(vNormal.z));
   float hInside = (1.0 - smoothstep(-ecoFwH, ecoFwH, hD)) * hGrazing;
-  float hRim = (1.0 - smoothstep(0.0, 1.35 * ecoFwH, abs(hD))) * hGrazing;
+  float hRim = (1.0 - smoothstep(0.0, 1.3 * ecoFwH, abs(hD))) * hGrazing;
   float hWeight = uHoveredAlpha;
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.28, 0.78, 1.0), hInside * 0.11 * hWeight);
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.60, 0.91, 1.0), hRim * 0.42 * hWeight);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.24, 0.83, 1.00), hInside * 0.16 * hWeight);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.68, 0.96, 1.00), hRim * 0.48 * hWeight);
 }
 
-// 3) Selection neon glow: exact Voronoi-clipped full-region bilateral light-blue neon
-// Evaluated for both current & previous regions so switching/deselecting cross-fades smoothly.
-vec3 ecoNeonFill = vec3(0.18, 0.76, 1.00);
-vec3 ecoNeonRim  = vec3(0.68, 0.95, 1.00);
-vec3 ecoNeonAura = vec3(0.12, 0.68, 1.00);
-float ecoSelGrazing = smoothstep(0.02, 0.16, abs(vNormal.z));
+// 3) Selection neon glow: exact Voronoi-clipped group-union bilateral light-blue neon
+// Bright luminous semi-opaque fill (#3DD4FF) with sharp edge (NO inner feathered wash),
+// additive emissive lift, razor-crisp ice-blue rim (#ADF5FF), and soft outer halo ONLY outside.
+vec3 ecoNeonFill = vec3(0.24, 0.83, 1.00);
+vec3 ecoNeonEmit = vec3(0.10, 0.42, 0.62);
+vec3 ecoNeonRim  = vec3(0.68, 0.96, 1.00);
+vec3 ecoNeonAura = vec3(0.20, 0.78, 1.00);
+float ecoSelGrazing = smoothstep(0.01, 0.12, abs(vNormal.z));
 
-// Previous region (fading out)
-if (ecoTrackPrev && ecoSelPrevSelf < 0.055) {
+// Previous group (fading out)
+if (ecoTrackPrev && ecoSelPrevSelf < 0.060) {
   float pD = ecoPrevDGlobal;
-  float pInside = (1.0 - smoothstep(-ecoFwP, ecoFwP, pD)) * ecoSelGrazing;
-  float pInner = smoothstep(-0.018, 0.0, pD) * pInside;
-  float pRim = (1.0 - smoothstep(0.0, 1.55 * ecoFwP, abs(pD))) * ecoSelGrazing;
-  float pAuraFade = max(0.0, 1.0 - max(0.0, pD) / 0.042);
-  float pAura = exp(-max(0.0, pD) * 76.0) * step(0.0, pD) * pAuraFade * ecoSelGrazing;
-  float pFillStr = mix(0.40, 0.28, ecoHasRecovery) * uSelPrevAlpha;
+  float pInside = (1.0 - smoothstep(-ecoFwP * 0.9, ecoFwP * 0.9, pD)) * ecoSelGrazing;
+  float pRim = (1.0 - smoothstep(0.0, 1.4 * ecoFwP, abs(pD))) * ecoSelGrazing;
+  float pOuter = max(0.0, pD);
+  float pAuraFade = max(0.0, 1.0 - pOuter / 0.055);
+  float pAura = exp(-pOuter * 58.0) * step(0.0, pD) * pAuraFade * ecoSelGrazing;
+  float pFillStr = mix(0.62, 0.56, ecoHasRecovery) * uSelPrevAlpha;
 
   gl_FragColor.rgb = mix(gl_FragColor.rgb, ecoNeonFill, pInside * pFillStr);
-  gl_FragColor.rgb += ecoNeonAura * (pInner * 0.24 + pAura * 0.34) * uSelPrevAlpha;
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, ecoNeonRim, pRim * 0.90 * uSelPrevAlpha);
+  gl_FragColor.rgb += ecoNeonEmit * (pInside * 0.28) * uSelPrevAlpha;
+  gl_FragColor.rgb += ecoNeonAura * (pAura * 0.48) * uSelPrevAlpha;
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, ecoNeonRim, pRim * 0.96 * uSelPrevAlpha);
 }
 
-// Current region (fading in)
-if (ecoTrackCurr && ecoSelCurrSelf < 0.055) {
+// Current group (fading in)
+if (ecoTrackCurr && ecoSelCurrSelf < 0.060) {
   float cD = ecoCurrDGlobal;
-  float cInside = (1.0 - smoothstep(-ecoFwC, ecoFwC, cD)) * ecoSelGrazing;
-  float cInner = smoothstep(-0.018, 0.0, cD) * cInside;
-  float cRim = (1.0 - smoothstep(0.0, 1.55 * ecoFwC, abs(cD))) * ecoSelGrazing;
-  float cAuraFade = max(0.0, 1.0 - max(0.0, cD) / 0.042);
-  float cAura = exp(-max(0.0, cD) * 76.0) * step(0.0, cD) * cAuraFade * ecoSelGrazing;
-  float cFillStr = mix(0.40, 0.28, ecoHasRecovery) * uSelCurrAlpha;
+  float cInside = (1.0 - smoothstep(-ecoFwC * 0.9, ecoFwC * 0.9, cD)) * ecoSelGrazing;
+  float cRim = (1.0 - smoothstep(0.0, 1.4 * ecoFwC, abs(cD))) * ecoSelGrazing;
+  float cOuter = max(0.0, cD);
+  float cAuraFade = max(0.0, 1.0 - cOuter / 0.055);
+  float cAura = exp(-cOuter * 58.0) * step(0.0, cD) * cAuraFade * ecoSelGrazing;
+  float cFillStr = mix(0.62, 0.56, ecoHasRecovery) * uSelCurrAlpha;
 
   gl_FragColor.rgb = mix(gl_FragColor.rgb, ecoNeonFill, cInside * cFillStr);
-  gl_FragColor.rgb += ecoNeonAura * (cInner * 0.24 + cAura * 0.34) * uSelCurrAlpha;
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, ecoNeonRim, cRim * 0.90 * uSelCurrAlpha);
+  gl_FragColor.rgb += ecoNeonEmit * (cInside * 0.28) * uSelCurrAlpha;
+  gl_FragColor.rgb += ecoNeonAura * (cAura * 0.48) * uSelCurrAlpha;
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, ecoNeonRim, cRim * 0.96 * uSelCurrAlpha);
 }`
       );
   };
@@ -536,7 +562,7 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
   viewSnapSignal = 0,
   className,
 }) => {
-  const defaultDistance = variant === 'home' ? HOME_DISTANCE : BODY_DISTANCE;
+  const defaultDistance = FIXED_CAMERA_DISTANCE;
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -565,22 +591,24 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
     centers: THREE.Vector4[];
     radii: THREE.Vector4[];
     gates: THREE.Vector4[];
+    meta: THREE.Vector2[];
     tints: THREE.Vector4[];
-    selCurrIdx: { value: number };
+    selCurrGroup: { value: number };
     selCurrAlpha: { value: number };
-    selPrevIdx: { value: number };
+    selPrevGroup: { value: number };
     selPrevAlpha: { value: number };
-    hoveredIdx: { value: number };
+    hoveredGroup: { value: number };
     hoveredAlpha: { value: number };
   } | null>(null);
 
   // Linear animation progress state [0..1] for smooth eased fade-in / cross-fade / fade-out
   const fadeStateRef = useRef({
     currIdx: -1,
+    currGroup: -1,
     currRaw: 0,
-    prevIdx: -1,
+    prevGroup: -1,
     prevRaw: 0,
-    hovIdx: -1,
+    hovGroup: -1,
     hovRaw: 0,
     hovTarget: 0,
   });
@@ -592,17 +620,18 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
         (r) => new THREE.Vector4(r.rx, r.ry, r.rz, Math.min(r.rx, r.ry, r.rz))
       ),
       gates: ECORCHE_REGION_DEFS.map((r) => new THREE.Vector4(r.nzDir, r.nxMin, r.zSplit, 0)),
+      meta: ECORCHE_REGION_DEFS.map((r) => new THREE.Vector2(r.shape, r.groupId)),
       tints: ECORCHE_REGION_DEFS.map(() => new THREE.Vector4(0, 0, 0, 0)),
-      selCurrIdx: { value: -1 },
+      selCurrGroup: { value: -1 },
       selCurrAlpha: { value: 0 },
-      selPrevIdx: { value: -1 },
+      selPrevGroup: { value: -1 },
       selPrevAlpha: { value: 0 },
-      hoveredIdx: { value: -1 },
+      hoveredGroup: { value: -1 },
       hoveredAlpha: { value: 0 },
     };
   }
 
-  // Camera yaw/zoom transition target (polar stays strictly fixed at DEFAULT_POLAR)
+  // Camera yaw-only transition target (polar AND distance stay permanently locked)
   const cameraSnapRef = useRef<{
     active: boolean;
     azimuth: number;
@@ -631,28 +660,35 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       selectedSubMuscleId && selectedSubMuscleId in REGION_INDEX_BY_SUB_ID
         ? REGION_INDEX_BY_SUB_ID[selectedSubMuscleId]
         : -1;
+    const nextGroup =
+      selectedSubMuscleId && selectedSubMuscleId in REGION_GROUP_BY_SUB_ID
+        ? REGION_GROUP_BY_SUB_ID[selectedSubMuscleId]
+        : -1;
 
     if (nextIdx !== f.currIdx) {
       const isReducedMotion =
         typeof window !== 'undefined' &&
         Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
-      if (f.currIdx >= 0 && f.currRaw > 0.01 && !isReducedMotion) {
-        f.prevIdx = f.currIdx;
-        f.prevRaw = f.currRaw;
-        u.selPrevIdx.value = f.prevIdx;
-        u.selPrevAlpha.value = easeOutCubic(f.prevRaw);
-      } else {
-        f.prevIdx = -1;
-        f.prevRaw = 0;
-        u.selPrevIdx.value = -1;
-        u.selPrevAlpha.value = 0;
+      if (nextGroup !== f.currGroup) {
+        if (f.currGroup >= 0 && f.currRaw > 0.01 && !isReducedMotion) {
+          f.prevGroup = f.currGroup;
+          f.prevRaw = f.currRaw;
+          u.selPrevGroup.value = f.prevGroup;
+          u.selPrevAlpha.value = easeOutCubic(f.prevRaw);
+        } else {
+          f.prevGroup = -1;
+          f.prevRaw = 0;
+          u.selPrevGroup.value = -1;
+          u.selPrevAlpha.value = 0;
+        }
+        f.currGroup = nextGroup;
+        f.currRaw = isReducedMotion ? (nextGroup >= 0 ? 1 : 0) : 0;
+        u.selCurrGroup.value = nextGroup;
+        u.selCurrAlpha.value = isReducedMotion && nextGroup >= 0 ? 1 : 0;
       }
 
       f.currIdx = nextIdx;
-      f.currRaw = isReducedMotion ? (nextIdx >= 0 ? 1 : 0) : 0;
-      u.selCurrIdx.value = nextIdx;
-      u.selCurrAlpha.value = isReducedMotion && nextIdx >= 0 ? 1 : 0;
     }
 
     requestRenderRef.current();
@@ -746,9 +782,9 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
 
     const meshesForRaycast: THREE.Mesh[] = [];
     const scene = new THREE.Scene();
-    const fixedTargetY = variant === 'home' ? -0.18 : -0.07;
+    const fixedTargetY = FIXED_TARGET_Y;
 
-    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
+    const camera = new THREE.PerspectiveCamera(FIXED_FOV, 1, 0.1, 30);
     camera.up.set(0, 1, 0);
     camera.position.set(
       0,
@@ -811,23 +847,22 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
     backFillLight.position.set(1.2, 1.8, -3.4);
     scene.add(backFillLight);
 
-    // Strict 2D yaw-only controls: polar angle locked at DEFAULT_POLAR, pan disabled
+    // Strict yaw-only rotation: zoom, pinch, wheel, pan, and tilt are permanently disabled
     controls = new OrbitControls(camera, canvas);
     controls.target.set(0, fixedTargetY, 0);
     controls.enablePan = false;
     controls.enableRotate = true;
-    controls.enableZoom = true;
+    controls.enableZoom = false;
     controls.enableDamping = !isSoftwareGl && !isReducedMotion;
     controls.dampingFactor = 0.09;
     controls.rotateSpeed = 0.72;
-    controls.zoomSpeed = 0.75;
-    controls.minDistance = MIN_DISTANCE;
-    controls.maxDistance = MAX_DISTANCE;
+    controls.minDistance = defaultDistance;
+    controls.maxDistance = defaultDistance;
     controls.minPolarAngle = DEFAULT_POLAR;
     controls.maxPolarAngle = DEFAULT_POLAR;
     controls.touches = {
       ONE: THREE.TOUCH.ROTATE,
-      TWO: THREE.TOUCH.DOLLY_PAN,
+      TWO: undefined as unknown as THREE.TOUCH,
     };
     controls.update();
 
@@ -842,20 +877,25 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       renderer.setPixelRatio(getPixelRatio());
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      camera.fov = 34;
+      camera.fov = FIXED_FOV;
       camera.updateProjectionMatrix();
+      canvas.dataset.fovDeg = String(FIXED_FOV);
     };
     syncSize();
 
     const syncViewAndTelemetry = () => {
       if (!controls) return;
-      // Enforce invariants: fixed target, fixed vertical up vector, locked polar angle
+      // Enforce invariants: fixed target, fixed vertical up vector, locked polar & distance
       controls.target.set(0, fixedTargetY, 0);
       camera.up.set(0, 1, 0);
       _tmpOffset.copy(camera.position).sub(controls.target);
       _tmpSpherical.setFromVector3(_tmpOffset);
-      if (Math.abs(_tmpSpherical.phi - DEFAULT_POLAR) > 1e-5) {
+      if (
+        Math.abs(_tmpSpherical.phi - DEFAULT_POLAR) > 1e-5 ||
+        Math.abs(_tmpSpherical.radius - defaultDistance) > 1e-5
+      ) {
         _tmpSpherical.phi = DEFAULT_POLAR;
+        _tmpSpherical.radius = defaultDistance;
         _tmpOffset.setFromSpherical(_tmpSpherical);
         camera.position.copy(controls.target).add(_tmpOffset);
         camera.lookAt(controls.target);
@@ -933,18 +973,13 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       if (!controls || !cameraSnapRef.current.active) return false;
 
       const targetAz = cameraSnapRef.current.azimuth;
-      const targetDist = THREE.MathUtils.clamp(
-        cameraSnapRef.current.distance,
-        MIN_DISTANCE,
-        MAX_DISTANCE
-      );
+      const targetDist = defaultDistance;
 
       _tmpOffset.copy(camera.position).sub(controls.target);
       _tmpSpherical.setFromVector3(_tmpOffset);
       const azDiff = shortestAngleDiff(_tmpSpherical.theta, targetAz);
-      const distDiff = targetDist - _tmpSpherical.radius;
 
-      if (isReducedMotion || (Math.abs(azDiff) < 0.012 && Math.abs(distDiff) < 0.012)) {
+      if (isReducedMotion || Math.abs(azDiff) < 0.012) {
         _tmpSpherical.theta = targetAz;
         _tmpSpherical.phi = DEFAULT_POLAR;
         _tmpSpherical.radius = targetDist;
@@ -953,12 +988,7 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
         const lambda = isSoftwareGl ? 22 : 12;
         _tmpSpherical.theta += azDiff * (1 - Math.exp(-lambda * dt));
         _tmpSpherical.phi = DEFAULT_POLAR;
-        _tmpSpherical.radius = THREE.MathUtils.damp(
-          _tmpSpherical.radius,
-          targetDist,
-          lambda,
-          dt
-        );
+        _tmpSpherical.radius = targetDist;
       }
 
       _tmpOffset.setFromSpherical(_tmpSpherical);
@@ -971,22 +1001,22 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       const f = fadeStateRef.current;
       let active = false;
 
-      if (f.currIdx >= 0 && f.currRaw < 1) {
+      if (f.currGroup >= 0 && f.currRaw < 1) {
         f.currRaw = isReducedMotion ? 1 : Math.min(1, f.currRaw + dt / SEL_FADE_IN_DURATION_S);
         u.selCurrAlpha.value = easeOutCubic(f.currRaw);
         if (f.currRaw < 1) active = true;
-      } else if (f.currIdx < 0 && f.currRaw !== 0) {
+      } else if (f.currGroup < 0 && f.currRaw !== 0) {
         f.currRaw = 0;
         u.selCurrAlpha.value = 0;
       }
 
-      if (f.prevIdx >= 0 && f.prevRaw > 0) {
+      if (f.prevGroup >= 0 && f.prevRaw > 0) {
         f.prevRaw = isReducedMotion ? 0 : Math.max(0, f.prevRaw - dt / SEL_FADE_OUT_DURATION_S);
         u.selPrevAlpha.value = easeOutCubic(f.prevRaw);
         if (f.prevRaw <= 0.001) {
-          f.prevIdx = -1;
+          f.prevGroup = -1;
           f.prevRaw = 0;
-          u.selPrevIdx.value = -1;
+          u.selPrevGroup.value = -1;
           u.selPrevAlpha.value = 0;
         } else {
           active = true;
@@ -1000,8 +1030,8 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
           : Math.max(0, Math.min(1, f.hovRaw + (dir * dt) / HOV_FADE_DURATION_S));
         u.hoveredAlpha.value = easeOutCubic(f.hovRaw);
         if (f.hovRaw === 0 && f.hovTarget === 0) {
-          f.hovIdx = -1;
-          u.hoveredIdx.value = -1;
+          f.hovGroup = -1;
+          u.hoveredGroup.value = -1;
         } else {
           active = true;
         }
@@ -1009,6 +1039,7 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
 
       canvas.dataset.selectedMuscle =
         f.currIdx >= 0 ? ECORCHE_REGION_DEFS[f.currIdx].subId : '';
+      canvas.dataset.selGroupId = f.currGroup >= 0 ? String(f.currGroup) : '';
       canvas.dataset.selCurrAlpha = u.selCurrAlpha.value.toFixed(2);
       canvas.dataset.selPrevAlpha = u.selPrevAlpha.value.toFixed(2);
 
@@ -1157,12 +1188,13 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
                         u.centers,
                         u.radii,
                         u.gates,
+                        u.meta,
                         u.tints,
-                        u.selCurrIdx,
+                        u.selCurrGroup,
                         u.selCurrAlpha,
-                        u.selPrevIdx,
+                        u.selPrevGroup,
                         u.selPrevAlpha,
-                        u.hoveredIdx,
+                        u.hoveredGroup,
                         u.hoveredAlpha
                       );
                     }
@@ -1219,11 +1251,14 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
             const curSel = selectedIdRef.current;
             const curSelIdx =
               curSel && curSel in REGION_INDEX_BY_SUB_ID ? REGION_INDEX_BY_SUB_ID[curSel] : -1;
+            const curSelGroup =
+              curSel && curSel in REGION_GROUP_BY_SUB_ID ? REGION_GROUP_BY_SUB_ID[curSel] : -1;
             fadeStateRef.current.currIdx = curSelIdx;
-            fadeStateRef.current.currRaw = curSelIdx >= 0 ? 1 : 0;
-            u.selCurrIdx.value = curSelIdx;
-            u.selCurrAlpha.value = curSelIdx >= 0 ? 1 : 0;
-            u.selPrevIdx.value = -1;
+            fadeStateRef.current.currGroup = curSelGroup;
+            fadeStateRef.current.currRaw = curSelGroup >= 0 ? 1 : 0;
+            u.selCurrGroup.value = curSelGroup;
+            u.selCurrAlpha.value = curSelGroup >= 0 ? 1 : 0;
+            u.selPrevGroup.value = -1;
             u.selPrevAlpha.value = 0;
 
             // Set initial azimuth cleanly to active view (`front` or `back`)
@@ -1302,39 +1337,19 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
     };
 
     const pointerDownPos = { x: 0, y: 0, time: 0, active: false };
-    let lastTapTime = 0;
-    let singleTapTimer = 0;
-    let suppressSingleTapUntil = 0;
     let lastHoverCheckTime = 0;
-
-    const triggerReset = () => {
-      if (singleTapTimer) {
-        window.clearTimeout(singleTapTimer);
-        singleTapTimer = 0;
-      }
-      suppressSingleTapUntil = performance.now() + 400;
-      viewRef.current = 'front';
-      lastViewPropRef.current = 'front';
-      if (onViewDragRef.current) onViewDragRef.current('front');
-      cameraSnapRef.current = {
-        active: true,
-        azimuth: FRONT_AZIMUTH,
-        distance: defaultDistance,
-      };
-      requestRender();
-    };
 
     const updateHoverState = (nextSubId: SubMuscleId | null) => {
       if (lastHoverSubId === nextSubId) return;
       lastHoverSubId = nextSubId;
       const f = fadeStateRef.current;
-      const nextIdx =
-        nextSubId && nextSubId in REGION_INDEX_BY_SUB_ID
-          ? REGION_INDEX_BY_SUB_ID[nextSubId]
+      const nextGroup =
+        nextSubId && nextSubId in REGION_GROUP_BY_SUB_ID
+          ? REGION_GROUP_BY_SUB_ID[nextSubId]
           : -1;
-      if (nextIdx >= 0) {
-        f.hovIdx = nextIdx;
-        u.hoveredIdx.value = nextIdx;
+      if (nextGroup >= 0) {
+        f.hovGroup = nextGroup;
+        u.hoveredGroup.value = nextGroup;
         f.hovTarget = 1;
       } else {
         f.hovTarget = 0;
@@ -1380,37 +1395,18 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       const dt = performance.now() - pointerDownPos.time;
       if (dist > 6 || dt > 340) return;
 
-      const now = performance.now();
-      if (now < suppressSingleTapUntil) return;
-      if (now - lastTapTime < 280) {
-        lastTapTime = 0;
-        triggerReset();
+      const hitSubId = classifyPointerEvent(ev.clientX, ev.clientY);
+      if (!hitSubId) {
+        if (selectedIdRef.current) onClearRef.current?.();
         return;
       }
-      lastTapTime = now;
-
-      const hitSubId = classifyPointerEvent(ev.clientX, ev.clientY);
-      if (singleTapTimer) window.clearTimeout(singleTapTimer);
-      singleTapTimer = window.setTimeout(() => {
-        singleTapTimer = 0;
-        if (disposed) return;
-        if (!hitSubId) {
-          if (selectedIdRef.current) onClearRef.current?.();
-          return;
-        }
-        onSelectRef.current(hitSubId);
-      }, 190);
-    };
-
-    const onDoubleClickCanvas = () => {
-      triggerReset();
+      onSelectRef.current(hitSubId);
     };
 
     canvas.addEventListener('pointerdown', onPointerDownCanvas);
     canvas.addEventListener('pointermove', onPointerMoveCanvas);
     canvas.addEventListener('pointerleave', onPointerLeaveCanvas);
     canvas.addEventListener('pointerup', onPointerUpCanvas);
-    canvas.addEventListener('dblclick', onDoubleClickCanvas);
 
     // Pause WebGL render when offscreen or page hidden
     const resizeObserver = new ResizeObserver(() => {
@@ -1441,7 +1437,6 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
     return () => {
       disposed = true;
       window.clearTimeout(loadTimeoutId);
-      if (singleTapTimer) window.clearTimeout(singleTapTimer);
       if (rafId) cancelAnimationFrame(rafId);
       if (cooldownTimer) window.clearTimeout(cooldownTimer);
       resizeObserver.disconnect();
@@ -1452,7 +1447,6 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       canvas.removeEventListener('pointermove', onPointerMoveCanvas);
       canvas.removeEventListener('pointerleave', onPointerLeaveCanvas);
       canvas.removeEventListener('pointerup', onPointerUpCanvas);
-      canvas.removeEventListener('dblclick', onDoubleClickCanvas);
 
       controls?.dispose();
       envRT?.dispose();
@@ -1488,7 +1482,7 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
         ref={canvasRef}
         data-ecorche-canvas="true"
         role="img"
-        aria-label="Interactive 3D muscular anatomy — drag horizontally to rotate left or right, scroll or pinch to zoom, tap any muscle region for details, double-tap to reset"
+        aria-label="Interactive 3D muscular anatomy — drag horizontally to rotate left or right, tap any muscle region for details"
         className={cn(
           'block w-full h-full touch-pan-y focus:outline-none transition-opacity duration-300',
           isModelReady ? 'opacity-100 cursor-grab active:cursor-grabbing' : 'opacity-0'

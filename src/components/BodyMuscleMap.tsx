@@ -421,327 +421,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
     };
   }, []);
 
-  // Home vertical drag gesture (expand 62vh -> 82vh, collapse 82vh -> 62vh) on mobile & desktop hero
-  useEffect(() => {
-    if (variant !== 'home') return;
-    const getScrollEl = (): HTMLElement | null => {
-      if (scrollContainerRef.current) return scrollContainerRef.current;
-      const closest = sectionRef.current?.closest('.overflow-y-auto');
-      return closest instanceof HTMLElement ? closest : null;
-    };
-
-    const scrollEl = getScrollEl();
-    if (!scrollEl) return;
-
-    let savedOverflowY: string | null = null;
-    let savedUserSelect: string | null = null;
-    let windowListenersAttached = false;
-
-    const lockScrollOverflow = () => {
-      if (savedOverflowY === null) {
-        savedOverflowY = scrollEl.style.overflowY;
-        scrollEl.style.overflowY = 'hidden';
-      }
-      if (savedUserSelect === null) {
-        savedUserSelect = scrollEl.style.userSelect;
-        scrollEl.style.userSelect = 'none';
-      }
-      try {
-        window.getSelection?.()?.removeAllRanges();
-      } catch {
-        // Ignore selection clearing errors
-      }
-    };
-
-    const restoreScrollOverflow = () => {
-      if (savedOverflowY !== null) {
-        scrollEl.style.overflowY = savedOverflowY;
-        savedOverflowY = null;
-      }
-      if (savedUserSelect !== null) {
-        scrollEl.style.userSelect = savedUserSelect;
-        savedUserSelect = null;
-      }
-    };
-
-    const computeRecentVelocity = (
-      samples: Array<{ y: number; t: number }>,
-      releaseY: number,
-      releaseT: number
-    ): number => {
-      if (samples.length === 0) return 0;
-      const last = samples[samples.length - 1];
-      if (releaseT - last.t > VELOCITY_STALE_MS) {
-        return 0;
-      }
-      let ref = last;
-      for (let i = samples.length - 1; i >= 0; i--) {
-        const s = samples[i];
-        ref = s;
-        if (releaseT - s.t >= VELOCITY_WINDOW_MS) break;
-      }
-      const dt = Math.max(1, releaseT - ref.t);
-      return (releaseY - ref.y) / dt; // px/ms (+ downward, - upward)
-    };
-
-    const detachWindowListeners = () => {
-      if (!windowListenersAttached) return;
-      windowListenersAttached = false;
-      window.removeEventListener('pointermove', onWindowPointerMove);
-      window.removeEventListener('pointerup', onWindowPointerUp);
-      window.removeEventListener('pointercancel', onWindowPointerCancel);
-      window.removeEventListener('blur', onWindowBlur);
-    };
-
-    const cleanupVerticalGesture = () => {
-      verticalGestureRef.current = null;
-      detachWindowListeners();
-      restoreScrollOverflow();
-    };
-
-    const onWindowPointerMove = (event: PointerEvent) => {
-      const g = verticalGestureRef.current;
-      if (!g || g.pointerId !== event.pointerId || g.aborted) return;
-
-      const dx = event.clientX - g.startX;
-      const dy = event.clientY - g.startY;
-      const absDx = Math.abs(dx);
-      const absDy = Math.abs(dy);
-
-      if (!g.locked) {
-        if (event.pointerType !== 'mouse' && scrollEl.scrollTop > 0) {
-          g.aborted = true;
-          cleanupVerticalGesture();
-          return;
-        }
-        // Abort if horizontal-dominant first so Front/Back swipe continues unimpeded.
-        if (
-          (absDx > absDy && absDx > VERTICAL_LOCK_PX) ||
-          (absDx >= HORIZONTAL_LOCK_PX && absDx > absDy * DIRECTION_DOMINANCE_RATIO)
-        ) {
-          g.aborted = true;
-          cleanupVerticalGesture();
-          return;
-        }
-        // Require vertical dominance AND strictly > 12px before locking.
-        if (!(absDy > absDx && absDy > VERTICAL_LOCK_PX)) {
-          return;
-        }
-        const canExpand = !g.startExpanded && dy > 0;
-        const canCollapse = g.startExpanded && dy < 0;
-        if (!canExpand && !canCollapse) {
-          // Collapsed dragging up = normal page scroll down; expanded dragging down = already max height.
-          g.aborted = true;
-          cleanupVerticalGesture();
-          return;
-        }
-
-        // Lock vertical hero drag and cancel any competing horizontal tracking.
-        g.locked = true;
-        horizontalGestureRef.current = null;
-        setDragOffsetPx(0);
-        setIsDragging(false);
-        lockScrollOverflow();
-        clearSnapCleanup();
-        applyDraggedHeight(g.startHeight);
-      }
-
-      if (event.cancelable) {
-        event.preventDefault();
-      }
-
-      const now = event.timeStamp;
-      g.samples.push({ y: event.clientY, t: now });
-      while (g.samples.length > 2 && now - g.samples[0].t > VELOCITY_WINDOW_MS * 2) {
-        g.samples.shift();
-      }
-
-      const { minPx, maxPx } = getHeroBoundsPx();
-      const clampedHeight = clampHeroHeightPx(g.startHeight + dy, minPx, maxPx);
-      scheduleDraggedHeight(clampedHeight);
-    };
-
-    const onWindowPointerUp = (event: PointerEvent) => {
-      const g = verticalGestureRef.current;
-      if (!g || g.pointerId !== event.pointerId) return;
-      const { locked, startExpanded, startY, samples } = g;
-      const dy = event.clientY - startY;
-      cleanupVerticalGesture();
-
-      if (!locked) return;
-
-      const velocity = computeRecentVelocity(samples, event.clientY, event.timeStamp);
-      let nextExpanded = startExpanded;
-      if (!startExpanded) {
-        nextExpanded = dy > VERTICAL_SNAP_DISTANCE_PX || velocity > VERTICAL_VELOCITY_PX_PER_MS;
-      } else {
-        nextExpanded = !(dy < -VERTICAL_SNAP_DISTANCE_PX || velocity < -VERTICAL_VELOCITY_PX_PER_MS);
-      }
-
-      suppressClickUntilRef.current = Date.now() + 260;
-      snapHeroTo(nextExpanded);
-    };
-
-    const onWindowPointerCancel = (event: PointerEvent) => {
-      const g = verticalGestureRef.current;
-      if (!g || g.pointerId !== event.pointerId) return;
-      const { locked, startExpanded } = g;
-      cleanupVerticalGesture();
-
-      if (locked) {
-        suppressClickUntilRef.current = Date.now() + 260;
-        snapHeroTo(startExpanded);
-      }
-    };
-
-    const onWindowBlur = () => {
-      const g = verticalGestureRef.current;
-      if (!g) return;
-      const { locked, startExpanded } = g;
-      cleanupVerticalGesture();
-      if (locked) {
-        snapHeroTo(startExpanded);
-      }
-    };
-
-    const onContainerPointerDown = (event: PointerEvent) => {
-      if (event.pointerType === 'mouse' && event.button !== 0) return;
-      if (event.pointerType !== 'mouse' && scrollEl.scrollTop > 0) return;
-      const targetNode = event.target instanceof Node ? event.target : null;
-      if (!isMobileViewport() && (!targetNode || !sectionRef.current?.contains(targetNode))) return;
-      if (isExcludedDragTarget(event.target)) return;
-      if (verticalGestureRef.current) return;
-
-      const { minPx, maxPx } = getHeroBoundsPx();
-      const startExpanded = expandedRef.current;
-      const renderedHeight = sectionRef.current?.getBoundingClientRect().height;
-      const baseHeight =
-        renderedHeight && Number.isFinite(renderedHeight)
-          ? clampHeroHeightPx(renderedHeight, minPx, maxPx)
-          : startExpanded
-            ? maxPx
-            : minPx;
-
-      verticalGestureRef.current = {
-        pointerId: event.pointerId,
-        startX: event.clientX,
-        startY: event.clientY,
-        startTime: event.timeStamp,
-        startHeight: baseHeight,
-        startExpanded,
-        locked: false,
-        aborted: false,
-        samples: [{ y: event.clientY, t: event.timeStamp }],
-      };
-
-      if (!windowListenersAttached) {
-        windowListenersAttached = true;
-        window.addEventListener('pointermove', onWindowPointerMove, { passive: false });
-        window.addEventListener('pointerup', onWindowPointerUp);
-        window.addEventListener('pointercancel', onWindowPointerCancel);
-        window.addEventListener('blur', onWindowBlur);
-      }
-    };
-
-    // Non-passive touchmove stops native scroll / pull-to-refresh on actionable vertical drags at scrollTop <= 0.
-    const onTouchStart = (event: TouchEvent) => {
-      if (event.touches.length !== 1) {
-        touchStateRef.current = null;
-        return;
-      }
-      const targetNode = event.target instanceof Node ? event.target : null;
-      if (!isMobileViewport() && (!targetNode || !sectionRef.current?.contains(targetNode))) {
-        touchStateRef.current = null;
-        return;
-      }
-      if (scrollEl.scrollTop > 0 || isExcludedDragTarget(event.target)) {
-        touchStateRef.current = null;
-        return;
-      }
-      const touch = event.touches[0];
-      touchStateRef.current = {
-        id: touch.identifier,
-        startX: touch.clientX,
-        startY: touch.clientY,
-        startExpanded: expandedRef.current,
-        aborted: false,
-      };
-    };
-
-    const onTouchMove = (event: TouchEvent) => {
-      const s = touchStateRef.current;
-      if (!s || s.aborted) return;
-
-      let touch: Touch | null = null;
-      for (let i = 0; i < event.touches.length; i++) {
-        if (event.touches[i].identifier === s.id) {
-          touch = event.touches[i];
-          break;
-        }
-      }
-      if (!touch) return;
-
-      const g = verticalGestureRef.current;
-      if (g?.locked) {
-        if (event.cancelable) event.preventDefault();
-        return;
-      }
-
-      if (scrollEl.scrollTop > 0) {
-        s.aborted = true;
-        return;
-      }
-
-      const dx = touch.clientX - s.startX;
-      const dy = touch.clientY - s.startY;
-      const absDx = Math.abs(dx);
-      const absDy = Math.abs(dy);
-
-      if (absDx > absDy && absDx > HORIZONTAL_LOCK_PX) {
-        s.aborted = true;
-        return;
-      }
-
-      const isVerticalDominant = absDy > absDx && absDy > 4;
-      const isActionableExpand = !s.startExpanded && dy > 0;
-      const isActionableCollapse = s.startExpanded && dy < 0;
-
-      if (isVerticalDominant && (isActionableExpand || isActionableCollapse) && event.cancelable) {
-        event.preventDefault();
-      }
-    };
-
-    const onTouchEndOrCancel = () => {
-      touchStateRef.current = null;
-    };
-
-    const onClickCapture = (event: MouseEvent) => {
-      if (Date.now() < suppressClickUntilRef.current) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-    };
-
-    scrollEl.addEventListener('pointerdown', onContainerPointerDown);
-    scrollEl.addEventListener('touchstart', onTouchStart, { passive: true });
-    scrollEl.addEventListener('touchmove', onTouchMove, { passive: false });
-    scrollEl.addEventListener('touchend', onTouchEndOrCancel, { passive: true });
-    scrollEl.addEventListener('touchcancel', onTouchEndOrCancel, { passive: true });
-    scrollEl.addEventListener('click', onClickCapture, true);
-
-    return () => {
-      scrollEl.removeEventListener('pointerdown', onContainerPointerDown);
-      scrollEl.removeEventListener('touchstart', onTouchStart);
-      scrollEl.removeEventListener('touchmove', onTouchMove);
-      scrollEl.removeEventListener('touchend', onTouchEndOrCancel);
-      scrollEl.removeEventListener('touchcancel', onTouchEndOrCancel);
-      scrollEl.removeEventListener('click', onClickCapture, true);
-      cleanupVerticalGesture();
-      cancelPendingRaf();
-      clearSnapCleanup();
-      clearHeroInlineStyles();
-    };
-  }, [scrollContainerRef, variant]);
+  // Vertical height expand/collapse is intentionally disabled so the 3D figure keeps a fixed pixel size across interactions.
 
   // Vertical drag only runs on Home hero (not compact Body panel)
   // Hero-only horizontal Front/Back swipe gesture (only active in 2D fallback/placeholder; 3D uses OrbitControls)
@@ -1073,15 +753,10 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
       data-expanded={expanded ? 'true' : 'false'}
       data-map-mode={showing3D ? '3d' : '2d'}
       className={cn(
-        'relative w-full min-h-[440px] bg-[#0B0C0E] overflow-hidden select-none',
+        'relative w-full bg-[#0B0C0E] overflow-hidden select-none h-[560px] lg:h-[620px]',
         variant === 'home'
           ? 'sm:max-w-2xl sm:mx-auto sm:rounded-[20px] sm:border sm:border-white/[0.16] sm:shadow-[0_12px_32px_rgba(0,0,0,0.35)] lg:max-w-none lg:mx-0'
-          : 'rounded-[20px] border border-white/[0.16] shadow-[0_12px_32px_rgba(0,0,0,0.35)] h-[500px] sm:h-[530px] lg:h-[600px]',
-        !prefersReducedMotion &&
-          variant === 'home' &&
-          'transition-[height] duration-[280ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]',
-        variant === 'home' &&
-          (expanded ? 'h-[78svh] max-h-[82svh] lg:h-[680px] lg:max-h-[760px]' : 'h-[62svh] max-h-[62svh] lg:h-[640px] lg:max-h-[640px]')
+          : 'rounded-[20px] border border-white/[0.16] shadow-[0_12px_32px_rgba(0,0,0,0.35)]'
       )}
     >
       <div
@@ -1137,7 +812,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                     setResetSignal((n) => n + 1);
                   }}
                   aria-label="Reset 3D camera"
-                  title="Reset 3D view (or double-tap model)"
+                  title="Reset 3D view"
                   className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full glass glass-press flex items-center justify-center text-white/90 hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533] cursor-pointer"
                 >
                   <RotateCcw size={16} />
@@ -1168,7 +843,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                   setResetSignal((n) => n + 1);
                 }}
                 aria-label="Reset 3D camera"
-                title="Reset 3D view (or double-tap model)"
+                title="Reset 3D view"
                 className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full glass glass-press flex items-center justify-center text-white/90 hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533] cursor-pointer"
               >
                 <RotateCcw size={16} />
@@ -1263,7 +938,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                 onViewChangeFromDrag={setView}
                 onReady={() => setIs3DReady(true)}
                 onFallbackRequired={(reason) => setFallbackReason(reason)}
-                isExpanded={expanded}
+                isExpanded={false}
                 variant={variant}
                 resetSignal={resetSignal}
                 viewSnapSignal={viewSnapSignal}

@@ -147,15 +147,15 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={`${subMuscleStatus.label} details`}
-      className="fixed inset-0 z-[250] flex items-end sm:items-center justify-center sm:p-4"
+      className="fixed inset-0 z-[250] flex items-end lg:items-center justify-center lg:justify-end lg:pr-8 lg:pb-16 pointer-events-none"
     >
       <div
         onClick={onClose}
         aria-hidden="true"
-        className="absolute inset-0 bg-black/75 animate-backdrop-fade"
+        className="absolute inset-0 bg-black/15 lg:bg-transparent pointer-events-auto animate-backdrop-fade"
       />
 
-      <div className={cn(UI_TOKENS.sheet, 'relative w-full max-w-md max-h-[82vh] flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom)] animate-sheet-slide-up')}>
+      <div className={cn(UI_TOKENS.sheet, 'pointer-events-auto relative w-full max-w-md lg:max-w-[390px] max-h-[44vh] lg:max-h-[78vh] flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom)] animate-sheet-slide-up')}>
         <div className="px-4 pt-2.5 pb-3 border-b border-white/[0.12] shrink-0">
           <div className={cn(UI_TOKENS.sheetHandle, 'mt-0 mb-2 sm:hidden')} aria-hidden="true" />
           <div className="flex items-start justify-between gap-3">

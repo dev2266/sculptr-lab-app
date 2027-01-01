@@ -53,4 +53,37 @@ describe('ecorcheRegions 3D anatomical classification', () => {
     expect(classifySurfacePoint(0.32, -0.06, -0.04, 0, 0, 1)).toBeNull(); // Hand
     expect(classifySurfacePoint(0.12, -0.86, 0.02, 0, 0, 1)).toBeNull(); // Foot
   });
+
+  test('classifies upper, mid, and lower chest individually while sharing one groupId for full pec fill', () => {
+    expect(classifySurfacePoint(0.085, 0.485, 0.115, 0, 0, 1)?.subId).toBe('chest-mid');
+    expect(classifySurfacePoint(0.085, 0.478, 0.115, 0, 0, 1)?.subId).toBe('chest-mid');
+    expect(classifySurfacePoint(-0.085, 0.485, 0.115, 0, 0, 1)?.subId).toBe('chest-mid');
+    expect(classifySurfacePoint(0.084, 0.542, 0.09, 0, 0, 1)?.subId).toBe('chest-upper');
+    expect(classifySurfacePoint(0.084, 0.415, 0.105, 0, 0, 1)?.subId).toBe('chest-lower');
+
+    const byId = new Map(ECORCHE_REGION_DEFS.map((r) => [r.subId, r]));
+    const upperG = byId.get('chest-upper')!.groupId;
+    const midG = byId.get('chest-mid')!.groupId;
+    const lowerG = byId.get('chest-lower')!.groupId;
+    expect(new Set([upperG, midG, lowerG]).size).toBe(1);
+  });
+
+  test('shares groupId across multi-head muscle unions so full area glows seamlessly', () => {
+    const byId = new Map(ECORCHE_REGION_DEFS.map((r) => [r.subId, r]));
+    const expectShared = (ids: string[]) => {
+      const groups = new Set(ids.map((id) => byId.get(id as any)!.groupId));
+      expect(groups.size).toBe(1);
+    };
+    expectShared(['chest-upper', 'chest-mid', 'chest-lower']);
+    expectShared(['quad-rf', 'quad-vl', 'quad-vm']);
+    expectShared(['lats-upper', 'lats-lower']);
+    expectShared(['ham-bf', 'ham-st']);
+    expectShared(['glutes-max', 'glutes-med']);
+    expectShared(['biceps-short', 'biceps-long']);
+    expectShared(['triceps-long', 'triceps-lat', 'triceps-med']);
+    expectShared(['traps-upper', 'traps-mid', 'traps-lower']);
+    expectShared(['abs-upper', 'abs-lower']);
+    expect(byId.get('obliques')!.groupId !== byId.get('abs-upper')!.groupId).toBe(true);
+    expectShared(['calf-gastroc-med', 'calf-gastroc-lat', 'calf-soleus']);
+  });
 });
