@@ -1,11 +1,15 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { SubMuscleId, SubMuscleStatus } from '../lib/subMuscles';
-import { ECORCHE_HOTSPOT_ANCHORS, EcorchePinSpec } from '../lib/ecorcheHotspots';
+import {
+  ECORCHE_REGION_COUNT,
+  ECORCHE_REGION_DEFS,
+  classifySurfacePoint,
+} from '../lib/ecorcheRegions';
 import { cn } from '../lib/utils';
 
 export type EcorcheView = 'front' | 'back';
@@ -24,22 +28,6 @@ interface Ecorche3DViewerProps {
   className?: string;
 }
 
-interface AnchoredHotspot {
-  spec: EcorchePinSpec;
-  worldPos: THREE.Vector3;
-  worldNormal: THREE.Vector3;
-}
-
-interface ProjectedPin {
-  id: string;
-  subId: SubMuscleId;
-  xPercent: number;
-  yPercent: number;
-  visible: boolean;
-  label: string;
-  statusText: string;
-}
-
 const TARGET_HEIGHT = 1.80;
 const FRONT_AZIMUTH = 0;
 const BACK_AZIMUTH = Math.PI;
@@ -51,6 +39,22 @@ const MAX_DISTANCE = 5.8;
 const MODEL_URL = '/assets/ecorche.glb';
 const LOAD_TIMEOUT_MS = 25_000;
 const MIDLINE_X_EPS = 0.000015;
+
+// Pre-allocated math helpers (zero per-frame GC allocations)
+const _tmpVecA = new THREE.Vector3();
+const _tmpVecB = new THREE.Vector3();
+const _tmpNorm = new THREE.Vector3();
+const _tmpSpherical = new THREE.Spherical();
+const _tmpOffset = new THREE.Vector3();
+const _tmpNdc = new THREE.Vector2();
+
+const REGION_INDEX_BY_SUB_ID: Record<SubMuscleId, number> = ECORCHE_REGION_DEFS.reduce(
+  (acc, r) => {
+    acc[r.subId] = r.index;
+    return acc;
+  },
+  {} as Record<SubMuscleId, number>
+);
 
 let cachedSoftwareGl: boolean | null = null;
 function detectSoftwareWebGL(): boolean {
@@ -107,49 +111,31 @@ function shortestAngleDiff(from: number, to: number): number {
   return diff;
 }
 
-function getHotspotColors(status: SubMuscleStatus | undefined, selected: boolean) {
-  if (selected) {
-    return {
-      dotBg: '#FFFFFF',
-      border: '#FFFFFF',
-      ring: 'rgba(255,255,255,0.45)',
-    };
-  }
+/**
+ * Resolves surface recovery fill color + opacity matching the 2D legend.
+ * Untrained/rested regions stay transparent (base red muscle preserved).
+ */
+function resolveRegionTint(
+  status: SubMuscleStatus | undefined,
+  outVec4: THREE.Vector4
+): void {
   const state = status?.status ?? 'no-data';
   if (state === 'trained') {
-    return {
-      dotBg: '#B91C1C',
-      border: '#F87171',
-      ring: 'rgba(248,113,113,0.38)',
-    };
+    // Rich crimson #DC2626
+    outVec4.set(0.86, 0.12, 0.14, 0.62);
+    return;
   }
   if (state === 'recovering') {
-    return {
-      dotBg: '#7C3AED',
-      border: '#A78BFA',
-      ring: 'rgba(167,139,250,0.38)',
-    };
+    // Royal violet #7C3AED
+    outVec4.set(0.49, 0.23, 0.93, 0.56);
+    return;
   }
   if (status?.isSecondaryActive) {
-    return {
-      dotBg: 'rgba(124,58,237,0.55)',
-      border: 'rgba(167,139,250,0.85)',
-      ring: 'rgba(167,139,250,0.22)',
-    };
+    // Soft secondary violet
+    outVec4.set(0.55, 0.36, 0.96, 0.34);
+    return;
   }
-
-  if (state === 'rested') {
-    return {
-      dotBg: 'rgba(11,12,14,0.35)',
-      border: '#8E939D',
-      ring: 'rgba(142,147,157,0.22)',
-    };
-  }
-  return {
-    dotBg: 'rgba(102,107,120,0.45)',
-    border: '#AEB4BD',
-    ring: 'rgba(174,180,189,0.20)',
-  };
+  outVec4.set(0, 0, 0, 0);
 }
 
 /**
@@ -225,7 +211,7 @@ function buildSymmetricMuscularGeometry(mesh: THREE.Mesh): THREE.BufferGeometry 
     positions[i * 3 + 1] = vTmp.y;
     positions[i * 3 + 2] = vTmp.z;
 
-    // Exact X=0 reflection
+    // Exact X = 0 reflection
     positions[mirIdx * 3] = -vTmp.x;
     positions[mirIdx * 3 + 1] = vTmp.y;
     positions[mirIdx * 3 + 2] = vTmp.z;
@@ -294,6 +280,166 @@ function buildSymmetricMuscularGeometry(mesh: THREE.Mesh): THREE.BufferGeometry 
   return outGeom;
 }
 
+/**
+ * Installs a model-space region outline & recovery-fill shader onto `Object_4`
+ * via MeshStandardMaterial.onBeforeCompile.
+ * Outlines use fwidth screen-space normalization for crisp anti-aliased lines
+ * attached directly to the 3D surface at every yaw angle with zero lag/bleed.
+ */
+function attachMuscleRegionShader(
+  mat: THREE.MeshStandardMaterial,
+  regCenterUniform: THREE.Vector4[],
+  regRadiiUniform: THREE.Vector4[],
+  regGateUniform: THREE.Vector4[],
+  regTintUniform: THREE.Vector4[],
+  selectedIdxUniform: { value: number },
+  hoveredIdxUniform: { value: number }
+): void {
+  mat.customProgramCacheKey = () => 'ecorche-muscle-shader-v1';
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uRegCenter = { value: regCenterUniform };
+    shader.uniforms.uRegRadii = { value: regRadiiUniform };
+    shader.uniforms.uRegGate = { value: regGateUniform };
+    shader.uniforms.uRegTint = { value: regTintUniform };
+    shader.uniforms.uSelectedIdx = selectedIdxUniform;
+    shader.uniforms.uHoveredIdx = hoveredIdxUniform;
+
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vEcorchePos;
+varying vec3 vEcorcheNorm;`
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vEcorchePos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+vEcorcheNorm = normalize(mat3(modelMatrix) * objectNormal);`
+      );
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+#define ECO_COUNT ${ECORCHE_REGION_COUNT}
+varying vec3 vEcorchePos;
+varying vec3 vEcorcheNorm;
+uniform vec4 uRegCenter[ECO_COUNT];
+uniform vec4 uRegRadii[ECO_COUNT];
+uniform vec4 uRegGate[ECO_COUNT];
+uniform vec4 uRegTint[ECO_COUNT];
+uniform float uSelectedIdx;
+uniform float uHoveredIdx;`
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+float ecoD1 = 1e5;
+float ecoD2 = 1e5;
+float ecoBestIdx = -1.0;
+vec4 ecoBestTint = vec4(0.0);
+vec3 ecoP = vec3(abs(vEcorchePos.x), vEcorchePos.y, vEcorchePos.z);
+vec3 ecoN = normalize(vEcorcheNorm);
+float ecoAnx = abs(ecoN.x);
+
+for (int i = 0; i < ECO_COUNT; i++) {
+  vec4 rc = uRegCenter[i];
+  vec4 rr = uRegRadii[i];
+  if (abs(ecoP.y - rc.y) > rr.y + 0.14) continue;
+  vec4 rg = uRegGate[i];
+
+  vec3 dp = ecoP - rc.xyz;
+  float cosT = cos(rc.w);
+  float sinT = sin(rc.w);
+  float qx = dp.x * cosT + dp.y * sinT;
+  float qy = -dp.x * sinT + dp.y * cosT;
+  float qz = dp.z;
+
+  vec3 u = vec3(qx, qy, qz) / rr.xyz;
+  float d = (length(u) - 1.0) * rr.w;
+
+  if (rg.x > 0.5) {
+    d += max(0.0, 0.04 - ecoN.z) * 0.36 + max(0.0, rg.z - ecoP.z) * 0.90;
+  } else if (rg.x < -0.5) {
+    d += max(0.0, ecoN.z + 0.04) * 0.36 + max(0.0, ecoP.z - rg.z) * 0.90;
+  }
+  if (rg.y > 0.0) {
+    d += max(0.0, rg.y - ecoAnx) * 0.24;
+  }
+
+  if (d < ecoD1) {
+    ecoD2 = ecoD1;
+    ecoD1 = d;
+    ecoBestIdx = float(i);
+    ecoBestTint = uRegTint[i];
+  } else if (d < ecoD2) {
+    ecoD2 = d;
+  }
+}
+
+bool ecoInside = (ecoBestIdx >= -0.5 && ecoD1 <= 0.002);
+bool ecoIsSelected = (ecoInside && abs(ecoBestIdx - uSelectedIdx) < 0.25);
+bool ecoIsHovered = (ecoInside && abs(ecoBestIdx - uHoveredIdx) < 0.25);
+
+// Preserve sculptural shading & striation while multiplying recovery colour inside region only
+if (ecoInside) {
+  float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+  if (ecoBestTint.a > 0.01) {
+    vec3 recTint = mix(diffuseColor.rgb * ecoBestTint.rgb * 1.85, ecoBestTint.rgb * (0.38 + 0.85 * lum), 0.52);
+    diffuseColor.rgb = mix(diffuseColor.rgb, recTint, ecoBestTint.a);
+  }
+  if (ecoIsSelected) {
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.78, 0.52) * (0.45 + 0.75 * lum), 0.28);
+  } else if (ecoIsHovered) {
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.82, 0.62) * (0.45 + 0.75 * lum), 0.18);
+  }
+}`
+      )
+      .replace(
+        '#include <tonemapping_fragment>',
+        `// Constant screen-space muscle boundary outline using hardware fwidth derivatives
+if (ecoBestIdx >= -0.5 && ecoD1 < 0.004) {
+  float fwOuter = max(fwidth(ecoD1), 0.00018);
+  float seamD = 0.5 * max(0.0, ecoD2 - ecoD1);
+  float fwSeam = max(fwidth(seamD), 0.00018);
+
+  float pxScale = (ecoIsSelected || ecoIsHovered) ? 2.15 : 1.35;
+  float outerLine = 1.0 - smoothstep(0.45 * pxScale * fwOuter, (0.45 * pxScale + 1.15) * fwOuter, abs(ecoD1));
+  float seamLine = (ecoD2 < 0.018)
+    ? (1.0 - smoothstep(0.42 * pxScale * fwSeam, (0.42 * pxScale + 1.10) * fwSeam, seamD))
+    : 0.0;
+
+  float grazingFade = smoothstep(0.06, 0.26, abs(vNormal.z));
+  float edgeMask = clamp(max(outerLine, seamLine), 0.0, 1.0) * grazingFade;
+
+  // Dual-tone contrast: subtle light halo next to dark ink edge (or bright active rim)
+  float haloOuter = 1.0 - smoothstep(0.95 * pxScale * fwOuter, (0.95 * pxScale + 1.8) * fwOuter, abs(ecoD1));
+  float haloSeam = (ecoD2 < 0.018)
+    ? (1.0 - smoothstep(0.90 * pxScale * fwSeam, (0.90 * pxScale + 1.7) * fwSeam, seamD))
+    : 0.0;
+  float haloMask = clamp(max(haloOuter, haloSeam), 0.0, 1.0) * grazingFade * (1.0 - edgeMask);
+
+  vec3 inkColor = ecoIsSelected
+    ? vec3(1.0, 0.96, 0.90)
+    : ecoIsHovered
+      ? vec3(0.98, 0.84, 0.62)
+      : vec3(0.035, 0.025, 0.030);
+  vec3 haloColor = (ecoIsSelected || ecoIsHovered)
+    ? vec3(0.10, 0.06, 0.05)
+    : vec3(0.94, 0.86, 0.82);
+
+  float inkAlpha = (ecoIsSelected || ecoIsHovered) ? 0.95 : 0.78;
+  float haloAlpha = (ecoIsSelected || ecoIsHovered) ? 0.45 : 0.22;
+
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, haloColor, haloMask * haloAlpha);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, inkColor, edgeMask * inkAlpha);
+}
+#include <tonemapping_fragment>`
+      );
+  };
+}
+
 export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
   view,
   statuses,
@@ -313,12 +459,12 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
 
   const [loadProgress, setLoadProgress] = useState(0);
   const [isModelReady, setIsModelReady] = useState(false);
-  const [projectedPins, setProjectedPins] = useState<ProjectedPin[]>([]);
-  const [hoveredSubId, setHoveredSubId] = useState<SubMuscleId | null>(null);
 
   // Latest prop refs for synchronous Three.js callbacks without tearing down renderer
   const statusesRef = useRef(statuses);
   statusesRef.current = statuses;
+  const selectedIdRef = useRef<SubMuscleId | null>(selectedSubMuscleId);
+  selectedIdRef.current = selectedSubMuscleId;
   const viewRef = useRef<EcorcheView>(view);
   const onSelectRef = useRef(onSelectSubMuscle);
   onSelectRef.current = onSelectSubMuscle;
@@ -329,23 +475,59 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
   const onFallbackRef = useRef(onFallbackRequired);
   onFallbackRef.current = onFallbackRequired;
 
-  // Imperative camera animation target controlled by `view` prop or double-tap reset
+  // Imperative shader uniform buffers updated without React re-renders
+  const shaderUniformsRef = useRef<{
+    centers: THREE.Vector4[];
+    radii: THREE.Vector4[];
+    gates: THREE.Vector4[];
+    tints: THREE.Vector4[];
+    selectedIdx: { value: number };
+    hoveredIdx: { value: number };
+  } | null>(null);
+
+  if (!shaderUniformsRef.current) {
+    shaderUniformsRef.current = {
+      centers: ECORCHE_REGION_DEFS.map((r) => new THREE.Vector4(r.cx, r.cy, r.cz, r.tiltZ)),
+      radii: ECORCHE_REGION_DEFS.map(
+        (r) => new THREE.Vector4(r.rx, r.ry, r.rz, Math.min(r.rx, r.ry, r.rz))
+      ),
+      gates: ECORCHE_REGION_DEFS.map((r) => new THREE.Vector4(r.nzDir, r.nxMin, r.zSplit, 0)),
+      tints: ECORCHE_REGION_DEFS.map(() => new THREE.Vector4(0, 0, 0, 0)),
+      selectedIdx: { value: -1 },
+      hoveredIdx: { value: -1 },
+    };
+  }
+
+  // Camera yaw/zoom transition target (polar stays strictly fixed at DEFAULT_POLAR)
   const cameraSnapRef = useRef<{
     active: boolean;
     azimuth: number;
-    polar: number;
     distance: number;
   }>({
     active: false,
     azimuth: view === 'front' ? FRONT_AZIMUTH : BACK_AZIMUTH,
-    polar: DEFAULT_POLAR,
     distance: defaultDistance,
   });
   const requestRenderRef = useRef<() => void>(() => {});
   const lastViewPropRef = useRef<EcorcheView>(view);
   const userDraggingRef = useRef(false);
 
-  // React to external Front/Back button toggle
+  // Sync recovery tints & selected region uniform in-place (zero React overhead)
+  useEffect(() => {
+    const u = shaderUniformsRef.current;
+    if (!u) return;
+    for (let i = 0; i < ECORCHE_REGION_COUNT; i++) {
+      const reg = ECORCHE_REGION_DEFS[i];
+      resolveRegionTint(statuses[reg.subId], u.tints[i]);
+    }
+    u.selectedIdx.value =
+      selectedSubMuscleId && selectedSubMuscleId in REGION_INDEX_BY_SUB_ID
+        ? REGION_INDEX_BY_SUB_ID[selectedSubMuscleId]
+        : -1;
+    requestRenderRef.current();
+  }, [statuses, selectedSubMuscleId]);
+
+  // React to external Front/Back button toggle (shortest-path yaw only)
   useEffect(() => {
     if (lastViewPropRef.current === view) return;
     lastViewPropRef.current = view;
@@ -354,28 +536,28 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       cameraSnapRef.current = {
         active: true,
         azimuth: view === 'front' ? FRONT_AZIMUTH : BACK_AZIMUTH,
-        polar: DEFAULT_POLAR,
         distance: cameraSnapRef.current.distance || defaultDistance,
       };
       requestRenderRef.current();
     }
   }, [view, defaultDistance]);
 
-  // React to explicit camera reset button signal
+  // React to explicit camera reset button signal (returns to Front + default zoom, yaw/zoom only)
   const lastResetRef = useRef(resetSignal);
   useEffect(() => {
     if (resetSignal === lastResetRef.current) return;
     lastResetRef.current = resetSignal;
+    viewRef.current = 'front';
+    lastViewPropRef.current = 'front';
+    if (onViewDragRef.current) onViewDragRef.current('front');
     cameraSnapRef.current = {
       active: true,
-      azimuth: viewRef.current === 'front' ? FRONT_AZIMUTH : BACK_AZIMUTH,
-      polar: DEFAULT_POLAR,
+      azimuth: FRONT_AZIMUTH,
       distance: defaultDistance,
     };
     requestRenderRef.current();
   }, [resetSignal, defaultDistance]);
 
-  // Reframe slightly when desktop/mobile hero container height expands/collapses
   useEffect(() => {
     requestRenderRef.current();
   }, [isExpanded]);
@@ -383,7 +565,8 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
   useEffect(() => {
     const host = hostRef.current;
     const canvas = canvasRef.current;
-    if (!host || !canvas) return;
+    const u = shaderUniformsRef.current;
+    if (!host || !canvas || !u) return;
 
     if (!hasUsableWebGL()) {
       onFallbackRef.current?.('webgl-unavailable');
@@ -402,6 +585,7 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
     let roomEnv: RoomEnvironment | null = null;
     let controls: OrbitControls | null = null;
     let modelRoot: THREE.Object3D | null = null;
+    let muscleBodyMesh: THREE.Mesh | null = null;
     let rafId = 0;
     let cooldownTimer = 0;
     let loadTimeoutId = 0;
@@ -410,14 +594,19 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
     let isVisibleInViewport = true;
     let lastDrawDone = 0;
     let readyNotified = false;
-    let anchoredHotspots: AnchoredHotspot[] = [];
+    let lastTelemetryAz = NaN;
+    let lastTelemetryDist = NaN;
+    let lastHoverSubId: SubMuscleId | null = null;
 
     const meshesForRaycast: THREE.Mesh[] = [];
     const scene = new THREE.Scene();
+    const fixedTargetY = variant === 'home' ? -0.18 : -0.07;
+
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
+    camera.up.set(0, 1, 0);
     camera.position.set(
       0,
-      Math.cos(DEFAULT_POLAR) * defaultDistance,
+      fixedTargetY + Math.cos(DEFAULT_POLAR) * defaultDistance,
       Math.sin(DEFAULT_POLAR) * defaultDistance
     );
 
@@ -450,7 +639,7 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
     };
     canvas.addEventListener('webglcontextlost', handleContextLost);
 
-    // Balanced studio lighting tuned to preserve rich crimson écorché muscle contrast
+    // Balanced studio lighting preserving anatomical crimson contrast & 3D relief
     roomEnv = new RoomEnvironment();
     pmrem = new THREE.PMREMGenerator(renderer);
     envRT = pmrem.fromScene(roomEnv, 0.04);
@@ -476,9 +665,11 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
     backFillLight.position.set(1.2, 1.8, -3.4);
     scene.add(backFillLight);
 
+    // Strict 2D yaw-only controls: polar angle locked at DEFAULT_POLAR, pan disabled
     controls = new OrbitControls(camera, canvas);
-    controls.target.set(0, variant === 'home' ? -0.18 : -0.07, 0);
+    controls.target.set(0, fixedTargetY, 0);
     controls.enablePan = false;
+    controls.enableRotate = true;
     controls.enableZoom = true;
     controls.enableDamping = !isSoftwareGl && !isReducedMotion;
     controls.dampingFactor = 0.09;
@@ -486,9 +677,17 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
     controls.zoomSpeed = 0.75;
     controls.minDistance = MIN_DISTANCE;
     controls.maxDistance = MAX_DISTANCE;
-    controls.minPolarAngle = Math.PI * 0.22;
-    controls.maxPolarAngle = Math.PI * 0.78;
+    controls.minPolarAngle = DEFAULT_POLAR;
+    controls.maxPolarAngle = DEFAULT_POLAR;
+    controls.touches = {
+      ONE: THREE.TOUCH.ROTATE,
+      TWO: THREE.TOUCH.DOLLY_PAN,
+    };
     controls.update();
+
+    // OrbitControls overwrites touchAction to 'none'; restore 'pan-y' so vertical
+    // touch swipes scroll the page while horizontal drags rotate yaw cleanly.
+    canvas.style.touchAction = 'pan-y';
 
     const syncSize = () => {
       if (!renderer || !host) return;
@@ -502,12 +701,19 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
     };
     syncSize();
 
-    const projVec = new THREE.Vector3();
-    const toCam = new THREE.Vector3();
-
-    const updateProjectedPins = () => {
-      if (anchoredHotspots.length === 0) return;
-      camera.updateMatrixWorld();
+    const syncViewAndTelemetry = () => {
+      if (!controls) return;
+      // Enforce invariants: fixed target, fixed vertical up vector, locked polar angle
+      controls.target.set(0, fixedTargetY, 0);
+      camera.up.set(0, 1, 0);
+      _tmpOffset.copy(camera.position).sub(controls.target);
+      _tmpSpherical.setFromVector3(_tmpOffset);
+      if (Math.abs(_tmpSpherical.phi - DEFAULT_POLAR) > 1e-5) {
+        _tmpSpherical.phi = DEFAULT_POLAR;
+        _tmpOffset.setFromSpherical(_tmpSpherical);
+        camera.position.copy(controls.target).add(_tmpOffset);
+        camera.lookAt(controls.target);
+      }
 
       const azim = Math.atan2(camera.position.x, camera.position.z);
       const facingView: EcorcheView = Math.abs(azim) <= Math.PI / 2 ? 'front' : 'back';
@@ -517,44 +723,19 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
         onViewDragRef.current?.(facingView);
       }
 
-      const nextPins: ProjectedPin[] = [];
-      for (const item of anchoredHotspots) {
-        if (!item.spec.showPin) continue;
-        toCam.copy(camera.position).sub(item.worldPos).normalize();
-        const dot = item.worldNormal.dot(toCam);
-        const sameHemisphere = item.spec.view === facingView;
-        const visible = sameHemisphere && dot > -0.05;
-
-        projVec.copy(item.worldPos).project(camera);
-        const xPercent = (projVec.x * 0.5 + 0.5) * 100;
-        const yPercent = (-projVec.y * 0.5 + 0.5) * 100;
-        const inBounds =
-          projVec.z >= -1 &&
-          projVec.z <= 1 &&
-          xPercent >= 4 &&
-          xPercent <= 96 &&
-          yPercent >= 6 &&
-          yPercent <= 92;
-
-        const info = statusesRef.current[item.spec.subId];
-        const statusText =
-          info?.status === 'trained' || info?.status === 'recovering'
-            ? info.statusLabel
-            : info?.isSecondaryActive
-              ? 'Secondary'
-              : info?.statusLabel || 'No data';
-
-        nextPins.push({
-          id: item.spec.id,
-          subId: item.spec.subId,
-          xPercent,
-          yPercent,
-          visible: visible && inBounds,
-          label: info?.label || item.spec.subId,
-          statusText,
-        });
+      const deg = ((azim * 180) / Math.PI + 360) % 360;
+      const dist = _tmpSpherical.radius;
+      if (
+        Math.abs(deg - lastTelemetryAz) > 0.05 ||
+        Math.abs(dist - lastTelemetryDist) > 0.002
+      ) {
+        lastTelemetryAz = deg;
+        lastTelemetryDist = dist;
+        canvas.dataset.yawDeg = deg.toFixed(1);
+        canvas.dataset.polarDeg = ((_tmpSpherical.phi * 180) / Math.PI).toFixed(2);
+        canvas.dataset.camDist = dist.toFixed(3);
+        canvas.dataset.targetY = fixedTargetY.toFixed(3);
       }
-      setProjectedPins(nextPins);
     };
 
     const afterDraw = (done: () => void) => {
@@ -604,32 +785,36 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       if (!controls || !cameraSnapRef.current.active) return false;
 
       const targetAz = cameraSnapRef.current.azimuth;
-      const targetPolar = cameraSnapRef.current.polar;
-      const targetDist = cameraSnapRef.current.distance;
+      const targetDist = THREE.MathUtils.clamp(
+        cameraSnapRef.current.distance,
+        MIN_DISTANCE,
+        MAX_DISTANCE
+      );
 
-      const offset = camera.position.clone().sub(controls.target);
-      const spherical = new THREE.Spherical().setFromVector3(offset);
-      const azDiff = shortestAngleDiff(spherical.theta, targetAz);
-      const polarDiff = targetPolar - spherical.phi;
-      const distDiff = targetDist - spherical.radius;
+      _tmpOffset.copy(camera.position).sub(controls.target);
+      _tmpSpherical.setFromVector3(_tmpOffset);
+      const azDiff = shortestAngleDiff(_tmpSpherical.theta, targetAz);
+      const distDiff = targetDist - _tmpSpherical.radius;
 
-      if (
-        isReducedMotion ||
-        (Math.abs(azDiff) < 0.015 && Math.abs(polarDiff) < 0.015 && Math.abs(distDiff) < 0.015)
-      ) {
-        spherical.theta = targetAz;
-        spherical.phi = targetPolar;
-        spherical.radius = targetDist;
+      if (isReducedMotion || (Math.abs(azDiff) < 0.012 && Math.abs(distDiff) < 0.012)) {
+        _tmpSpherical.theta = targetAz;
+        _tmpSpherical.phi = DEFAULT_POLAR;
+        _tmpSpherical.radius = targetDist;
         cameraSnapRef.current.active = false;
       } else {
-        const lambda = isSoftwareGl ? 22 : 11;
-        spherical.theta += azDiff * (1 - Math.exp(-lambda * dt));
-        spherical.phi = THREE.MathUtils.damp(spherical.phi, targetPolar, lambda, dt);
-        spherical.radius = THREE.MathUtils.damp(spherical.radius, targetDist, lambda, dt);
+        const lambda = isSoftwareGl ? 22 : 12;
+        _tmpSpherical.theta += azDiff * (1 - Math.exp(-lambda * dt));
+        _tmpSpherical.phi = DEFAULT_POLAR;
+        _tmpSpherical.radius = THREE.MathUtils.damp(
+          _tmpSpherical.radius,
+          targetDist,
+          lambda,
+          dt
+        );
       }
 
-      offset.setFromSpherical(spherical);
-      camera.position.copy(controls.target).add(offset);
+      _tmpOffset.setFromSpherical(_tmpSpherical);
+      camera.position.copy(controls.target).add(_tmpOffset);
       camera.lookAt(controls.target);
       return cameraSnapRef.current.active;
     };
@@ -669,6 +854,8 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
 
       const snapActive = stepCameraSnap(dt);
       const controlsMoved = controls.update();
+      syncViewAndTelemetry();
+
       renderer.render(scene, camera);
 
       if (!readyNotified) {
@@ -676,7 +863,6 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
         setIsModelReady(true);
         onReadyRef.current?.();
       }
-      updateProjectedPins();
 
       afterDraw(() => {
         isDrawing = false;
@@ -708,79 +894,9 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       requestRender();
     });
     controls.addEventListener('change', () => {
+      syncViewAndTelemetry();
       requestRender();
     });
-
-    const buildSurfaceHotspots = (_root: THREE.Object3D, box: THREE.Box3) => {
-      const size = new THREE.Vector3();
-      const center = new THREE.Vector3();
-      box.getSize(size);
-      box.getCenter(center);
-
-      const raycaster = new THREE.Raycaster();
-      const origin = new THREE.Vector3();
-      const dir = new THREE.Vector3();
-      const halfSpanX = size.x * 0.44;
-      const halfHeight = size.y * 0.49;
-
-      const resolved: AnchoredHotspot[] = [];
-      const resolvedByViewSub = new Map<string, AnchoredHotspot>();
-
-      // Pass 1: raycast visible HUD pin anchors first
-      for (const spec of ECORCHE_HOTSPOT_ANCHORS) {
-        if (!spec.showPin) continue;
-        const x = center.x + spec.nx * halfSpanX;
-        const y = center.y + spec.ny * halfHeight;
-        const zStart = spec.view === 'front' ? box.max.z + 1.0 : box.min.z - 1.0;
-        dir.set(0, 0, spec.view === 'front' ? -1 : 1);
-        origin.set(x, y, zStart);
-        raycaster.set(origin, dir);
-
-        const hits = raycaster.intersectObjects(meshesForRaycast, false);
-        let item: AnchoredHotspot;
-        if (hits.length > 0 && hits[0].face) {
-          const worldNormal = hits[0].face.normal
-            .clone()
-            .transformDirection(hits[0].object.matrixWorld)
-            .normalize();
-          const worldPos = hits[0].point.clone().addScaledVector(worldNormal, 0.022);
-          item = { spec, worldPos, worldNormal };
-        } else {
-          const fallbackZ = spec.view === 'front' ? box.max.z * 0.55 : box.min.z * 0.55;
-          item = {
-            spec,
-            worldPos: new THREE.Vector3(x, y, fallbackZ),
-            worldNormal: new THREE.Vector3(0, 0, spec.view === 'front' ? 1 : -1),
-          };
-        }
-        resolved.push(item);
-        resolvedByViewSub.set(`${spec.view}:${spec.subId}`, item);
-      }
-
-      // Pass 2: mirror opposite-side anchors symmetrically in O(1) for direct mesh tap matching
-      for (const spec of ECORCHE_HOTSPOT_ANCHORS) {
-        if (spec.showPin) continue;
-        const primary = resolvedByViewSub.get(`${spec.view}:${spec.subId}`);
-        if (primary) {
-          const mirroredPos = primary.worldPos.clone();
-          mirroredPos.x = center.x * 2 - mirroredPos.x;
-          const mirroredNormal = primary.worldNormal.clone();
-          mirroredNormal.x = -mirroredNormal.x;
-          resolved.push({ spec, worldPos: mirroredPos, worldNormal: mirroredNormal });
-        } else {
-          const x = center.x + spec.nx * halfSpanX;
-          const y = center.y + spec.ny * halfHeight;
-          const fallbackZ = spec.view === 'front' ? box.max.z * 0.55 : box.min.z * 0.55;
-          resolved.push({
-            spec,
-            worldPos: new THREE.Vector3(x, y, fallbackZ),
-            worldNormal: new THREE.Vector3(0, 0, spec.view === 'front' ? 1 : -1),
-          });
-        }
-      }
-
-      anchoredHotspots = resolved;
-    };
 
     // Load optimised Meshopt GLB with local decoder (no external CDN)
     const loader = new GLTFLoader();
@@ -828,20 +944,43 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
 
                 if (symGeom) {
                   origMesh.geometry.dispose();
-                  origMats.forEach((mat) => {
-                    if (mat instanceof THREE.MeshStandardMaterial) {
-                      mat.envMapIntensity = 0.36;
-                      mat.needsUpdate = true;
+                  const isMuscleBody =
+                    origMesh.name === 'Object_4' ||
+                    origMats.some((m) => m?.name === 'material_0') ||
+                    meshesForRaycast.length === 0;
+
+                  const mappedMats = origMats.map((srcMat) => {
+                    if (!(srcMat instanceof THREE.MeshStandardMaterial)) return srcMat;
+                    const mat = srcMat.clone();
+                    srcMat.dispose();
+                    mat.envMapIntensity = 0.36;
+                    if (isMuscleBody) {
+                      attachMuscleRegionShader(
+                        mat,
+                        u.centers,
+                        u.radii,
+                        u.gates,
+                        u.tints,
+                        u.selectedIdx,
+                        u.hoveredIdx
+                      );
                     }
+                    mat.needsUpdate = true;
+                    return mat;
                   });
+
                   const symMesh = new THREE.Mesh(
                     symGeom,
-                    Array.isArray(origMesh.material) ? origMats : origMats[0]
+                    Array.isArray(origMesh.material) ? mappedMats : mappedMats[0]
                   );
+                  symMesh.name = origMesh.name;
                   symMesh.castShadow = false;
                   symMesh.receiveShadow = false;
                   symGroup.add(symMesh);
                   meshesForRaycast.push(symMesh);
+                  if (isMuscleBody && !muscleBodyMesh) {
+                    muscleBodyMesh = symMesh;
+                  }
                 } else {
                   origMesh.geometry.dispose();
                   origMats.forEach((m) => m?.dispose());
@@ -871,20 +1010,23 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
             modelRoot = wrapper;
             scene.add(wrapper);
 
-            const normBox = new THREE.Box3().setFromObject(wrapper);
-            buildSurfaceHotspots(wrapper, normBox);
+            // Initialize current statuses into shader uniforms
+            for (let i = 0; i < ECORCHE_REGION_COUNT; i++) {
+              const reg = ECORCHE_REGION_DEFS[i];
+              resolveRegionTint(statusesRef.current[reg.subId], u.tints[i]);
+            }
+            const curSel = selectedIdRef.current;
+            u.selectedIdx.value =
+              curSel && curSel in REGION_INDEX_BY_SUB_ID ? REGION_INDEX_BY_SUB_ID[curSel] : -1;
 
             // Set initial azimuth cleanly to active view (`front` or `back`)
             const startAz = viewRef.current === 'front' ? FRONT_AZIMUTH : BACK_AZIMUTH;
-            const initSpherical = new THREE.Spherical(
-              defaultDistance,
-              DEFAULT_POLAR,
-              startAz
-            );
-            const initOffset = new THREE.Vector3().setFromSpherical(initSpherical);
+            _tmpSpherical.set(defaultDistance, DEFAULT_POLAR, startAz);
+            _tmpOffset.setFromSpherical(_tmpSpherical);
             if (controls) {
-              camera.position.copy(controls.target).add(initOffset);
+              camera.position.copy(controls.target).add(_tmpOffset);
               controls.update();
+              syncViewAndTelemetry();
             }
 
             setLoadProgress(100);
@@ -910,12 +1052,53 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
         if (!disposed) onFallbackRef.current?.('meshopt-decoder-error');
       });
 
-    // Direct tap-on-mesh raycasting + double-click / double-tap reset
+    // Direct mesh raycast classification (same region SDF as shader)
     const pointerRaycaster = new THREE.Raycaster();
-    const pointerDownPos = { x: 0, y: 0, time: 0 };
+    const classifyPointerEvent = (clientX: number, clientY: number): SubMuscleId | null => {
+      if (meshesForRaycast.length === 0 || !muscleBodyMesh) return null;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return null;
+
+      _tmpNdc.set(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1
+      );
+      pointerRaycaster.setFromCamera(_tmpNdc, camera);
+      const hits = pointerRaycaster.intersectObjects(meshesForRaycast, false);
+      if (hits.length === 0) return null;
+
+      const hit = hits[0];
+      // Nearest surface must belong to the muscle body mesh (tendons/hands/feet/eyes return null)
+      if (hit.object !== muscleBodyMesh || !hit.face) return null;
+
+      _tmpVecA.copy(hit.point);
+      _tmpNorm
+        .copy(hit.face.normal)
+        .transformDirection(hit.object.matrixWorld)
+        .normalize();
+
+      // Ensure surface normal points toward viewer on double-sided edge faces
+      _tmpVecB.copy(camera.position).sub(_tmpVecA);
+      if (_tmpNorm.dot(_tmpVecB) < 0) {
+        _tmpNorm.negate();
+      }
+
+      const classified = classifySurfacePoint(
+        _tmpVecA.x,
+        _tmpVecA.y,
+        _tmpVecA.z,
+        _tmpNorm.x,
+        _tmpNorm.y,
+        _tmpNorm.z
+      );
+      return classified?.subId ?? null;
+    };
+
+    const pointerDownPos = { x: 0, y: 0, time: 0, active: false };
     let lastTapTime = 0;
     let singleTapTimer = 0;
     let suppressSingleTapUntil = 0;
+    let lastHoverCheckTime = 0;
 
     const triggerReset = () => {
       if (singleTapTimer) {
@@ -923,12 +1106,30 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
         singleTapTimer = 0;
       }
       suppressSingleTapUntil = performance.now() + 400;
+      viewRef.current = 'front';
+      lastViewPropRef.current = 'front';
+      if (onViewDragRef.current) onViewDragRef.current('front');
       cameraSnapRef.current = {
         active: true,
-        azimuth: viewRef.current === 'front' ? FRONT_AZIMUTH : BACK_AZIMUTH,
-        polar: DEFAULT_POLAR,
+        azimuth: FRONT_AZIMUTH,
         distance: defaultDistance,
       };
+      requestRender();
+    };
+
+    const updateHoverState = (nextSubId: SubMuscleId | null) => {
+      if (lastHoverSubId === nextSubId) return;
+      lastHoverSubId = nextSubId;
+      u.hoveredIdx.value =
+        nextSubId && nextSubId in REGION_INDEX_BY_SUB_ID
+          ? REGION_INDEX_BY_SUB_ID[nextSubId]
+          : -1;
+      canvas.style.cursor = nextSubId ? 'pointer' : 'grab';
+      if (nextSubId) {
+        canvas.dataset.hoveredMuscle = nextSubId;
+      } else {
+        delete canvas.dataset.hoveredMuscle;
+      }
       requestRender();
     };
 
@@ -937,55 +1138,52 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       pointerDownPos.x = ev.clientX;
       pointerDownPos.y = ev.clientY;
       pointerDownPos.time = performance.now();
+      pointerDownPos.active = true;
+      canvas.style.cursor = 'grabbing';
+    };
+
+    const onPointerMoveCanvas = (ev: PointerEvent) => {
+      if (pointerDownPos.active || ev.pointerType !== 'mouse') return;
+      const now = performance.now();
+      if (now - lastHoverCheckTime < 32) return;
+      lastHoverCheckTime = now;
+      updateHoverState(classifyPointerEvent(ev.clientX, ev.clientY));
+    };
+
+    const onPointerLeaveCanvas = () => {
+      pointerDownPos.active = false;
+      updateHoverState(null);
     };
 
     const onPointerUpCanvas = (ev: PointerEvent) => {
+      const wasActive = pointerDownPos.active;
+      pointerDownPos.active = false;
+      canvas.style.cursor = lastHoverSubId ? 'pointer' : 'grab';
+      if (!wasActive) return;
+
       const dist = Math.hypot(ev.clientX - pointerDownPos.x, ev.clientY - pointerDownPos.y);
       const dt = performance.now() - pointerDownPos.time;
-      if (dist > 7 || dt > 360) return;
+      if (dist > 6 || dt > 340) return;
 
       const now = performance.now();
       if (now < suppressSingleTapUntil) return;
-      if (now - lastTapTime < 300) {
+      if (now - lastTapTime < 280) {
         lastTapTime = 0;
         triggerReset();
         return;
       }
       lastTapTime = now;
 
-      if (meshesForRaycast.length === 0 || anchoredHotspots.length === 0) return;
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const ndc = new THREE.Vector2(
-        ((ev.clientX - rect.left) / rect.width) * 2 - 1,
-        -((ev.clientY - rect.top) / rect.height) * 2 + 1
-      );
+      const hitSubId = classifyPointerEvent(ev.clientX, ev.clientY);
+      if (!hitSubId) return;
+
       if (singleTapTimer) window.clearTimeout(singleTapTimer);
       singleTapTimer = window.setTimeout(() => {
         singleTapTimer = 0;
-        if (disposed) return;
-        pointerRaycaster.setFromCamera(ndc, camera);
-        const hits = pointerRaycaster.intersectObjects(meshesForRaycast, false);
-        if (hits.length === 0) return;
-
-        const hitPoint = hits[0].point;
-        const azim = Math.atan2(camera.position.x, camera.position.z);
-        const activeSide: EcorcheView = Math.abs(azim) <= Math.PI / 2 ? 'front' : 'back';
-
-        let bestSubId: SubMuscleId | null = null;
-        let bestDistSq = Infinity;
-        for (const anchor of anchoredHotspots) {
-          if (anchor.spec.view !== activeSide) continue;
-          const dSq = anchor.worldPos.distanceToSquared(hitPoint);
-          if (dSq < bestDistSq) {
-            bestDistSq = dSq;
-            bestSubId = anchor.spec.subId;
-          }
+        if (!disposed) {
+          onSelectRef.current(hitSubId);
         }
-        if (bestSubId && bestDistSq < 0.22) {
-          onSelectRef.current(bestSubId);
-        }
-      }, 220);
+      }, 190);
     };
 
     const onDoubleClickCanvas = () => {
@@ -993,6 +1191,8 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
     };
 
     canvas.addEventListener('pointerdown', onPointerDownCanvas);
+    canvas.addEventListener('pointermove', onPointerMoveCanvas);
+    canvas.addEventListener('pointerleave', onPointerLeaveCanvas);
     canvas.addEventListener('pointerup', onPointerUpCanvas);
     canvas.addEventListener('dblclick', onDoubleClickCanvas);
 
@@ -1033,6 +1233,8 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       canvas.removeEventListener('webglcontextlost', handleContextLost);
       canvas.removeEventListener('pointerdown', onPointerDownCanvas);
+      canvas.removeEventListener('pointermove', onPointerMoveCanvas);
+      canvas.removeEventListener('pointerleave', onPointerLeaveCanvas);
       canvas.removeEventListener('pointerup', onPointerUpCanvas);
       canvas.removeEventListener('dblclick', onDoubleClickCanvas);
 
@@ -1058,13 +1260,7 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       });
       renderer?.dispose();
     };
-  }, []);
-
-  const activeMuscleId = hoveredSubId || selectedSubMuscleId;
-  const activeMuscleMeta = useMemo(
-    () => (activeMuscleId ? statuses[activeMuscleId] : null),
-    [activeMuscleId, statuses]
-  );
+  }, [defaultDistance, variant]);
 
   return (
     <div
@@ -1075,12 +1271,20 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       <canvas
         ref={canvasRef}
         data-ecorche-canvas="true"
-        aria-label="Interactive 3D anatomical muscle model — drag to rotate, scroll or pinch to zoom, double-tap to reset"
+        role="img"
+        aria-label="Interactive 3D muscular anatomy — drag horizontally to rotate left or right, scroll or pinch to zoom, tap any muscle region for details, double-tap to reset"
         className={cn(
-          'block w-full h-full touch-none focus:outline-none transition-opacity duration-300',
+          'block w-full h-full touch-pan-y focus:outline-none transition-opacity duration-300',
           isModelReady ? 'opacity-100 cursor-grab active:cursor-grabbing' : 'opacity-0'
         )}
       />
+
+      {/* Screen-reader-only announcement when selecting a muscle */}
+      <span className="sr-only" aria-live="polite">
+        {selectedSubMuscleId && statuses[selectedSubMuscleId]
+          ? `${statuses[selectedSubMuscleId].label} — ${statuses[selectedSubMuscleId].displayValue}`
+          : ''}
+      </span>
 
       {/* Lightweight loading indicator while Meshopt GLB streams in */}
       {!isModelReady && (
@@ -1088,85 +1292,7 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
           aria-live="polite"
           className="pointer-events-none absolute top-[max(env(safe-area-inset-top),54px)] left-4 z-20 inline-flex items-center gap-2 rounded-full bg-[#121419]/90 border border-white/15 px-3 py-1.5 text-[11px] font-medium text-[#C9CED6]"
         >
-          <span className="w-2 h-2 rounded-full bg-[#E8964F] animate-pulse" aria-hidden="true" />
           <span>{loadProgress > 0 ? `Loading 3D ${loadProgress}%` : 'Loading 3D…'}</span>
-        </div>
-      )}
-
-      {/* Projected 3D muscle hotspots — hidden cleanly when rotated to opposite side */}
-      {isModelReady && (
-        <div
-          role="group"
-          aria-label="Interactive 3D sub-muscle hotspots"
-          className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
-        >
-          {projectedPins.map((pin) => {
-            const isSelected = selectedSubMuscleId === pin.subId;
-            const isHovered = hoveredSubId === pin.subId;
-            const statusObj = statuses[pin.subId];
-            const palette = getHotspotColors(statusObj, isSelected || isHovered);
-
-            return (
-              <button
-                key={pin.id}
-                type="button"
-                data-ecorche-hotspot={pin.subId}
-                data-hero-control="true"
-                tabIndex={pin.visible ? 0 : -1}
-                aria-hidden={!pin.visible}
-                aria-label={`${pin.label} — ${pin.statusText}`}
-                aria-pressed={isSelected}
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSelectSubMuscle(pin.subId);
-                }}
-                onMouseEnter={() => setHoveredSubId(pin.subId)}
-                onMouseLeave={() =>
-                  setHoveredSubId((prev) => (prev === pin.subId ? null : prev))
-                }
-                onFocus={() => setHoveredSubId(pin.subId)}
-                onBlur={() =>
-                  setHoveredSubId((prev) => (prev === pin.subId ? null : prev))
-                }
-                style={{
-                  left: `${pin.xPercent.toFixed(2)}%`,
-                  top: `${pin.yPercent.toFixed(2)}%`,
-                  transform: 'translate(-50%, -50%)',
-                }}
-                className={cn(
-                  'absolute w-11 h-11 flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8964F] transition-opacity duration-150',
-                  pin.visible
-                    ? 'pointer-events-auto opacity-100 cursor-pointer'
-                    : 'pointer-events-none opacity-0 invisible'
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  style={{
-                    backgroundColor: palette.dotBg,
-                    borderColor: palette.border,
-                    boxShadow: `0 0 0 ${isSelected || isHovered ? '4px' : '2px'} ${palette.ring}`,
-                  }}
-                  className={cn(
-                    'block rounded-full border-[1.5px] transition-transform duration-150',
-                    isSelected || isHovered ? 'w-3 h-3 scale-110' : 'w-2 h-2'
-                  )}
-                />
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Selected / hovered muscle floating readout chip */}
-      {isModelReady && activeMuscleMeta && (
-        <div
-          aria-live="polite"
-          className="pointer-events-none absolute top-[max(env(safe-area-inset-top),52px)] left-4 sm:top-12 sm:left-5 z-20 inline-flex items-center gap-2 rounded-full bg-[#121419]/92 border border-white/20 px-3 py-1.5 text-[12px] text-[#F2F2F0]"
-        >
-          <span className="font-semibold truncate max-w-[170px]">{activeMuscleMeta.label}</span>
-          <span className="text-[#AEB4BD] tabular-nums">{activeMuscleMeta.displayValue}</span>
         </div>
       )}
     </div>
