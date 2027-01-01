@@ -4,6 +4,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { updateProfile } from 'firebase/auth';
 import { useToast } from '../../contexts/ToastContext';
 import { Camera as CapCamera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { cn } from '../../lib/utils';
+import { UI_TOKENS } from '../../lib/uiTokens';
 
 interface ProfileEditorProps {
   onClose: () => void;
@@ -62,7 +64,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({ onClose }) => {
       <div className="flex-1 space-y-3">
         <div className="flex flex-col items-center">
           <div className="relative">
-            <div className="w-28 h-28 rounded-[16px] bg-[#17181A] border border-[#26282C] flex items-center justify-center text-[#C87533] font-semibold text-[1.375rem] overflow-hidden">
+            <div className={cn(UI_TOKENS.card, 'w-28 h-28 flex items-center justify-center text-[#E8964F] font-semibold text-[1.375rem] overflow-hidden')}>
               {photoURL ? (
                 <img
                   src={photoURL}
@@ -77,7 +79,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({ onClose }) => {
               )}
               {photoLoading && (
                 <div className="absolute inset-0 bg-[#0E0F10]/70 flex items-center justify-center">
-                  <div className="w-6 h-6 border-2 border-[#26282C] border-t-[#C87533] rounded-full animate-spin" />
+                  <div className="w-6 h-6 border-2 border-white/20 border-t-[#C87533] rounded-full animate-spin" />
                 </div>
               )}
             </div>
@@ -86,21 +88,21 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({ onClose }) => {
               onClick={handlePhoto}
               disabled={photoLoading}
               aria-label="Change photo"
-              className="absolute -bottom-2 -right-2 w-[44px] h-[44px] flex items-center justify-center bg-[#C87533] text-[#0E0F10] rounded-full border border-[#0E0F10] disabled:opacity-40"
+              className="absolute -bottom-2 -right-2 w-[44px] h-[44px] flex items-center justify-center glass-primary-cta glass-press rounded-full disabled:opacity-40 cursor-pointer"
             >
               <Camera size={20} />
             </button>
           </div>
-          <span className="mt-3 text-[0.8125rem] text-[#B5B5B5]">Profile photo</span>
+          <span className="mt-3 text-[0.8125rem] text-[#AEB4BD]">Profile photo</span>
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[0.8125rem] font-medium text-[#B5B5B5]">Display name</label>
+          <label className="text-[0.8125rem] font-medium text-[#AEB4BD]">Display name</label>
           <input
             type="text"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            className="w-full h-[48px] px-4 bg-[#17181A] border border-[#26282C] rounded-[12px] focus:border-[#C87533] focus:outline-none text-[0.9375rem] font-medium text-[#F2F2F0] placeholder:text-[#B5B5B5]"
+            className={cn(UI_TOKENS.input, 'w-full font-medium')}
             placeholder="Your name"
           />
         </div>
@@ -111,7 +113,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({ onClose }) => {
           type="button"
           onClick={handleSave}
           disabled={loading}
-          className="w-full h-[48px] bg-[#C87533] text-[#0E0F10] rounded-[12px] font-semibold text-[0.9375rem] flex items-center justify-center gap-2 disabled:opacity-40 transition-colors"
+          className={cn(UI_TOKENS.primaryBtn, 'w-full')}
         >
           {loading ? (
             <div className="w-5 h-5 border-2 border-[#0E0F10]/20 border-t-[#0E0F10] rounded-full animate-spin" />

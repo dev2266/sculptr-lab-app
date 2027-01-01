@@ -182,39 +182,39 @@ export const HallOfFame: React.FC = () => {
     return (
       <div className={UI_TOKENS.pageShell}>
         <div className="flex justify-between items-center gap-2">
-          <div className="h-3 w-40 rounded-full bg-[#17181A] border border-[#26282C] animate-pulse" />
-          <div className="h-[28px] w-20 rounded-full bg-[#17181A] border border-[#26282C] animate-pulse shrink-0" />
+          <div className="h-3 w-40 rounded-full bg-white/[0.08] border border-white/[0.14] animate-pulse" />
+          <div className="h-[28px] w-20 rounded-full bg-white/[0.08] border border-white/[0.14] animate-pulse shrink-0" />
         </div>
         <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start lg:space-y-0">
-          <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+          <div className={cn(UI_TOKENS.cardLite, 'divide-y divide-white/[0.12] overflow-hidden')}>
             <div className="p-3 space-y-2">
               <div className="flex items-center justify-between">
                 <div className="space-y-1.5">
-                  <div className="h-3 w-20 rounded bg-[#26282C] animate-pulse" />
-                  <div className="h-4 w-28 rounded bg-[#26282C] animate-pulse" />
+                  <div className="h-3 w-20 rounded bg-white/[0.08] animate-pulse" />
+                  <div className="h-4 w-28 rounded bg-white/[0.08] animate-pulse" />
                 </div>
-                <div className="h-6 w-16 rounded bg-[#26282C] animate-pulse" />
+                <div className="h-6 w-16 rounded bg-white/[0.08] animate-pulse" />
               </div>
-              <div className="h-2 w-full rounded-full bg-[#26282C] animate-pulse" />
+              <div className="h-2 w-full rounded-full bg-white/[0.08] animate-pulse" />
             </div>
-            <div className="grid grid-cols-2 divide-x divide-[#26282C]">
+            <div className="grid grid-cols-2 divide-x divide-white/[0.12]">
               <div className="h-[56px] px-3 flex flex-col justify-center gap-1.5">
-                <div className="h-2.5 w-16 rounded bg-[#26282C] animate-pulse" />
-                <div className="h-4 w-12 rounded bg-[#26282C] animate-pulse" />
+                <div className="h-2.5 w-16 rounded bg-white/[0.08] animate-pulse" />
+                <div className="h-4 w-12 rounded bg-white/[0.08] animate-pulse" />
               </div>
               <div className="h-[56px] px-3 flex flex-col justify-center gap-1.5">
-                <div className="h-2.5 w-16 rounded bg-[#26282C] animate-pulse" />
-                <div className="h-4 w-12 rounded bg-[#26282C] animate-pulse" />
+                <div className="h-2.5 w-16 rounded bg-white/[0.08] animate-pulse" />
+                <div className="h-4 w-12 rounded bg-white/[0.08] animate-pulse" />
               </div>
             </div>
           </div>
-          <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+          <div className={cn(UI_TOKENS.cardLite, 'divide-y divide-white/[0.12] overflow-hidden')}>
             {[1, 2, 3, 4, 5].map((idx) => (
               <div key={idx} className="h-[60px] px-3 flex items-center gap-3">
-                <div className="w-[40px] h-[40px] rounded-[12px] bg-[#26282C] animate-pulse shrink-0" />
+                <div className="w-[40px] h-[40px] rounded-[12px] bg-white/[0.08] animate-pulse shrink-0" />
                 <div className="flex-1 space-y-1.5 min-w-0">
-                  <div className="h-3.5 w-28 rounded bg-[#26282C] animate-pulse" />
-                  <div className="h-2.5 w-44 rounded bg-[#26282C] animate-pulse" />
+                  <div className="h-3.5 w-28 rounded bg-white/[0.08] animate-pulse" />
+                  <div className="h-2.5 w-44 rounded bg-white/[0.08] animate-pulse" />
                 </div>
               </div>
             ))}
@@ -227,12 +227,12 @@ export const HallOfFame: React.FC = () => {
   return (
     <div className={UI_TOKENS.pageShell}>
       <div className="flex justify-between items-center gap-2">
-        <p className="text-[0.75rem] font-normal text-[#B5B5B5] truncate">Achievements &amp; personal bests</p>
-        <div className="h-[32px] px-3 rounded-full bg-[#17181A] border border-[#26282C] flex items-center shrink-0">
+        <p className="text-[0.75rem] font-normal text-[#AEB4BD] truncate">Achievements &amp; personal bests</p>
+        <div className="h-[32px] px-3 rounded-full glass flex items-center shrink-0">
           <span
             className={cn(
               'text-[0.8125rem] font-medium',
-              stats.workoutCount === 0 ? 'text-[#B5B5B5]' : 'text-[#C87533]'
+              stats.workoutCount === 0 ? 'text-[#AEB4BD]' : 'text-[#E8964F]'
             )}
           >
             {stats.vaultTier}
@@ -241,7 +241,11 @@ export const HallOfFame: React.FC = () => {
       </div>
 
       <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start lg:space-y-0">
-        <Reveal index={0} className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+        <Reveal index={0} className={cn(UI_TOKENS.card, 'relative divide-y divide-white/[0.12] overflow-hidden')}>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,rgba(200,117,51,0.16),transparent_62%)]"
+        />
         <button
           type="button"
           onClick={() => {
@@ -257,13 +261,13 @@ export const HallOfFame: React.FC = () => {
             );
           }}
           aria-label="View Vault points formula and source"
-          className="w-full p-4 flex flex-col gap-2 text-left hover:bg-[#0E0F10]/40 transition-colors"
+          className="relative z-10 w-full p-4 flex flex-col gap-2 text-left hover:bg-white/[0.05] transition-colors cursor-pointer"
         >
           <div className="flex items-baseline justify-between gap-2 w-full">
             <div className="min-w-0">
-              <span className="text-[0.75rem] text-[#B5B5B5] inline-flex items-center gap-1">
+              <span className="text-[0.75rem] text-[#AEB4BD] inline-flex items-center gap-1">
                 Training index · Vault points
-                <Info size={12} className="text-[#C87533] shrink-0" aria-hidden="true" />
+                <Info size={12} className="text-[#E8964F] shrink-0" aria-hidden="true" />
               </span>
               <h4 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight">Progress score</h4>
             </div>
@@ -271,38 +275,38 @@ export const HallOfFame: React.FC = () => {
               <span
                 className={cn(
                   'text-[1.375rem] font-semibold tracking-[-0.02em] leading-none',
-                  stats.workoutCount === 0 ? 'text-[#B5B5B5]' : 'text-[#C87533]'
+                  stats.workoutCount === 0 ? 'text-[#AEB4BD]' : 'text-[#E8964F]'
                 )}
               >
                 {stats.growthScore}
               </span>
-              <span className="text-[0.75rem] text-[#B5B5B5]">pts</span>
+              <span className="text-[0.75rem] text-[#AEB4BD]">pts</span>
             </div>
           </div>
           <div className="flex items-center gap-3 w-full">
-            <div className="h-2 flex-1 bg-[#26282C] rounded-full overflow-hidden">
+            <div className="h-2 flex-1 bg-white/[0.12] rounded-full overflow-hidden">
               <div
                 className="h-full bg-[#C87533] rounded-full"
                 style={{ width: `${stats.progressPct}%` }}
               />
             </div>
-            <span className="text-[0.75rem] text-[#B5B5B5] tabular-nums shrink-0">
+            <span className="text-[0.75rem] text-[#AEB4BD] tabular-nums shrink-0">
               {stats.workoutCount === 0 ? 'No data' : `${stats.progressPct}%`}
             </span>
           </div>
         </button>
 
-        <div className="grid grid-cols-2 divide-x divide-[#26282C]">
+        <div className="relative z-10 grid grid-cols-2 divide-x divide-white/[0.12]">
           <div className="p-4 flex flex-col gap-1">
             <div className="flex items-center justify-between">
-              <span className="text-[0.75rem] font-medium text-[#B5B5B5]">Streak</span>
-              <Zap size={13} className="text-[#C87533]" />
+              <span className="text-[0.75rem] font-medium text-[#AEB4BD]">Streak</span>
+              <Zap size={13} className="text-[#E8964F]" />
             </div>
             <div className="flex items-baseline gap-1.5 tabular-nums">
               <span className="text-[1.375rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-none">
                 {stats.streak}
               </span>
-              <span className="text-[0.75rem] text-[#B5B5B5]">
+              <span className="text-[0.75rem] text-[#AEB4BD]">
                 {stats.workoutCount === 0 ? 'No data' : 'days'}
               </span>
             </div>
@@ -310,14 +314,14 @@ export const HallOfFame: React.FC = () => {
 
           <div className="p-4 flex flex-col gap-1">
             <div className="flex items-center justify-between">
-              <span className="text-[0.75rem] font-medium text-[#B5B5B5]">Total volume</span>
-              <TrendingUp size={13} className="text-[#B5B5B5]" />
+              <span className="text-[0.75rem] font-medium text-[#AEB4BD]">Total volume</span>
+              <TrendingUp size={13} className="text-[#AEB4BD]" />
             </div>
             <div className="flex items-baseline gap-1.5 tabular-nums">
               <span className="text-[1.375rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-none">
                 {stats.workoutCount === 0 ? '0' : (stats.totalVolume / 1000).toFixed(1)}
               </span>
-              <span className="text-[0.75rem] text-[#B5B5B5]">
+              <span className="text-[0.75rem] text-[#AEB4BD]">
                 {stats.workoutCount === 0 ? 'No data' : 'tons'}
               </span>
             </div>
@@ -326,7 +330,7 @@ export const HallOfFame: React.FC = () => {
       </Reveal>
 
       {latestPumpImage && (
-        <Reveal index={1} className="rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden relative aspect-[16/9]">
+        <Reveal index={1} className={cn(UI_TOKENS.card, 'overflow-hidden relative aspect-[16/9]')}>
           <img
             src={latestPumpImage}
             alt="Latest check-in"
@@ -341,21 +345,21 @@ export const HallOfFame: React.FC = () => {
         </Reveal>
       )}
 
-      <Reveal index={2} className="rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
+      <Reveal index={2} className={cn(UI_TOKENS.card, 'overflow-hidden')}>
         <div className="px-4 pt-4 pb-2 flex items-center justify-between">
           <span className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Bench press history</span>
-          <span className="text-[0.75rem] text-[#B5B5B5]">Last 6 sessions</span>
+          <span className="text-[0.75rem] text-[#AEB4BD]">Last 6 sessions</span>
         </div>
-        <div className="border-t border-[#26282C]">
+        <div className="border-t border-white/[0.12]">
           {evolutionData.length === 0 ? (
-            <div className="px-4 py-3 text-[0.8125rem] text-[#B5B5B5]">
+            <div className="px-4 py-3 text-[0.8125rem] text-[#AEB4BD]">
               Log Bench Press sessions to view progression.
             </div>
           ) : (
-            <div className="divide-y divide-[#26282C]">
+            <div className="divide-y divide-white/[0.12]">
               {evolutionData.map((d, i) => (
                 <div key={i} className="min-h-[56px] max-h-[64px] px-4 py-2 flex items-center justify-between">
-                  <span className="text-[0.8125rem] text-[#B5B5B5]">{d.date}</span>
+                  <span className="text-[0.8125rem] text-[#AEB4BD]">{d.date}</span>
                   <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] tabular-nums">{d.weight} kg</span>
                 </div>
               ))}
@@ -364,12 +368,12 @@ export const HallOfFame: React.FC = () => {
         </div>
       </Reveal>
 
-      <Reveal index={3} className="rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
+      <Reveal index={3} className={cn(UI_TOKENS.card, 'overflow-hidden')}>
         <div className="px-4 pt-4 pb-2 flex items-center justify-between">
           <span className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Strength benchmarks</span>
-          <ShieldCheck size={16} className="text-[#B5B5B5]" />
+          <ShieldCheck size={16} className="text-[#AEB4BD]" />
         </div>
-        <div className="divide-y divide-[#26282C] border-t border-[#26282C]">
+        <div className="divide-y divide-white/[0.12] border-t border-white/[0.12]">
           {[
             { id: 'bench-press', label: 'Bench Press', pb: pbs['bench-press']?.weight || 0, targets: [1.0, 1.25, 1.5] },
             { id: 'squat', label: 'Squat', pb: pbs['squat']?.weight || 0, targets: [1.25, 1.5, 1.75] },
@@ -389,15 +393,15 @@ export const HallOfFame: React.FC = () => {
                   setActiveSource(findBestPBSource(allWorkouts, std.id, std.label));
                 }}
                 aria-label={`View source for ${std.label} PB`}
-                className="w-full p-4 text-left hover:bg-[#0E0F10]/40 transition-colors"
+                className="w-full p-4 text-left hover:bg-white/[0.05] transition-colors cursor-pointer"
               >
                 <div className="flex justify-between items-center mb-2">
                   <div>
                     <h5 className="text-[0.9375rem] font-semibold text-[#F2F2F0] leading-tight inline-flex items-center gap-1.5">
                       {std.label}
-                      <Info size={13} className="text-[#B5B5B5] shrink-0" aria-hidden="true" />
+                      <Info size={13} className="text-[#AEB4BD] shrink-0" aria-hidden="true" />
                     </h5>
-                    <span className="text-[0.75rem] text-[#B5B5B5] block">
+                    <span className="text-[0.75rem] text-[#AEB4BD] block">
                       {reachedTop
                         ? 'Top benchmark reached'
                         : !hasBW
@@ -409,17 +413,17 @@ export const HallOfFame: React.FC = () => {
                     <span
                       className={cn(
                         'text-[0.9375rem] font-semibold leading-tight',
-                        reachedTop ? 'text-[#C87533]' : 'text-[#F2F2F0]'
+                        reachedTop ? 'text-[#E8964F]' : 'text-[#F2F2F0]'
                       )}
                     >
                       {std.pb > 0 ? `${std.pb.toFixed(0)} kg` : 'No PB'}
                     </span>
-                    <span className="text-[0.75rem] text-[#B5B5B5]">
+                    <span className="text-[0.75rem] text-[#AEB4BD]">
                       {currentRatio !== null ? `${currentRatio.toFixed(2)}× BW` : '—'}
                     </span>
                   </div>
                 </div>
-                <div className="h-1.5 w-full bg-[#26282C] rounded-full overflow-hidden">
+                <div className="h-1.5 w-full bg-white/[0.12] rounded-full overflow-hidden">
                   <div
                     className="h-full bg-[#C87533] rounded-full"
                     style={{ width: `${Math.min(100, progress)}%` }}
@@ -431,10 +435,10 @@ export const HallOfFame: React.FC = () => {
                       <div
                         className={cn(
                           'w-2 h-2 rounded-[2px]',
-                          currentRatio !== null && currentRatio >= t ? 'bg-[#C87533]' : 'bg-[#26282C]'
+                          currentRatio !== null && currentRatio >= t ? 'bg-[#C87533]' : 'bg-white/[0.18]'
                         )}
                       />
-                      <span className="text-[0.75rem] text-[#B5B5B5] tabular-nums">{t}×</span>
+                      <span className="text-[0.75rem] text-[#AEB4BD] tabular-nums">{t}×</span>
                     </div>
                   ))}
                 </div>
@@ -444,18 +448,18 @@ export const HallOfFame: React.FC = () => {
         </div>
       </Reveal>
 
-      <Reveal index={4} className="rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
+      <Reveal index={4} className={cn(UI_TOKENS.card, 'overflow-hidden')}>
         <div className="px-4 pt-4 pb-2 flex items-center justify-between">
           <span className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Personal bests</span>
-          <Trophy size={16} className="text-[#B5B5B5]" />
+          <Trophy size={16} className="text-[#AEB4BD]" />
         </div>
-        <div className="border-t border-[#26282C]">
+        <div className="border-t border-white/[0.12]">
           {Object.keys(pbs).length === 0 ? (
-            <div className="px-4 py-3 text-[0.8125rem] text-[#B5B5B5]">
+            <div className="px-4 py-3 text-[0.8125rem] text-[#AEB4BD]">
               Complete workouts to record personal bests.
             </div>
           ) : (
-            <div className="grid grid-cols-2 divide-x divide-y divide-[#26282C]">
+            <div className="grid grid-cols-2 divide-x divide-y divide-white/[0.12]">
               {Object.entries(pbs)
                 .slice(0, 4)
                 .map(([exId, pb]) => {
@@ -470,17 +474,17 @@ export const HallOfFame: React.FC = () => {
                         setActiveSource(findBestPBSource(allWorkouts, exId, exercise.name));
                       }}
                       aria-label={`View source for ${exercise.name} personal best`}
-                      className="p-4 flex flex-col gap-1 text-left hover:bg-[#0E0F10]/40 transition-colors"
+                      className="p-4 flex flex-col gap-1 text-left hover:bg-white/[0.05] transition-colors cursor-pointer"
                     >
                       <div className="flex justify-between items-start gap-1 w-full">
-                        <span className="text-[0.75rem] font-medium text-[#B5B5B5] leading-tight break-words">{exercise.name}</span>
-                        <Award size={13} className="text-[#C87533] shrink-0 mt-0.5" aria-hidden="true" />
+                        <span className="text-[0.75rem] font-medium text-[#AEB4BD] leading-tight break-words">{exercise.name}</span>
+                        <Award size={13} className="text-[#E8964F] shrink-0 mt-0.5" aria-hidden="true" />
                       </div>
                       <div className="flex items-baseline gap-1 tabular-nums">
                         <span className="text-[1.0625rem] font-semibold text-[#F2F2F0]">{pb.weight}</span>
-                        <span className="text-[0.75rem] text-[#B5B5B5]">kg</span>
+                        <span className="text-[0.75rem] text-[#AEB4BD]">kg</span>
                       </div>
-                      <div className="text-[0.75rem] text-[#B5B5B5] tabular-nums">{pb.reps} reps · Tap for source</div>
+                      <div className="text-[0.75rem] text-[#AEB4BD] tabular-nums">{pb.reps} reps · Tap for source</div>
                     </button>
                   );
                 })}
@@ -489,20 +493,20 @@ export const HallOfFame: React.FC = () => {
         </div>
       </Reveal>
 
-      <Reveal index={5} className="rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
+      <Reveal index={5} className={cn(UI_TOKENS.card, 'overflow-hidden')}>
         <div className="px-4 pt-4 pb-2 flex items-center justify-between">
           <span className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Milestones</span>
-          <Star size={16} className="text-[#B5B5B5]" />
+          <Star size={16} className="text-[#AEB4BD]" />
         </div>
-        <div className="divide-y divide-[#26282C] border-t border-[#26282C]">
+        <div className="divide-y divide-white/[0.12] border-t border-white/[0.12]">
           {milestones.map((m) => (
             <div key={m.id} className="p-4 flex items-center gap-3">
               <div
                 className={cn(
                   'w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0',
                   m.achieved
-                    ? 'bg-[#C87533] text-[#0E0F10]'
-                    : 'bg-[#0E0F10] border border-[#26282C] text-[#B5B5B5]'
+                    ? 'glass-primary-cta'
+                    : 'bg-white/[0.06] border border-white/[0.14] text-[#AEB4BD]'
                 )}
               >
                 {m.icon}
@@ -510,12 +514,12 @@ export const HallOfFame: React.FC = () => {
               <div className="flex-1 min-w-0 space-y-1.5">
                 <div className="flex justify-between items-center gap-2">
                   <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] leading-tight break-words">{m.title}</span>
-                  <span className="text-[0.75rem] font-medium text-[#B5B5B5] tabular-nums shrink-0">
+                  <span className="text-[0.75rem] font-medium text-[#AEB4BD] tabular-nums shrink-0">
                     {Math.round(m.progress)}%
                   </span>
                 </div>
-                <p className="text-[0.75rem] text-[#B5B5B5] leading-snug break-words">{m.description}</p>
-                <div className="h-1.5 w-full bg-[#26282C] rounded-full overflow-hidden">
+                <p className="text-[0.75rem] text-[#AEB4BD] leading-snug break-words">{m.description}</p>
+                <div className="h-1.5 w-full bg-white/[0.12] rounded-full overflow-hidden">
                   <div
                     className="h-full bg-[#C87533] rounded-full"
                     style={{ width: `${m.progress}%` }}

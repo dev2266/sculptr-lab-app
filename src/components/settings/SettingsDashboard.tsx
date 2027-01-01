@@ -66,13 +66,13 @@ const SwitchIndicator: React.FC<{ enabled: boolean }> = ({ enabled }) => (
     <span
       className={cn(
         'w-11 h-6 rounded-full transition-colors relative border inline-block',
-        enabled ? 'bg-[#C87533] border-[#C87533]' : 'bg-[#0E0F10] border-[#26282C]'
+        enabled ? 'bg-[#C87533] border-[#E8964F]' : 'bg-white/[0.08] border-white/[0.18]'
       )}
     >
       <span
         className={cn(
           'w-5 h-5 rounded-full absolute top-0.5 transition-all block',
-          enabled ? 'left-[21px] bg-[#0E0F10]' : 'left-0.5 bg-[#9A9DA3]'
+          enabled ? 'left-[21px] bg-[#0E0F10]' : 'left-0.5 bg-[#AEB4BD]'
         )}
       />
     </span>
@@ -94,12 +94,12 @@ const SettingsRow: React.FC<SettingsRowProps> = ({
     role={switchChecked !== undefined ? 'switch' : undefined}
     aria-checked={switchChecked !== undefined ? switchChecked : undefined}
     onClick={onClick}
-    className="w-full flex items-center px-4 py-3 min-h-[72px] hover:bg-[#26282C]/40 transition-colors text-left"
+    className="w-full flex items-center px-4 py-3 min-h-[72px] hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
   >
     <div
       className={cn(
-        'w-9 h-9 rounded-[12px] mr-3 flex items-center justify-center bg-[#0E0F10] border shrink-0',
-        danger ? 'border-[#C87533]/50 text-[#C87533]' : 'border-[#26282C] text-[#C87533]'
+        'w-9 h-9 rounded-[12px] mr-3 flex items-center justify-center bg-white/[0.06] border shrink-0 text-[#E8964F]',
+        danger ? 'border-[#E8964F]/45' : 'border-white/[0.14]'
       )}
     >
       <Icon size={20} />
@@ -108,23 +108,23 @@ const SettingsRow: React.FC<SettingsRowProps> = ({
       <div
         className={cn(
           'text-[0.9375rem] font-medium leading-tight truncate',
-          danger ? 'text-[#C87533]' : 'text-[#F2F2F0]'
+          danger ? 'text-[#E8964F]' : 'text-[#F2F2F0]'
         )}
       >
         {title}
       </div>
       {description && (
-        <div className="text-[0.8125rem] text-[#B5B5B5] leading-snug mt-0.5 line-clamp-2 whitespace-normal">
+        <div className="text-[0.8125rem] text-[#AEB4BD] leading-snug mt-0.5 line-clamp-2 whitespace-normal">
           {description}
         </div>
       )}
     </div>
     <div className="flex items-center gap-2 shrink-0">
-      {value && <span className="text-[0.8125rem] font-semibold text-[#C87533] tabular-nums">{value}</span>}
+      {value && <span className="text-[0.8125rem] font-semibold text-[#E8964F] tabular-nums">{value}</span>}
       {switchChecked !== undefined ? (
         <SwitchIndicator enabled={switchChecked} />
       ) : (
-        rightElement || <ChevronRight size={18} className={danger ? 'text-[#C87533]' : 'text-[#B5B5B5]'} />
+        rightElement || <ChevronRight size={18} className={danger ? 'text-[#E8964F]' : 'text-[#AEB4BD]'} />
       )}
     </div>
   </button>
@@ -279,7 +279,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#0E0F10] no-scrollbar">
+    <div className="flex-1 overflow-y-auto no-scrollbar">
       <div className="px-4 md:px-6 pt-3 pb-6 max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border w-full mx-auto space-y-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start lg:space-y-0">
       <FirstSaveExportReminder
         onExportClick={handleExport}
@@ -294,33 +294,33 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
       <div className="space-y-4 min-w-0">
       {/* Account */}
       <Reveal as="section" index={0} className="space-y-1.5">
-        <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#B5B5B5]">Account</div>
-        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
+        <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Account</div>
+        <div className={cn(UI_TOKENS.card, 'overflow-hidden')}>
           {isGuest ? (
             <button
               type="button"
               onClick={signIn}
-              className="w-full flex items-center px-4 py-2 min-h-[56px] max-h-[64px] hover:bg-[#26282C]/40 transition-colors text-left"
+              className="w-full flex items-center px-4 py-2 min-h-[56px] max-h-[64px] hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
             >
-              <div className="w-10 h-10 rounded-full bg-[#0E0F10] border border-[#26282C] flex items-center justify-center mr-3 shrink-0">
-                <User size={18} className="text-[#B5B5B5]" />
+              <div className="w-10 h-10 rounded-full bg-white/[0.06] border border-white/[0.14] flex items-center justify-center mr-3 shrink-0">
+                <User size={18} className="text-[#AEB4BD]" />
               </div>
               <div className="flex-1 min-w-0 pr-2">
                 <div className="text-[0.9375rem] font-semibold text-[#F2F2F0] leading-tight truncate">Guest mode</div>
-                <div className="text-[0.8125rem] font-medium text-[#C87533] mt-0.5 flex items-center gap-1 leading-tight truncate">
+                <div className="text-[0.8125rem] font-medium text-[#E8964F] mt-0.5 flex items-center gap-1 leading-tight truncate">
                   <LogIn size={13} className="shrink-0" />
                   <span className="truncate">Sign in with Google</span>
                 </div>
               </div>
-              <ChevronRight size={16} className="text-[#B5B5B5] shrink-0" />
+              <ChevronRight size={16} className="text-[#AEB4BD] shrink-0" />
             </button>
           ) : (
             <button
               type="button"
               onClick={() => onNavigate('profile')}
-              className="w-full flex items-center px-4 py-2 min-h-[56px] max-h-[64px] hover:bg-[#26282C]/40 transition-colors text-left"
+              className="w-full flex items-center px-4 py-2 min-h-[56px] max-h-[64px] hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
             >
-              <div className="w-10 h-10 rounded-full bg-[#0E0F10] border border-[#26282C] flex items-center justify-center mr-3 overflow-hidden shrink-0">
+              <div className="w-10 h-10 rounded-full bg-white/[0.06] border border-white/[0.14] flex items-center justify-center mr-3 overflow-hidden shrink-0">
                 {user?.photoURL ? (
                   <img
                     src={user.photoURL}
@@ -331,7 +331,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <span className="text-[1.0625rem] font-semibold text-[#C87533]">
+                  <span className="text-[1.0625rem] font-semibold text-[#E8964F]">
                     {user?.displayName?.[0] || 'U'}
                   </span>
                 )}
@@ -340,11 +340,11 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
                 <div className="text-[0.9375rem] font-semibold text-[#F2F2F0] leading-tight truncate">
                   {user?.displayName || 'User'}
                 </div>
-                <div className="text-[0.8125rem] text-[#B5B5B5] truncate leading-tight mt-0.5">
+                <div className="text-[0.8125rem] text-[#AEB4BD] truncate leading-tight mt-0.5">
                   {user?.email || 'Signed in'}
                 </div>
               </div>
-              <ChevronRight size={16} className="text-[#B5B5B5] shrink-0" />
+              <ChevronRight size={16} className="text-[#AEB4BD] shrink-0" />
             </button>
           )}
         </div>
@@ -352,8 +352,8 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
 
       {/* Training Preferences */}
       <Reveal as="section" index={1} className="space-y-1.5">
-        <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#B5B5B5]">Training preferences</div>
-        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+        <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Training preferences</div>
+        <div className={cn(UI_TOKENS.card, 'divide-y divide-white/[0.12] overflow-hidden')}>
           <SettingsRow
             icon={Smartphone}
             title="Quick-log suggestions"
@@ -422,10 +422,10 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
           className="text-[16px] hidden"
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#B5B5B5]">Data &amp; storage</div>
+          <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Data &amp; storage</div>
           <LastExportedBadge />
         </div>
-        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+        <div className={cn(UI_TOKENS.card, 'divide-y divide-white/[0.12] overflow-hidden')}>
           <SettingsRow
             icon={Database}
             title="Export all data (JSON)"
@@ -461,7 +461,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
           <div
             role="status"
             aria-live="polite"
-            className="rounded-[16px] bg-[#17181A] border border-[#C87533]/50 p-3 space-y-2"
+            className={cn(UI_TOKENS.card, 'border-[#E8964F]/50 p-3 space-y-2')}
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
@@ -469,14 +469,14 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
                   {lastBackupReport.action === 'export' ? 'Export complete' : 'Import complete'}
                 </div>
                 {lastBackupReport.fileName && (
-                  <div className="text-[0.75rem] text-[#B5B5B5] break-words">{lastBackupReport.fileName}</div>
+                  <div className="text-[0.75rem] text-[#AEB4BD] break-words">{lastBackupReport.fileName}</div>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => setLastBackupReport(null)}
                 aria-label="Dismiss backup summary"
-                className="w-[44px] h-[44px] -my-2 -mr-2 flex items-center justify-center text-[#B5B5B5] hover:text-[#F2F2F0] shrink-0"
+                className="w-[44px] h-[44px] -my-2 -mr-2 flex items-center justify-center text-[#AEB4BD] hover:text-[#F2F2F0] shrink-0 cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -484,7 +484,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
             <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[0.75rem]">
               {BACKUP_STORE_NAMES.map((store) => (
                 <div key={store} className="flex items-center justify-between gap-1 min-w-0">
-                  <span className="text-[#B5B5B5] truncate">{BACKUP_STORE_LABELS[store]}</span>
+                  <span className="text-[#AEB4BD] truncate">{BACKUP_STORE_LABELS[store]}</span>
                   <span className="text-[#F2F2F0] font-semibold tabular-nums shrink-0">
                     {lastBackupReport.counts[store]}
                   </span>
@@ -497,17 +497,17 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
 
       {/* Integrations */}
       <Reveal as="section" index={3} className="space-y-1.5">
-        <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#B5B5B5]">Integrations</div>
-        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
+        <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Integrations</div>
+        <div className={cn(UI_TOKENS.card, 'overflow-hidden')}>
           <div className="w-full flex items-center px-4 py-2 min-h-[60px] text-left gap-3">
-            <div className="w-9 h-9 rounded-[12px] flex items-center justify-center bg-[#0E0F10] border border-[#26282C] text-[#C87533] shrink-0">
+            <div className="w-9 h-9 rounded-[12px] flex items-center justify-center bg-white/[0.06] border border-white/[0.14] text-[#E8964F] shrink-0">
               <Activity size={20} />
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-[0.9375rem] font-medium text-[#F2F2F0] leading-tight truncate">
                 Health Connect
               </div>
-              <div className="text-[0.8125rem] text-[#B5B5B5] leading-snug mt-0.5 truncate">
+              <div className="text-[0.8125rem] text-[#AEB4BD] leading-snug mt-0.5 truncate">
                 Not connected
               </div>
             </div>
@@ -517,7 +517,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
                 haptics.light();
                 setShowHealthConnectDialog(true);
               }}
-              className="min-h-[44px] px-3.5 rounded-[12px] bg-[#0E0F10] border border-[#C87533] text-[#C87533] text-[0.9375rem] font-semibold shrink-0"
+              className={cn(UI_TOKENS.secondaryBtnNested, 'px-3.5 text-[#E8964F] border-[#E8964F]/50 shrink-0')}
             >
               Connect
             </button>
@@ -527,8 +527,8 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
 
       {/* App & Help */}
       <Reveal as="section" index={4} className="space-y-1.5">
-        <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#B5B5B5]">Appearance, legal &amp; support</div>
-        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+        <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Appearance, legal &amp; support</div>
+        <div className={cn(UI_TOKENS.card, 'divide-y divide-white/[0.12] overflow-hidden')}>
           <SettingsRow
             icon={Shield}
             title="Appearance"
@@ -563,7 +563,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
             }}
           />
           <div className="w-full flex items-center px-4 py-2 min-h-[56px]">
-            <div className="w-9 h-9 rounded-[12px] mr-3 flex items-center justify-center bg-[#0E0F10] border border-[#26282C] text-[#C87533] shrink-0">
+            <div className="w-9 h-9 rounded-[12px] mr-3 flex items-center justify-center bg-white/[0.06] border border-white/[0.14] text-[#E8964F] shrink-0">
               <Info size={20} />
             </div>
             <div className="flex-1 min-w-0 pr-2">
@@ -571,7 +571,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
                 App version
               </div>
             </div>
-            <span className="text-[0.8125rem] font-semibold text-[#B5B5B5] tabular-nums shrink-0">
+            <span className="text-[0.8125rem] font-semibold text-[#AEB4BD] tabular-nums shrink-0">
               {APP_VERSION}
             </span>
           </div>
@@ -585,7 +585,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
           <button
             type="button"
             onClick={logout}
-            className="w-full h-[48px] rounded-[12px] bg-[#17181A] border border-[#26282C] flex items-center justify-center gap-2 text-[#C87533] transition-colors font-semibold text-[0.9375rem]"
+            className={cn(UI_TOKENS.secondaryBtn, 'w-full text-[#E8964F] font-semibold')}
           >
             <LogOut size={16} />
             Sign out
@@ -595,18 +595,18 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
 
       {showTempoSheet && (
         <div className="fixed inset-0 z-[650] bg-black/75 flex items-end sm:items-center justify-center sm:p-4 animate-backdrop-fade">
-          <div className="w-full max-w-md rounded-t-[16px] sm:rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 pt-2 pb-[max(env(safe-area-inset-bottom),16px)] space-y-3 animate-sheet-slide-up">
+          <div className={cn(UI_TOKENS.sheet, 'w-full max-w-md p-4 pt-2 pb-[max(env(safe-area-inset-bottom),16px)] space-y-3 animate-sheet-slide-up')}>
             <div className={UI_TOKENS.sheetHandle} />
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h3 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">Tempo guide</h3>
-                <p className="text-[0.8125rem] text-[#B5B5B5]">Choose your rep pacing speed</p>
+                <p className="text-[0.8125rem] text-[#AEB4BD]">Choose your rep pacing speed</p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowTempoSheet(false)}
                 aria-label="Close tempo selector"
-                className={UI_TOKENS.iconCircle}
+                className={UI_TOKENS.iconCircleNested}
               >
                 <X size={16} />
               </button>
@@ -621,17 +621,15 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
                     type="button"
                     onClick={() => selectTempo(opt.level)}
                     className={cn(
-                      'w-full min-h-[56px] max-h-[64px] px-4 py-2 rounded-[12px] border flex items-center justify-between gap-3 text-left transition-colors',
-                      selected
-                        ? 'bg-[#0E0F10] border-[#C87533]'
-                        : 'bg-[#0E0F10] border-[#26282C] hover:border-[#9A9DA3]'
+                      'w-full min-h-[56px] max-h-[64px] px-4 py-2 rounded-[16px] flex items-center justify-between gap-3 text-left transition-colors glass-lite glass-press cursor-pointer',
+                      selected && 'border-[#E8964F]'
                     )}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="text-[0.9375rem] font-semibold text-[#F2F2F0] leading-tight">{opt.label}</div>
-                      <div className="text-[0.8125rem] text-[#B5B5B5] leading-snug mt-0.5 line-clamp-2 whitespace-normal break-words">{opt.detail}</div>
+                      <div className="text-[0.8125rem] text-[#AEB4BD] leading-snug mt-0.5 line-clamp-2 whitespace-normal break-words">{opt.detail}</div>
                     </div>
-                    {selected && <Check size={18} className="text-[#C87533] shrink-0" />}
+                    {selected && <Check size={18} className="text-[#E8964F] shrink-0" />}
                   </button>
                 );
               })}
@@ -642,24 +640,24 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
 
       {showHelpSheet && (
         <div className="fixed inset-0 z-[650] bg-black/75 flex items-end sm:items-center justify-center sm:p-4 animate-backdrop-fade">
-          <div className="w-full max-w-md rounded-t-[16px] sm:rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 pt-2 pb-[max(env(safe-area-inset-bottom),16px)] space-y-3 max-h-[80vh] overflow-y-auto no-scrollbar animate-sheet-slide-up">
+          <div className={cn(UI_TOKENS.sheet, 'w-full max-w-md p-4 pt-2 pb-[max(env(safe-area-inset-bottom),16px)] space-y-3 max-h-[80vh] overflow-y-auto no-scrollbar animate-sheet-slide-up')}>
             <div className={UI_TOKENS.sheetHandle} />
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <BookOpen size={18} className="text-[#C87533]" />
+                <BookOpen size={18} className="text-[#E8964F]" />
                 <h3 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">Training guide</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowHelpSheet(false)}
                 aria-label="Close training guide"
-                className={UI_TOKENS.iconCircle}
+                className={UI_TOKENS.iconCircleNested}
               >
                 <X size={16} />
               </button>
             </div>
 
-            <div className="divide-y divide-[#26282C] border-t border-[#26282C] text-[0.8125rem] text-[#B5B5B5]">
+            <div className="divide-y divide-white/[0.12] border-t border-white/[0.12] text-[0.8125rem] text-[#AEB4BD]">
               <div className="py-3 space-y-1">
                 <div className="text-[0.9375rem] font-semibold text-[#F2F2F0]">Splits &amp; free sessions</div>
                 <p>Switch between plans and days in Train. On rest days, tap Start free session to add any exercise.</p>
@@ -681,7 +679,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
             <button
               type="button"
               onClick={() => setShowHelpSheet(false)}
-              className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] font-semibold text-[0.9375rem]"
+              className={cn(UI_TOKENS.primaryBtn, 'w-full')}
             >
               Got it
             </button>
@@ -696,22 +694,22 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
           aria-modal="true"
           aria-labelledby="import-confirm-title"
         >
-          <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto no-scrollbar rounded-t-[16px] sm:rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 pt-2 pb-[max(env(safe-area-inset-bottom),16px)] space-y-3 animate-sheet-slide-up">
+          <div className={cn(UI_TOKENS.sheet, 'w-full max-w-md max-h-[85dvh] overflow-y-auto no-scrollbar p-4 pt-2 pb-[max(env(safe-area-inset-bottom),16px)] space-y-3 animate-sheet-slide-up')}>
             <div className={UI_TOKENS.sheetHandle} />
             <div className="space-y-1.5">
               <h3 id="import-confirm-title" className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">
                 Import backup?
               </h3>
-              <p className="text-[0.8125rem] text-[#B5B5B5] break-words">
+              <p className="text-[0.8125rem] text-[#AEB4BD] break-words">
                 File: <span className="text-[#F2F2F0]">{pendingImport.fileName}</span>
               </p>
-              <p className="text-[0.8125rem] text-[#B5B5B5] leading-relaxed">
+              <p className="text-[0.8125rem] text-[#AEB4BD] leading-relaxed">
                 Records are upserted by stable ID so re-importing the same file will not double counts.
               </p>
-              <div className="rounded-[12px] bg-[#0E0F10] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+              <div className="rounded-[16px] glass-dense divide-y divide-white/[0.12] overflow-hidden">
                 {BACKUP_STORE_NAMES.map((store) => (
                   <div key={store} className="px-3 py-1.5 flex items-center justify-between gap-2 text-[0.75rem]">
-                    <span className="text-[#B5B5B5] truncate">{BACKUP_STORE_LABELS[store]}</span>
+                    <span className="text-[#AEB4BD] truncate">{BACKUP_STORE_LABELS[store]}</span>
                     <span className="text-[#F2F2F0] font-semibold tabular-nums shrink-0">
                       {pendingImport.counts[store]}
                     </span>
@@ -723,14 +721,14 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
               <button
                 type="button"
                 onClick={confirmImport}
-                className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] font-semibold text-[0.9375rem]"
+                className={cn(UI_TOKENS.primaryBtn, 'w-full')}
               >
                 Restore backup
               </button>
               <button
                 type="button"
                 onClick={() => setPendingImport(null)}
-                className="w-full h-[48px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[#F2F2F0] font-medium text-[0.9375rem]"
+                className={cn(UI_TOKENS.secondaryBtnNested, 'w-full')}
               >
                 Cancel
               </button>
@@ -746,22 +744,22 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
           aria-modal="true"
           aria-labelledby="delete-local-data-title"
         >
-          <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto no-scrollbar rounded-t-[16px] sm:rounded-[16px] bg-[#17181A] border border-[#C87533] p-4 pt-2 pb-[max(env(safe-area-inset-bottom),16px)] space-y-3 animate-sheet-slide-up">
+          <div className={cn(UI_TOKENS.sheet, 'w-full max-w-md max-h-[85dvh] overflow-y-auto no-scrollbar border-[#E8964F]/60 p-4 pt-2 pb-[max(env(safe-area-inset-bottom),16px)] space-y-3 animate-sheet-slide-up')}>
             <div className={UI_TOKENS.sheetHandle} />
             <div className="flex items-start justify-between gap-2">
-              <h3 id="delete-local-data-title" className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#C87533]">
+              <h3 id="delete-local-data-title" className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#E8964F]">
                 Delete all local data?
               </h3>
               <button
                 type="button"
                 onClick={closeDeleteDialog}
                 aria-label="Close delete confirmation"
-                className={UI_TOKENS.iconCircle}
+                className={UI_TOKENS.iconCircleNested}
               >
                 <X size={16} />
               </button>
             </div>
-            <div className="space-y-2 text-[0.8125rem] text-[#B5B5B5] leading-relaxed">
+            <div className="space-y-2 text-[0.8125rem] text-[#AEB4BD] leading-relaxed">
               <p>
                 This permanently erases all 11 local data stores (workouts, nutrition, recovery,
                 body measurements, check-in photos, custom images, custom foods, custom exercises,
@@ -775,7 +773,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
               </p>
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="settings-delete-confirm-input" className="text-[0.75rem] text-[#B5B5B5] block">
+              <label htmlFor="settings-delete-confirm-input" className="text-[0.75rem] text-[#AEB4BD] block">
                 Type <span className="text-[#F2F2F0] font-semibold">{DELETE_CONFIRM_TEXT}</span> to enable deletion
               </label>
               <input
@@ -787,7 +785,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
                 autoCapitalize="characters"
                 spellCheck={false}
                 placeholder={DELETE_CONFIRM_TEXT}
-                className="w-full h-[48px] px-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.9375rem] text-[#F2F2F0]"
+                className={cn(UI_TOKENS.inputOpaque, 'w-full')}
               />
             </div>
             <div className="space-y-3">
@@ -795,14 +793,14 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
                 type="button"
                 onClick={confirmDeleteAll}
                 disabled={!isDeleteConfirmationValid(deleteConfirmText)}
-                className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] font-semibold text-[0.9375rem] disabled:opacity-40 disabled:cursor-not-allowed"
+                className={cn(UI_TOKENS.primaryBtn, 'w-full disabled:cursor-not-allowed')}
               >
                 Delete everything
               </button>
               <button
                 type="button"
                 onClick={closeDeleteDialog}
-                className="w-full h-[48px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[#F2F2F0] font-medium text-[0.9375rem]"
+                className={cn(UI_TOKENS.secondaryBtnNested, 'w-full')}
               >
                 Cancel
               </button>

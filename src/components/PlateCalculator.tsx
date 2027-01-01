@@ -23,9 +23,9 @@ export const PlateCalculator: React.FC<PlateCalculatorProps> = ({
   );
 
   return (
-    <div className="p-2.5 rounded-[12px] bg-[#0E0F10] border border-[#26282C] space-y-2">
+    <div className="p-3 rounded-[16px] glass-strong space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2 text-[0.75rem]">
-        <span className="font-medium text-[#B5B5B5]">
+        <span className="font-medium text-[#AEB4BD]">
           Plates per side ({result.barWeight} kg bar{result.collarWeight > 0 ? ` + ${result.collarWeight} kg collars` : ''})
         </span>
         <span className="font-semibold text-[#F2F2F0] tabular-nums">
@@ -43,10 +43,10 @@ export const PlateCalculator: React.FC<PlateCalculatorProps> = ({
               aria-pressed={active}
               onClick={() => setSelectedBarWeight(opt)}
               className={cn(
-                'min-h-[32px] px-2.5 rounded-full text-[0.75rem] font-medium tabular-nums border transition-colors',
+                'min-h-[32px] px-2.5 rounded-full text-[0.75rem] font-medium tabular-nums glass-press cursor-pointer',
                 active
-                  ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10] font-semibold'
-                  : 'bg-[#17181A] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
+                  ? 'glass-primary-cta rounded-full font-semibold'
+                  : 'glass-chip text-[#AEB4BD] hover:text-[#F2F2F0]'
               )}
             >
               {opt} kg bar
@@ -58,10 +58,10 @@ export const PlateCalculator: React.FC<PlateCalculatorProps> = ({
           aria-pressed={includeCollars}
           onClick={() => setIncludeCollars((prev) => !prev)}
           className={cn(
-            'min-h-[32px] px-2.5 rounded-full text-[0.75rem] font-medium tabular-nums border transition-colors',
+            'min-h-[32px] px-2.5 rounded-full text-[0.75rem] font-medium tabular-nums glass-press cursor-pointer',
             includeCollars
-              ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10] font-semibold'
-              : 'bg-[#17181A] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
+              ? 'glass-primary-cta rounded-full font-semibold'
+              : 'glass-chip text-[#AEB4BD] hover:text-[#F2F2F0]'
           )}
         >
           Collars (+5 kg)
@@ -73,21 +73,21 @@ export const PlateCalculator: React.FC<PlateCalculatorProps> = ({
           {result.platesPerSide.map((p, idx) => (
             <div
               key={idx}
-              className="h-[32px] px-3 rounded-[12px] bg-[#17181A] border border-[#C87533] flex items-center gap-1 tabular-nums"
+              className="h-[32px] px-3 rounded-[12px] glass-dense border-[#C87533]/70 flex items-center gap-1 tabular-nums"
             >
               <span className="text-[0.8125rem] font-semibold text-[#F2F2F0]">{p.weight} kg</span>
-              <span className="text-[0.8125rem] font-medium text-[#C87533]">×{p.count}</span>
+              <span className="text-[0.8125rem] font-medium text-[#E8964F]">×{p.count}</span>
             </div>
           ))}
         </div>
       ) : (
-        <div className="text-[0.75rem] text-[#B5B5B5]">
+        <div className="text-[0.75rem] text-[#AEB4BD]">
           Empty bar{result.collarWeight > 0 ? ' + collars' : ''} ({result.loadedTotal} kg)
         </div>
       )}
 
       {result.warningMessage && (
-        <p role="alert" className="text-[0.75rem] text-[#C87533] leading-snug">
+        <p role="alert" className="text-[0.75rem] text-[#E8964F] leading-snug">
           {result.warningMessage}
         </p>
       )}

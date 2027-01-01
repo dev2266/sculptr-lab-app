@@ -71,24 +71,24 @@ const TabLoadingFallback = () => (
   <div
     aria-busy="true"
     aria-label="Loading view"
-    className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto px-4 md:px-6 pt-3 pb-4 flex flex-col gap-3 bg-[#0E0F10]"
+    className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto px-4 md:px-6 pt-3 pb-4 flex flex-col gap-3"
   >
     <div className="flex items-center justify-between gap-2">
-      <div className="h-3.5 w-32 rounded bg-[#17181A] border border-[#26282C] animate-pulse" />
-      <div className="h-7 w-20 rounded-full bg-[#17181A] border border-[#26282C] animate-pulse" />
+      <div className="h-3.5 w-32 rounded-full glass-lite animate-pulse" />
+      <div className="h-7 w-20 rounded-full glass-lite animate-pulse" />
     </div>
-    <div className="h-[116px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
+    <div className="h-[116px] glass-card animate-pulse" />
     <div className="grid grid-cols-2 gap-3">
-      <div className="h-[76px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
-      <div className="h-[76px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
+      <div className="h-[76px] glass-card animate-pulse" />
+      <div className="h-[76px] glass-card animate-pulse" />
     </div>
-    <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+    <div className="glass-card divide-y divide-white/[0.12] overflow-hidden">
       {[1, 2, 3].map((idx) => (
         <div key={idx} className="h-[60px] px-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[12px] bg-[#26282C] animate-pulse shrink-0" />
+          <div className="w-10 h-10 rounded-[12px] bg-white/10 animate-pulse shrink-0" />
           <div className="flex-1 space-y-1.5">
-            <div className="h-3.5 w-2/5 rounded bg-[#26282C] animate-pulse" />
-            <div className="h-3 w-3/5 rounded bg-[#26282C] animate-pulse" />
+            <div className="h-3.5 w-2/5 rounded bg-white/10 animate-pulse" />
+            <div className="h-3 w-3/5 rounded bg-white/10 animate-pulse" />
           </div>
         </div>
       ))}
@@ -339,19 +339,20 @@ const AppContent = () => {
       <div
         aria-busy="true"
         aria-label="Loading Sculptr Lab"
-        className="min-h-[100dvh] bg-[#0E0F10] flex flex-col"
+        className="min-h-[100dvh] bg-[#0E0F10] relative flex flex-col"
       >
-        <div className="h-[56px] px-4 border-b border-[#26282C] flex items-center justify-between">
-          <div className="h-4 w-28 rounded bg-[#17181A] animate-pulse" />
-          <div className="w-10 h-10 rounded-full bg-[#17181A] animate-pulse" />
+        <div aria-hidden="true" className="app-ambient-backdrop" />
+        <div className="relative z-10 h-[56px] px-4 glass rounded-none border-x-0 border-t-0 flex items-center justify-between">
+          <div className="h-4 w-28 rounded bg-white/10 animate-pulse" />
+          <div className="w-10 h-10 rounded-full glass-lite animate-pulse" />
         </div>
-        <div className="flex-1 w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto px-4 md:px-6 pt-3 pb-6 flex flex-col gap-3">
-          <div className="h-[116px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
+        <div className="relative z-10 flex-1 w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto px-4 md:px-6 pt-3 pb-6 flex flex-col gap-3">
+          <div className="h-[116px] glass-card animate-pulse" />
           <div className="grid grid-cols-2 gap-3">
-            <div className="h-[76px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
-            <div className="h-[76px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
+            <div className="h-[76px] glass-card animate-pulse" />
+            <div className="h-[76px] glass-card animate-pulse" />
           </div>
-          <div className="h-[168px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
+          <div className="h-[168px] glass-card animate-pulse" />
         </div>
       </div>
     );
@@ -365,13 +366,14 @@ const AppContent = () => {
             <div
               aria-busy="true"
               aria-label="Loading sign in"
-              className="min-h-[100dvh] bg-[#0E0F10] flex items-center justify-center p-4"
+              className="min-h-[100dvh] bg-[#0E0F10] relative flex items-center justify-center p-4"
             >
-              <div className="w-full max-w-sm rounded-[16px] bg-[#17181A] border border-[#26282C] p-6 space-y-4">
-                <div className="h-6 w-36 rounded bg-[#26282C] animate-pulse mx-auto" />
-                <div className="h-4 w-52 rounded bg-[#26282C] animate-pulse mx-auto" />
-                <div className="h-[48px] w-full rounded-[12px] bg-[#26282C] animate-pulse" />
-                <div className="h-[48px] w-full rounded-[12px] bg-[#26282C] animate-pulse" />
+              <div aria-hidden="true" className="app-ambient-backdrop" />
+              <div className="relative z-10 w-full max-w-sm glass-card p-6 space-y-4">
+                <div className="h-6 w-36 rounded bg-white/10 animate-pulse mx-auto" />
+                <div className="h-4 w-52 rounded bg-white/10 animate-pulse mx-auto" />
+                <div className="h-[48px] w-full rounded-[16px] bg-white/10 animate-pulse" />
+                <div className="h-[48px] w-full rounded-[16px] bg-white/10 animate-pulse" />
               </div>
             </div>
           }

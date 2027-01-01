@@ -234,7 +234,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
     return (
       <div
         key={workout.id}
-        className="rounded-[16px] overflow-hidden bg-[#17181A] border border-[#26282C]"
+        className={cn(UI_TOKENS.cardLite, 'overflow-hidden')}
       >
         <button
           type="button"
@@ -246,11 +246,11 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
             }
           }}
           aria-expanded={isExpanded}
-          className="w-full p-4 text-left"
+          className="w-full p-4 text-left hover:bg-white/[0.04] transition-colors cursor-pointer"
         >
           <div className="flex justify-between items-start gap-3">
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 text-[0.75rem] text-[#B5B5B5] tabular-nums">
+              <div className="flex items-center gap-1.5 text-[0.75rem] text-[#AEB4BD] tabular-nums">
                 <span>{format(new Date(workout.date || selectedDate), 'HH:mm')}</span>
                 {metrics.durationLabel && (
                   <>
@@ -268,32 +268,32 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                 <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] leading-none block">
                   {metrics.totalVolume.toLocaleString()} kg
                 </span>
-                <span className="text-[0.75rem] text-[#B5B5B5] block mt-0.5">Total volume</span>
+                <span className="text-[0.75rem] text-[#AEB4BD] block mt-0.5">Total volume</span>
               </div>
               {isExpanded ? (
-                <ChevronUp size={18} className="text-[#B5B5B5] shrink-0" />
+                <ChevronUp size={18} className="text-[#AEB4BD] shrink-0" />
               ) : (
-                <ChevronDown size={18} className="text-[#B5B5B5] shrink-0" />
+                <ChevronDown size={18} className="text-[#AEB4BD] shrink-0" />
               )}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[0.75rem] text-[#B5B5B5] tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[0.75rem] text-[#AEB4BD] tabular-nums">
             <span className="inline-flex items-center gap-1">
               <Activity size={12} className="shrink-0" />
               {metrics.exerciseCount} {metrics.exerciseCount === 1 ? 'exercise' : 'exercises'}
             </span>
             <span>{metrics.setCount} {metrics.setCount === 1 ? 'set' : 'sets'}</span>
             {metrics.rpe !== null && (
-              <span className="text-[#C87533] font-medium">RPE {metrics.rpe}</span>
+              <span className="text-[#E8964F] font-medium">RPE {metrics.rpe}</span>
             )}
           </div>
         </button>
 
         {isExpanded && (
-          <div className="p-4 border-t border-[#26282C] space-y-3">
+          <div className="p-4 border-t border-white/[0.12] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[0.75rem] font-medium text-[#B5B5B5]">Session details</span>
+              <span className="text-[0.75rem] font-medium text-[#AEB4BD]">Session details</span>
               {!isEditingThis && (
                 <div className="flex flex-wrap items-center gap-2">
                   <button
@@ -303,16 +303,16 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                       setShareWorkout(workout);
                     }}
                     aria-label="Share workout summary"
-                    className="h-[48px] px-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.9375rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1.5 whitespace-nowrap"
+                    className={cn(UI_TOKENS.secondaryBtnNested, 'px-3 text-[0.9375rem] whitespace-nowrap')}
                   >
-                    <Share2 size={16} className="text-[#C87533]" />
+                    <Share2 size={16} className="text-[#E8964F]" />
                     Share
                   </button>
                   <button
                     type="button"
                     onClick={() => startEditingWorkout(workout)}
                     aria-label="Edit notes and RPE"
-                    className="h-[48px] px-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.9375rem] font-medium text-[#C87533] inline-flex items-center gap-1.5 whitespace-nowrap"
+                    className={cn(UI_TOKENS.secondaryBtnNested, 'px-3 text-[0.9375rem] text-[#E8964F] whitespace-nowrap')}
                   >
                     <Pencil size={16} />
                     Edit notes &amp; RPE
@@ -324,7 +324,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                       setWorkoutToDelete(workout);
                     }}
                     aria-label="Delete workout"
-                    className="h-[48px] px-3 rounded-[12px] bg-[#0E0F10] border border-[#C87533]/50 text-[0.9375rem] font-medium text-[#C87533] inline-flex items-center gap-1.5 whitespace-nowrap"
+                    className={cn(UI_TOKENS.secondaryBtnNested, 'px-3 text-[0.9375rem] text-[#E8964F] border-[#E8964F]/45 whitespace-nowrap')}
                   >
                     <Trash2 size={16} />
                     Delete workout
@@ -334,15 +334,15 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
             </div>
 
             {isEditingThis && editingWorkout ? (
-              <div className="space-y-2 p-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C]">
+              <div className="space-y-2 p-3 rounded-[16px] glass-dense">
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor={`journal-workout-note-${workout.id}`}
-                    className="text-[0.75rem] font-medium text-[#B5B5B5]"
+                    className="text-[0.75rem] font-medium text-[#AEB4BD]"
                   >
                     Workout note
                   </label>
-                  <span className="text-[0.75rem] text-[#B5B5B5] tabular-nums">
+                  <span className="text-[0.75rem] text-[#AEB4BD] tabular-nums">
                     {(editingWorkout.notes || '').length}/{WORKOUT_NOTE_MAX_LENGTH}
                   </span>
                 </div>
@@ -358,19 +358,19 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                     })
                   }
                   placeholder="Add session note (sleep, energy, pacing...)"
-                  className="w-full p-3 rounded-[12px] bg-[#17181A] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.8125rem] text-[#F2F2F0] placeholder:text-[#B5B5B5] resize-none"
+                  className="w-full p-3 rounded-[16px] glass-input-opaque focus:outline-none text-[0.8125rem] text-[#F2F2F0] placeholder:text-[#AEB4BD] resize-none"
                 />
               </div>
             ) : (
               workout.notes && (
-                <div className="flex items-start gap-2 text-[0.8125rem] text-[#B5B5B5]">
-                  <StickyNote size={14} className="text-[#C87533] shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2 text-[0.8125rem] text-[#AEB4BD]">
+                  <StickyNote size={14} className="text-[#E8964F] shrink-0 mt-0.5" />
                   <p className="text-[#F2F2F0] break-words leading-relaxed">{workout.notes}</p>
                 </div>
               )
             )}
 
-            <div className="divide-y divide-[#26282C] border-t border-[#26282C]">
+            <div className="divide-y divide-white/[0.12] border-t border-white/[0.12]">
               {activeWorkout.exercises.map((ex, i) => {
                 const groupLabel = ex.supersetGroupId ? supersetLabels[ex.supersetGroupId] : undefined;
                 const validSets = filterValidLoggedSets(ex.sets);
@@ -385,18 +385,18 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                     <div className="flex justify-between items-start gap-2">
                       <div className="min-w-0 flex-1">
                         {groupLabel && (
-                          <span className="inline-block text-[0.75rem] font-semibold text-[#C87533] mb-0.5">
+                          <span className="inline-block text-[0.75rem] font-semibold text-[#E8964F] mb-0.5">
                             {groupLabel}
                           </span>
                         )}
                         <span className="text-[0.9375rem] font-medium text-[#F2F2F0] block leading-tight break-words">
                           {resolveExerciseName(ex.exerciseId, ex.exerciseName)}
                         </span>
-                        <span className="text-[0.75rem] text-[#B5B5B5] tabular-nums">
+                        <span className="text-[0.75rem] text-[#AEB4BD] tabular-nums">
                           Target: {ex.targetWeight} kg × {ex.targetReps}
                         </span>
                       </div>
-                      <span className="text-[0.75rem] font-semibold text-[#C87533] tabular-nums shrink-0">
+                      <span className="text-[0.75rem] font-semibold text-[#E8964F] tabular-nums shrink-0">
                         {validSets.length} {validSets.length === 1 ? 'set' : 'sets'}
                       </span>
                     </div>
@@ -417,18 +417,18 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                           }}
                           aria-label={`Note for ${resolveExerciseName(ex.exerciseId, ex.exerciseName)}`}
                           placeholder="Exercise note (optional, max 300 chars)"
-                          className="w-full h-[48px] px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.9375rem] text-[#F2F2F0] placeholder:text-[#B5B5B5]"
+                          className={cn(UI_TOKENS.inputOpaque, 'w-full')}
                         />
                       </div>
                     ) : (
-                      ex.notes && <p className="text-[0.75rem] text-[#B5B5B5] break-words">{ex.notes}</p>
+                      ex.notes && <p className="text-[0.75rem] text-[#AEB4BD] break-words">{ex.notes}</p>
                     )}
 
                     {validSets.length > 0 && (
                       <div className="space-y-1">
                         {validSets.map((s, sIdx) => (
                           <div key={sIdx} className="flex items-center justify-between gap-2 text-[0.8125rem] tabular-nums">
-                            <span className="text-[#B5B5B5]">
+                            <span className="text-[#AEB4BD]">
                               Set {sIdx + 1}:{' '}
                               <span className="text-[#F2F2F0] font-medium">
                                 {s.weight} kg × {s.reps}
@@ -446,7 +446,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                                   nextExercises[i] = { ...nextExercises[i], sets: nextSets };
                                   setEditingWorkout({ ...editingWorkout, exercises: nextExercises });
                                 }}
-                                className="h-[48px] min-w-[84px] px-2.5 rounded-[12px] bg-[#17181A] border border-[#26282C] text-[0.9375rem] font-medium text-[#C87533] focus:border-[#C87533] focus:outline-none"
+                                className="h-[48px] min-w-[84px] px-2.5 rounded-[16px] glass-input-opaque text-[0.9375rem] font-medium text-[#E8964F] focus:outline-none"
                               >
                                 <option value="">No RPE</option>
                                 {RPE_VALUES.map((val) => (
@@ -457,7 +457,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                               </select>
                             ) : (
                               typeof s.rpe === 'number' && (
-                                <span className="px-2 py-0.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.75rem] font-semibold text-[#C87533]">
+                                <span className="px-2 py-0.5 rounded-full glass-lite text-[0.75rem] font-semibold text-[#E8964F]">
                                   RPE {s.rpe}
                                 </span>
                               )
@@ -476,7 +476,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                 <button
                   type="button"
                   onClick={() => setEditingWorkout(null)}
-                  className="h-[48px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.9375rem] font-medium text-[#F2F2F0]"
+                  className={UI_TOKENS.secondaryBtnNested}
                 >
                   Cancel
                 </button>
@@ -484,7 +484,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                   type="button"
                   disabled={isSavingEdit}
                   onClick={handleSaveEditedWorkout}
-                  className="h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold disabled:opacity-40"
+                  className={UI_TOKENS.primaryBtn}
                 >
                   {isSavingEdit ? 'Saving...' : 'Save changes'}
                 </button>
@@ -499,14 +499,14 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
   return (
     <div className={cn(UI_TOKENS.pageShell, 'no-scrollbar')}>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[0.75rem] font-normal text-[#B5B5B5] tabular-nums">
+        <p className="text-[0.75rem] font-normal text-[#AEB4BD] tabular-nums">
           {workouts.length} {workouts.length === 1 ? 'workout' : 'workouts'} saved
         </p>
 
         <div
           role="tablist"
           aria-label="History view"
-          className="p-0.5 rounded-full bg-[#17181A] border border-[#26282C] inline-flex items-center shrink-0"
+          className={UI_TOKENS.glassSegmentBar}
         >
           <button
             type="button"
@@ -517,10 +517,10 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
               setViewMode('day');
             }}
             className={cn(
-              'min-h-[44px] min-w-[50px] px-3.5 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap inline-flex items-center justify-center',
+              'min-h-[36px] min-w-[50px] px-3.5 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap inline-flex items-center justify-center cursor-pointer glass-press',
               viewMode === 'day'
-                ? 'bg-[#C87533] text-[#0E0F10]'
-                : 'bg-transparent text-[#B5B5B5] hover:text-[#F2F2F0]'
+                ? 'glass-primary-cta'
+                : 'bg-transparent text-[#AEB4BD] hover:text-[#F2F2F0]'
             )}
           >
             Day
@@ -534,10 +534,10 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
               setViewMode('all');
             }}
             className={cn(
-              'min-h-[44px] min-w-[50px] px-3.5 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap inline-flex items-center justify-center',
+              'min-h-[36px] min-w-[50px] px-3.5 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap inline-flex items-center justify-center cursor-pointer glass-press',
               viewMode === 'all'
-                ? 'bg-[#C87533] text-[#0E0F10]'
-                : 'bg-transparent text-[#B5B5B5] hover:text-[#F2F2F0]'
+                ? 'glass-primary-cta'
+                : 'bg-transparent text-[#AEB4BD] hover:text-[#F2F2F0]'
             )}
           >
             All
@@ -548,25 +548,25 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
       {viewMode === 'all' ? (
         <div className="space-y-4 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start lg:space-y-0">
           {!isLoading && groupedWorkouts.length > 0 && (
-            <aside className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 space-y-3 lg:col-span-4 lg:sticky lg:top-[76px] min-w-0">
+            <aside className={cn(UI_TOKENS.card, 'p-4 space-y-3 lg:col-span-4 lg:sticky lg:top-[76px] min-w-0')}>
               <div>
                 <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">
                   Training log summary
                 </h2>
-                <p className="text-[0.8125rem] text-[#B5B5B5] mt-0.5">
+                <p className="text-[0.8125rem] text-[#AEB4BD] mt-0.5">
                   All recorded sessions grouped by date
                 </p>
               </div>
-              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#26282C] tabular-nums">
+              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-white/[0.12] tabular-nums">
                 <div>
-                  <span className="text-[0.75rem] text-[#B5B5B5] block">Sessions</span>
+                  <span className="text-[0.75rem] text-[#AEB4BD] block">Sessions</span>
                   <span className="text-[1.0625rem] font-semibold text-[#F2F2F0]">
                     {workouts.length}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[0.75rem] text-[#B5B5B5] block">Total sets</span>
-                  <span className="text-[1.0625rem] font-semibold text-[#C87533]">
+                  <span className="text-[0.75rem] text-[#AEB4BD] block">Total sets</span>
+                  <span className="text-[1.0625rem] font-semibold text-[#E8964F]">
                     {workouts.reduce((acc, w) => acc + getWorkoutMetrics(w).setCount, 0)}
                   </span>
                 </div>
@@ -577,17 +577,17 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
           <div className={cn('space-y-3 min-w-0', !isLoading && groupedWorkouts.length > 0 ? 'lg:col-span-8' : 'lg:col-span-12')}>
             {isLoading ? (
               <div className="space-y-3">
-                <div className="h-[72px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
-                <div className="h-[72px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
+                <div className={cn(UI_TOKENS.cardLite, 'h-[72px] animate-pulse')} />
+                <div className={cn(UI_TOKENS.cardLite, 'h-[72px] animate-pulse')} />
               </div>
             ) : groupedWorkouts.length === 0 ? (
-              <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex flex-col items-center text-center gap-3">
-                <div className="w-11 h-11 rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-center justify-center">
-                  <Dumbbell size={18} className="text-[#B5B5B5]" />
+              <div className={cn(UI_TOKENS.card, 'p-4 flex flex-col items-center text-center gap-3')}>
+                <div className="w-11 h-11 rounded-[14px] bg-white/[0.06] border border-white/[0.14] flex items-center justify-center">
+                  <Dumbbell size={18} className="text-[#AEB4BD]" />
                 </div>
                 <div className="space-y-1">
                   <h2 className="text-[0.9375rem] font-semibold text-[#F2F2F0]">No workouts yet</h2>
-                  <p className="text-[0.75rem] text-[#B5B5B5]">
+                  <p className="text-[0.75rem] text-[#AEB4BD]">
                     Finish a session to see your history, volume, and notes here.
                   </p>
                 </div>
@@ -598,7 +598,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                       haptics.medium();
                       onTabChange('training');
                     }}
-                    className="h-[48px] px-5 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold inline-flex items-center justify-center gap-2"
+                    className={cn(UI_TOKENS.primaryBtn, 'px-5')}
                   >
                     <Play size={14} fill="currentColor" />
                     Start a workout
@@ -609,10 +609,10 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
               groupedWorkouts.map((group, gIdx) => (
                 <Reveal key={group.key} index={gIdx} className="space-y-2">
                   <div className="flex items-center justify-between px-0.5">
-                    <span className="text-[0.75rem] font-semibold text-[#B5B5B5] uppercase tracking-[0.04em]">
+                    <span className="text-[0.75rem] font-semibold text-[#AEB4BD] uppercase tracking-[0.04em]">
                       {group.label}
                     </span>
-                    <span className="text-[0.75rem] text-[#B5B5B5] tabular-nums">
+                    <span className="text-[0.75rem] text-[#AEB4BD] tabular-nums">
                       {group.items.length} {group.items.length === 1 ? 'session' : 'sessions'}
                     </span>
                   </div>
@@ -624,7 +624,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
         </div>
       ) : (
         <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start lg:space-y-0">
-          <Reveal delay={0} className="bg-[#17181A] border border-[#26282C] rounded-[16px] p-4 space-y-2">
+          <Reveal delay={0} className={cn(UI_TOKENS.card, 'p-4 space-y-2')}>
             <div className="flex items-center justify-between px-0">
               <div className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">
                 {format(viewDate, 'MMMM yyyy')}
@@ -637,7 +637,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                     setViewDate(subMonths(viewDate, 1));
                   }}
                   aria-label="Previous month"
-                  className="w-[44px] h-[44px] flex items-center justify-center bg-[#0E0F10] border border-[#26282C] rounded-full text-[#B5B5B5] hover:text-[#F2F2F0]"
+                  className={cn(UI_TOKENS.iconCircleNested, 'text-[#AEB4BD] hover:text-[#F2F2F0]')}
                 >
                   <ChevronDown className="rotate-90" size={16} />
                 </button>
@@ -648,7 +648,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                     setViewDate(addMonths(viewDate, 1));
                   }}
                   aria-label="Next month"
-                  className="w-[44px] h-[44px] flex items-center justify-center bg-[#0E0F10] border border-[#26282C] rounded-full text-[#B5B5B5] hover:text-[#F2F2F0]"
+                  className={cn(UI_TOKENS.iconCircleNested, 'text-[#AEB4BD] hover:text-[#F2F2F0]')}
                 >
                   <ChevronUp className="rotate-90" size={16} />
                 </button>
@@ -657,7 +657,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
 
             <div className="grid grid-cols-7 gap-0 sm:gap-1 text-center">
               {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((wd) => (
-                <span key={wd} className="text-[0.75rem] font-medium text-[#B5B5B5]">
+                <span key={wd} className="text-[0.75rem] font-medium text-[#AEB4BD]">
                   {wd}
                 </span>
               ))}
@@ -692,9 +692,9 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                       isSelected
                         ? 'bg-[#C87533] text-[#0E0F10]'
                         : isFuture
-                        ? 'bg-transparent text-[#B5B5B5]/40 cursor-not-allowed opacity-40'
-                        : 'bg-transparent text-[#B5B5B5] hover:bg-[#0E0F10] hover:text-[#F2F2F0]',
-                      isTodayDate && 'ring-2 ring-[#F0A35E] ring-offset-2 ring-offset-black z-10'
+                        ? 'bg-transparent text-[#AEB4BD]/40 cursor-not-allowed opacity-40'
+                        : 'bg-transparent text-[#AEB4BD] hover:bg-white/[0.08] hover:text-[#F2F2F0] cursor-pointer',
+                      isTodayDate && 'ring-2 ring-[#F0A35E] ring-offset-2 ring-offset-[#121318] z-10'
                     )}
                   >
                     <span className="text-[0.9375rem] font-semibold tabular-nums leading-none">
@@ -705,7 +705,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                         <div className={cn('w-2 h-1 rounded-full', isSelected ? 'bg-[#0E0F10]' : 'bg-[#C87533]')} />
                       )}
                       {isRestLogged && (
-                        <div className={cn('w-2 h-1 rounded-full', isSelected ? 'bg-[#0E0F10]' : 'bg-[#9A9DA3]')} />
+                        <div className={cn('w-2 h-1 rounded-full', isSelected ? 'bg-[#0E0F10]' : 'bg-[#AEB4BD]')} />
                       )}
                     </div>
                   </button>
@@ -728,7 +728,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                     setSelectedDate(today);
                     setViewDate(today);
                   }}
-                  className="min-h-[44px] min-w-[44px] px-2 text-[0.75rem] font-medium text-[#C87533] bg-transparent inline-flex items-center justify-center"
+                  className="min-h-[44px] min-w-[44px] px-2 text-[0.75rem] font-medium text-[#E8964F] bg-transparent inline-flex items-center justify-center cursor-pointer"
                 >
                   Jump to today
                 </button>
@@ -736,22 +736,22 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
             </div>
 
             {isLoading ? (
-              <div className="h-[72px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
+              <div className={cn(UI_TOKENS.cardLite, 'h-[72px] animate-pulse')} />
             ) : (() => {
               const selectedKey = toLocalDateKey(selectedDate);
               const isRestLogged = loggedRestDays.includes(selectedKey);
               if (selectedWorkouts.length === 0 && isRestLogged) {
                 return (
-                  <div className="p-4 rounded-[16px] bg-[#17181A] border border-[#26282C] flex items-center justify-between gap-3">
+                  <div className={cn(UI_TOKENS.card, 'p-4 flex items-center justify-between gap-3')}>
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-center justify-center shrink-0">
-                        <Check size={16} className="text-[#C87533]" />
+                      <div className="w-9 h-9 rounded-[12px] bg-white/[0.06] border border-white/[0.14] flex items-center justify-center shrink-0">
+                        <Check size={16} className="text-[#E8964F]" />
                       </div>
                       <div className="min-w-0">
                         <span className="text-[0.9375rem] font-medium text-[#F2F2F0] block leading-tight">
                           Rest day
                         </span>
-                        <span className="text-[0.75rem] text-[#B5B5B5] block">
+                        <span className="text-[0.75rem] text-[#AEB4BD] block">
                           Recovery logged · streak preserved
                         </span>
                       </div>
@@ -763,7 +763,8 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                         setLoggedRestDays(setLoggedRestDay(selectedKey, false));
                       }}
                       className={cn(
-                        'min-h-[44px] h-[44px] px-3.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.8125rem] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] shrink-0 inline-flex items-center justify-center'
+                        UI_TOKENS.chip,
+                        'text-[0.8125rem] font-medium text-[#AEB4BD] hover:text-[#F2F2F0] shrink-0'
                       )}
                     >
                       Unmark
@@ -773,16 +774,16 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
               }
               if (selectedWorkouts.length === 0 && nutrientEntries.length === 0 && !pumpImage) {
                 return (
-                  <div className="p-4 bg-[#17181A] border border-[#26282C] rounded-[16px] space-y-3">
+                  <div className={cn(UI_TOKENS.card, 'p-4 space-y-3')}>
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-center justify-center shrink-0">
-                        <Clock size={16} className="text-[#B5B5B5]" />
+                      <div className="w-9 h-9 rounded-[12px] bg-white/[0.06] border border-white/[0.14] flex items-center justify-center shrink-0">
+                        <Clock size={16} className="text-[#AEB4BD]" />
                       </div>
                       <div className="min-w-0">
                         <span className="text-[0.9375rem] font-medium text-[#F2F2F0] block leading-tight">
                           No entries logged
                         </span>
-                        <span className="text-[0.75rem] text-[#B5B5B5] block">
+                        <span className="text-[0.75rem] text-[#AEB4BD] block">
                           Log a workout or mark recovery
                         </span>
                       </div>
@@ -794,7 +795,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                           haptics.medium();
                           setLoggedRestDays(setLoggedRestDay(selectedKey, true));
                         }}
-                        className="w-full h-[48px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.9375rem] font-medium text-[#F2F2F0] hover:text-[#F2F2F0] inline-flex items-center justify-center"
+                        className={cn(UI_TOKENS.secondaryBtnNested, 'w-full')}
                       >
                         Rest day
                       </button>
@@ -805,7 +806,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                             haptics.medium();
                             onTabChange('training');
                           }}
-                          className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold inline-flex items-center justify-center gap-2"
+                          className={cn(UI_TOKENS.primaryBtn, 'w-full')}
                         >
                           <Play size={14} fill="currentColor" />
                           Start a workout
@@ -825,34 +826,34 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
             ))}
 
             {(nutrientEntries.length > 0 || totalCalories > 0 || totalProtein > 0) && (
-              <Reveal delay={0} className="rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
-                <div className="grid grid-cols-5 divide-x divide-[#26282C] text-center">
+              <Reveal delay={0} className={cn(UI_TOKENS.cardDense, 'overflow-hidden')}>
+                <div className="grid grid-cols-5 divide-x divide-white/[0.12] text-center">
                   <div className="py-2.5 px-1">
-                    <span className="text-[0.75rem] font-medium text-[#B5B5B5] block">kcal</span>
+                    <span className="text-[0.75rem] font-medium text-[#AEB4BD] block">kcal</span>
                     <span className="text-[0.8125rem] font-semibold text-[#F2F2F0] tabular-nums">
                       {Math.round(totalCalories)}
                     </span>
                   </div>
                   <div className="py-2.5 px-1">
-                    <span className="text-[0.75rem] font-medium text-[#B5B5B5] block">Protein</span>
-                    <span className="text-[0.8125rem] font-semibold text-[#C87533] tabular-nums">
+                    <span className="text-[0.75rem] font-medium text-[#AEB4BD] block">Protein</span>
+                    <span className="text-[0.8125rem] font-semibold text-[#E8964F] tabular-nums">
                       {Math.round(totalProtein)}g
                     </span>
                   </div>
                   <div className="py-2.5 px-1">
-                    <span className="text-[0.75rem] font-medium text-[#B5B5B5] block">Carbs</span>
+                    <span className="text-[0.75rem] font-medium text-[#AEB4BD] block">Carbs</span>
                     <span className="text-[0.8125rem] font-semibold text-[#F2F2F0] tabular-nums">
                       {macroTotals.carbs.total === null ? '—' : `${macroTotals.carbs.total}g`}
                     </span>
                   </div>
                   <div className="py-2.5 px-1">
-                    <span className="text-[0.75rem] font-medium text-[#B5B5B5] block">Fat</span>
+                    <span className="text-[0.75rem] font-medium text-[#AEB4BD] block">Fat</span>
                     <span className="text-[0.8125rem] font-semibold text-[#F2F2F0] tabular-nums">
                       {macroTotals.fat.total === null ? '—' : `${macroTotals.fat.total}g`}
                     </span>
                   </div>
                   <div className="py-2.5 px-1">
-                    <span className="text-[0.75rem] font-medium text-[#B5B5B5] block">Fibre</span>
+                    <span className="text-[0.75rem] font-medium text-[#AEB4BD] block">Fibre</span>
                     <span className="text-[0.8125rem] font-semibold text-[#F2F2F0] tabular-nums">
                       {macroTotals.fibre.total === null ? '—' : `${macroTotals.fibre.total}g`}
                     </span>
@@ -863,11 +864,11 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
 
             {nutrientEntries.length > 0 && (
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-[0.75rem] font-medium text-[#B5B5B5] px-0.5">
+                <div className="flex items-center gap-2 text-[0.75rem] font-medium text-[#AEB4BD] px-0.5">
                   <Coffee size={13} />
                   <span>Logged food ({nutrientEntries.length})</span>
                 </div>
-                <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+                <div className={cn(UI_TOKENS.card, 'divide-y divide-white/[0.12] overflow-hidden')}>
                   {nutrientEntries.map((entry, i) => (
                     <Reveal
                       key={entry.id || i}
@@ -878,7 +879,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                         <span className="text-[0.9375rem] font-medium text-[#F2F2F0] leading-tight truncate block">
                           {entry.foodName}
                         </span>
-                        <div className="text-[0.75rem] text-[#B5B5B5] leading-tight mt-0.5 tabular-nums truncate">
+                        <div className="text-[0.75rem] text-[#AEB4BD] leading-tight mt-0.5 tabular-nums truncate">
                           {entry.quantity ? `${entry.quantity} · ` : ''}
                           C {typeof entry.carbs === 'number' ? `${entry.carbs}g` : '—'} · F{' '}
                           {typeof entry.fat === 'number' ? `${entry.fat}g` : '—'} · Fib{' '}
@@ -886,8 +887,8 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                         </div>
                       </div>
                       <div className="flex flex-col items-end shrink-0 tabular-nums text-[0.75rem] leading-tight">
-                        <span className="text-[#C87533] font-semibold text-[0.8125rem]">{entry.protein}g P</span>
-                        <span className="text-[#B5B5B5] mt-0.5">{entry.calories} kcal</span>
+                        <span className="text-[#E8964F] font-semibold text-[0.8125rem]">{entry.protein}g P</span>
+                        <span className="text-[#AEB4BD] mt-0.5">{entry.calories} kcal</span>
                       </div>
                     </Reveal>
                   ))}
@@ -897,8 +898,8 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
 
             {pumpImage && (
               <div className="space-y-2">
-                <span className="text-[0.75rem] font-medium text-[#B5B5B5] block px-0.5">Check-in photo</span>
-                <div className="relative overflow-hidden rounded-[16px] border border-[#26282C] aspect-[4/5] bg-[#17181A]">
+                <span className="text-[0.75rem] font-medium text-[#AEB4BD] block px-0.5">Check-in photo</span>
+                <div className={cn(UI_TOKENS.card, 'relative overflow-hidden aspect-[4/5]')}>
                   <img
                     src={pumpImage}
                     alt="Check-in photo"
@@ -930,7 +931,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
           }}
         >
           <div
-            className="w-full max-w-sm rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 space-y-3 animate-sheet-slide-up"
+            className={cn(UI_TOKENS.dialog, 'w-full max-w-sm p-4 space-y-3 animate-sheet-slide-up')}
             onClick={(e) => e.stopPropagation()}
           >
             <div className={UI_TOKENS.sheetHandle} aria-hidden="true" />
@@ -941,7 +942,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
               >
                 Delete this workout?
               </h3>
-              <p id="delete-workout-desc" className="text-[0.8125rem] text-[#B5B5B5] leading-relaxed">
+              <p id="delete-workout-desc" className="text-[0.8125rem] text-[#AEB4BD] leading-relaxed">
                 This removes it from logs, Home recent, muscle status and progress.
               </p>
             </div>
@@ -950,7 +951,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                 type="button"
                 disabled={isDeletingWorkout}
                 onClick={() => setWorkoutToDelete(null)}
-                className="h-[48px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.9375rem] font-medium text-[#F2F2F0] disabled:opacity-40"
+                className={UI_TOKENS.secondaryBtnNested}
               >
                 Cancel
               </button>
@@ -958,7 +959,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                 type="button"
                 disabled={isDeletingWorkout}
                 onClick={handleConfirmDeleteWorkout}
-                className="h-[48px] rounded-[12px] bg-[#C87533] text-[0.9375rem] font-semibold text-[#0E0F10] disabled:opacity-40"
+                className={UI_TOKENS.primaryBtn}
               >
                 {isDeletingWorkout ? 'Deleting...' : 'Delete'}
               </button>

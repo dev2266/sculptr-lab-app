@@ -198,22 +198,24 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
       {...SHEET_MOTION_PROPS}
       className="fixed inset-0 z-[300] bg-[#0E0F10] flex flex-col"
     >
-      <div className="px-4 h-[56px] pt-[env(safe-area-inset-top)] flex items-center justify-between bg-[#0E0F10] border-b border-[#26282C] shrink-0">
+      <div aria-hidden="true" className="app-ambient-backdrop" />
+
+      <div className="relative z-10 px-4 h-[56px] pt-[env(safe-area-inset-top)] flex items-center justify-between glass-strong rounded-none border-x-0 border-t-0 shrink-0">
         <div>
-          <span className="text-[0.75rem] font-semibold uppercase tracking-[0.2em] text-[#B5B5B5] leading-none block">SCULPTR LAB</span>
+          <span className="text-[0.75rem] font-semibold uppercase tracking-[0.2em] text-[#AEB4BD] leading-none block">SCULPTR LAB</span>
           <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight mt-0.5">Workout history</h2>
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close history"
-          className="w-[44px] h-[44px] bg-[#17181A] border border-[#26282C] rounded-full flex items-center justify-center text-[#F2F2F0]"
+          className={UI_TOKENS.iconCircleNested}
         >
           <X size={20} />
         </button>
       </div>
 
-      <div className="px-4 py-2.5 flex justify-between border-b border-[#26282C] bg-[#17181A] shrink-0">
+      <div className="relative z-10 px-4 py-2.5 flex justify-between glass-lite rounded-none border-x-0 border-t-0 shrink-0">
         {weekDays.map(day => {
           const workout = getWorkoutForDate(day.date);
           const isActive = selectedDate === day.date;
@@ -222,15 +224,15 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
               key={day.date}
               type="button"
               onClick={() => { haptics.light(); setSelectedDate(day.date); }}
-              className="flex flex-col items-center justify-center gap-0.5 min-w-[44px] min-h-[44px]"
+              className="flex flex-col items-center justify-center gap-0.5 min-w-[44px] min-h-[44px] cursor-pointer"
             >
-              <span className="text-[0.75rem] font-medium text-[#B5B5B5]">{day.label}</span>
+              <span className="text-[0.75rem] font-medium text-[#AEB4BD]">{day.label}</span>
               <div
                 className={cn(
                   'w-8 h-8 rounded-[12px] flex items-center justify-center text-[0.8125rem] font-semibold tabular-nums border',
                   isActive
-                    ? 'bg-[#C87533] text-[#0E0F10] border-[#C87533]'
-                    : 'bg-[#0E0F10] text-[#B5B5B5] border-[#26282C]'
+                    ? 'glass-primary-cta'
+                    : 'bg-white/[0.06] text-[#AEB4BD] border-white/[0.14]'
                 )}
               >
                 {day.dayNum}
@@ -246,12 +248,12 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
         })}
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 pt-2 pb-[max(env(safe-area-inset-bottom),16px)] flex flex-col gap-3 no-scrollbar">
+      <div className="relative z-10 flex-1 overflow-y-auto px-4 pt-3 pb-[max(env(safe-area-inset-bottom),16px)] flex flex-col gap-3 no-scrollbar">
         {workouts.length === 0 ? (
-          <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex flex-col items-center justify-center text-center gap-2">
-            <Calendar size={20} className="text-[#B5B5B5]" />
+          <div className={cn(UI_TOKENS.card, 'p-4 flex flex-col items-center justify-center text-center gap-2')}>
+            <Calendar size={20} className="text-[#AEB4BD]" />
             <p className="text-[0.9375rem] font-medium text-[#F2F2F0]">No workouts logged yet</p>
-            <p className="text-[0.8125rem] text-[#B5B5B5]">Complete a session in Train to see your history here.</p>
+            <p className="text-[0.8125rem] text-[#AEB4BD]">Complete a session in Train to see your history here.</p>
           </div>
         ) : (
           workouts.map((workout) => {
@@ -262,11 +264,11 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
             return (
               <div
                 key={workout.id}
-                className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 space-y-3"
+                className={cn(UI_TOKENS.card, 'p-4 space-y-3')}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <div className="text-[0.8125rem] font-medium text-[#C87533]">
+                    <div className="text-[0.8125rem] font-medium text-[#E8964F]">
                       {workout.name ? `${workout.name} · ${getProtocolLabel(workout)}` : getProtocolLabel(workout)}
                     </div>
                     <h3 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] mt-1">
@@ -277,7 +279,7 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                       })}
                     </h3>
                     {workout.readinessScore != null && (
-                      <div className="text-[0.8125rem] text-[#B5B5B5] mt-1 tabular-nums">
+                      <div className="text-[0.8125rem] text-[#AEB4BD] mt-1 tabular-nums">
                         Readiness: {Math.max(0, Math.min(100, Math.round(workout.readinessScore)))}%
                       </div>
                     )}
@@ -290,9 +292,9 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                         setShareWorkout(workout);
                       }}
                       aria-label="Share workout summary"
-                      className="min-w-[44px] h-[44px] rounded-full bg-[#0E0F10] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0] flex items-center justify-center"
+                      className={UI_TOKENS.iconCircleNested}
                     >
-                      <Share2 size={15} className="text-[#C87533]" />
+                      <Share2 size={15} className="text-[#E8964F]" />
                     </button>
                     <button
                       type="button"
@@ -306,10 +308,10 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                       }}
                       aria-label={isEditingThis ? 'Cancel editing' : 'Edit notes and RPE'}
                       className={cn(
-                        'min-w-[44px] h-[44px] rounded-full border flex items-center justify-center',
+                        'min-w-[44px] h-[44px] rounded-full flex items-center justify-center glass-press cursor-pointer',
                         isEditingThis
-                          ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
-                          : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
+                          ? 'glass-primary-cta'
+                          : 'glass-lite text-[#AEB4BD] hover:text-[#F2F2F0]'
                       )}
                     >
                       <Pencil size={15} />
@@ -318,7 +320,7 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                       type="button"
                       onClick={() => setConfirmDeleteId(confirmDeleteId === workout.id ? null : workout.id)}
                       aria-label="Delete workout"
-                      className="min-w-[44px] h-[44px] bg-[#0E0F10] rounded-full text-[#B5B5B5] hover:text-[#C87533] border border-[#26282C] flex items-center justify-center shrink-0"
+                      className={cn(UI_TOKENS.iconCircleNested, 'text-[#AEB4BD] hover:text-[#E8964F]')}
                     >
                       <Trash2 size={18} />
                     </button>
@@ -326,20 +328,20 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                 </div>
 
                 {confirmDeleteId === workout.id && (
-                  <div className="p-3 rounded-[12px] bg-[#0E0F10] border border-[#C87533] flex items-center justify-between gap-3">
+                  <div className="p-3 rounded-[16px] glass-dense border-[#E8964F]/60 flex items-center justify-between gap-3">
                     <span className="text-[0.8125rem] text-[#F2F2F0] font-medium">Delete this workout?</span>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
-                        className="h-[48px] px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] text-[0.9375rem] text-[#F2F2F0]"
+                        className={cn(UI_TOKENS.secondaryBtnNested, 'px-3')}
                       >
                         Cancel
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteWorkout(workout.id)}
-                        className="h-[48px] px-3 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold"
+                        className={cn(UI_TOKENS.primaryBtn, 'px-3')}
                       >
                         Delete
                       </button>
@@ -348,12 +350,12 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                 )}
 
                 {isEditingThis && editingWorkout ? (
-                  <div className="p-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] space-y-2">
+                  <div className="p-3 rounded-[16px] glass-dense space-y-2">
                     <div className="flex items-center justify-between">
-                      <label htmlFor={`history-note-${workout.id}`} className="text-[0.75rem] font-medium text-[#B5B5B5]">
+                      <label htmlFor={`history-note-${workout.id}`} className="text-[0.75rem] font-medium text-[#AEB4BD]">
                         Workout note
                       </label>
-                      <span className="text-[0.75rem] text-[#B5B5B5] tabular-nums">
+                      <span className="text-[0.75rem] text-[#AEB4BD] tabular-nums">
                         {(editingWorkout.notes || '').length}/{WORKOUT_NOTE_MAX_LENGTH}
                       </span>
                     </div>
@@ -369,19 +371,19 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                         })
                       }
                       placeholder="Session note..."
-                      className="w-full p-3 rounded-[12px] bg-[#17181A] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.8125rem] text-[#F2F2F0] placeholder:text-[#B5B5B5] resize-none"
+                      className="w-full p-3 rounded-[16px] glass-input-opaque focus:outline-none text-[0.8125rem] text-[#F2F2F0] placeholder:text-[#AEB4BD] resize-none"
                     />
                   </div>
                 ) : (
                   workout.notes && (
-                    <div className="p-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-start gap-2">
-                      <StickyNote size={14} className="text-[#C87533] shrink-0 mt-0.5" />
+                    <div className="p-3 rounded-[16px] glass-dense flex items-start gap-2">
+                      <StickyNote size={14} className="text-[#E8964F] shrink-0 mt-0.5" />
                       <p className="text-[0.8125rem] text-[#F2F2F0] break-words leading-relaxed">{workout.notes}</p>
                     </div>
                   )
                 )}
 
-                <div className="space-y-3 divide-y divide-[#26282C]">
+                <div className="space-y-3 divide-y divide-white/[0.12]">
                   {activeWorkout.exercises.map((exLog, exIdx) => {
                     const exerciseName = resolveExerciseName(exLog.exerciseId, exLog.exerciseName);
                     const delta = calculateDelta(workout, exLog);
@@ -399,11 +401,11 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                               isExpanded && !isEditingThis ? null : `${workout.id}-${exLog.exerciseId}-${exIdx}`
                             );
                           }}
-                          className="w-full flex items-center justify-between gap-2 text-left min-h-[56px] max-h-[64px] py-2"
+                          className="w-full flex items-center justify-between gap-2 text-left min-h-[56px] max-h-[64px] py-2 cursor-pointer"
                         >
                           <div className="flex items-center gap-2 min-w-0 flex-1">
                             {groupLabel && (
-                              <span className="h-[24px] px-2 rounded-full bg-[#0E0F10] border border-[#C87533] text-[#C87533] text-[0.75rem] font-semibold inline-flex items-center shrink-0">
+                              <span className="h-[24px] px-2 rounded-full bg-white/[0.06] border border-[#E8964F]/55 text-[#E8964F] text-[0.75rem] font-semibold inline-flex items-center shrink-0">
                                 {groupLabel}
                               </span>
                             )}
@@ -411,19 +413,19 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                               {exerciseName}
                             </span>
                             {delta && (
-                              <span className="h-[24px] px-2 rounded-full bg-[#C87533]/15 border border-[#C87533]/40 text-[#C87533] text-[0.75rem] font-medium inline-flex items-center gap-1 tabular-nums shrink-0">
+                              <span className="h-[24px] px-2 rounded-full bg-[#C87533]/18 border border-[#E8964F]/45 text-[#E8964F] text-[0.75rem] font-medium inline-flex items-center gap-1 tabular-nums shrink-0">
                                 <TrendingUp size={12} />
                                 {delta.value}
                               </span>
                             )}
                             {isPlateau && (
-                              <span className="h-[24px] px-2 rounded-full bg-[#0E0F10] border border-[#26282C] text-[#B5B5B5] text-[0.75rem] font-medium inline-flex items-center gap-1 shrink-0">
-                                <Zap size={12} className="text-[#C87533]" />
+                              <span className="h-[24px] px-2 rounded-full glass-lite text-[#AEB4BD] text-[0.75rem] font-medium inline-flex items-center gap-1 shrink-0">
+                                <Zap size={12} className="text-[#E8964F]" />
                                 Swap suggested
                               </span>
                             )}
                           </div>
-                          {isExpanded ? <ChevronUp size={16} className="text-[#B5B5B5] shrink-0" /> : <ChevronDown size={16} className="text-[#B5B5B5] shrink-0" />}
+                          {isExpanded ? <ChevronUp size={16} className="text-[#AEB4BD] shrink-0" /> : <ChevronDown size={16} className="text-[#AEB4BD] shrink-0" />}
                         </button>
 
                         <AnimatePresence>
@@ -434,17 +436,17 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                               exit={{ height: 0, opacity: 0 }}
                               className="overflow-hidden"
                             >
-                              <div className="bg-[#0E0F10] border border-[#26282C] rounded-[12px] p-3 mt-1.5 space-y-3">
+                              <div className="glass-dense rounded-[16px] p-3 mt-1.5 space-y-3">
                                 <div className="grid grid-cols-2 gap-3 text-[0.8125rem]">
                                   <div>
-                                    <div className="text-[#B5B5B5]">Total volume</div>
+                                    <div className="text-[#AEB4BD]">Total volume</div>
                                     <div className="text-[0.9375rem] font-semibold text-[#F2F2F0] tabular-nums">{getTonnage(exLog)} kg</div>
                                   </div>
                                   {(() => {
                                     const avgRating = getAvgRating(exLog);
                                     return (
                                       <div>
-                                        <div className="text-[#B5B5B5]">Form rating</div>
+                                        <div className="text-[#AEB4BD]">Form rating</div>
                                         <div className="text-[0.9375rem] font-semibold text-[#F2F2F0] tabular-nums">
                                           {avgRating ?? '—'}
                                         </div>
@@ -468,23 +470,23 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                                     }}
                                     aria-label={`Note for ${exerciseName}`}
                                     placeholder="Exercise note (optional, max 300 chars)"
-                                    className="w-full h-[48px] px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.8125rem] text-[#F2F2F0] placeholder:text-[#B5B5B5]"
+                                    className={cn(UI_TOKENS.inputOpaque, 'w-full text-[0.8125rem]')}
                                   />
                                 ) : (
                                   exLog.notes && (
-                                    <p className="text-[0.75rem] text-[#B5B5B5] break-words bg-[#17181A] border border-[#26282C] px-2.5 py-1.5 rounded-[12px]">
+                                    <p className="text-[0.75rem] text-[#AEB4BD] break-words bg-white/[0.06] border border-white/[0.12] px-2.5 py-1.5 rounded-[12px]">
                                       {exLog.notes}
                                     </p>
                                   )
                                 )}
 
-                                <div className="space-y-2 border-t border-[#26282C] pt-3">
+                                <div className="space-y-2 border-t border-white/[0.12] pt-3">
                                   {exLog.sets
                                     .map((set, rawIdx) => ({ set, rawIdx }))
                                     .filter(({ set }) => isValidLoggedSet(set))
                                     .map(({ set, rawIdx }, sIdx) => (
                                     <div key={rawIdx} className="flex items-center justify-between gap-2 text-[0.8125rem] tabular-nums">
-                                      <span className="text-[#B5B5B5]">Set {sIdx + 1}</span>
+                                      <span className="text-[#AEB4BD]">Set {sIdx + 1}</span>
                                       <div className="flex items-center gap-2">
                                         {isEditingThis && editingWorkout ? (
                                           <select
@@ -498,7 +500,7 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                                               nextEx[exIdx] = { ...nextEx[exIdx], sets: nextSets };
                                               setEditingWorkout({ ...editingWorkout, exercises: nextEx });
                                             }}
-                                            className="min-h-[44px] min-w-[44px] px-2.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.75rem] font-medium text-[#C87533] focus:border-[#C87533] focus:outline-none"
+                                            className="min-h-[44px] min-w-[44px] px-2.5 rounded-full glass-input-opaque text-[0.75rem] font-medium text-[#E8964F] focus:outline-none"
                                           >
                                             <option value="">No RPE</option>
                                             {RPE_VALUES.map((val) => (
@@ -509,7 +511,7 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                                           </select>
                                         ) : (
                                           typeof set.rpe === 'number' && (
-                                            <span className="px-2 py-0.5 rounded-full bg-[#17181A] border border-[#26282C] text-[0.75rem] font-semibold text-[#C87533]">
+                                            <span className="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.14] text-[0.75rem] font-semibold text-[#E8964F]">
                                               RPE {set.rpe}
                                             </span>
                                           )
@@ -535,7 +537,7 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                     <button
                       type="button"
                       onClick={() => setEditingWorkout(null)}
-                      className="h-[48px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.9375rem] font-medium text-[#F2F2F0]"
+                      className={UI_TOKENS.secondaryBtnNested}
                     >
                       Cancel
                     </button>
@@ -543,7 +545,7 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                       type="button"
                       disabled={isSavingEdit}
                       onClick={handleSaveEditedWorkout}
-                      className="h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold disabled:opacity-40"
+                      className={UI_TOKENS.primaryBtn}
                     >
                       {isSavingEdit ? 'Saving...' : 'Save changes'}
                     </button>
@@ -552,7 +554,7 @@ export const HistoryOverlay: React.FC<HistoryOverlayProps> = ({ onClose, onLoadS
                   <button
                     type="button"
                     onClick={() => { haptics.medium(); onLoadSession(workout); }}
-                    className="w-full h-[48px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.9375rem] font-medium text-[#F2F2F0] flex items-center justify-center gap-2"
+                    className={cn(UI_TOKENS.secondaryBtnNested, 'w-full')}
                   >
                     <Play size={14} fill="currentColor" />
                     Load session weights

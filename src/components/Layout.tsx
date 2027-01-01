@@ -134,13 +134,16 @@ export const Layout: React.FC<LayoutProps> = ({
         activeTab === 'training' && 'scroll-pt-[128px]'
       )}
     >
+      {/* Single subtle fixed ambient glow layer behind app content */}
+      <div aria-hidden="true" className="app-ambient-backdrop" />
+
       {!isHome && (() => {
         const activeTabMeta = TABS.find((t) => t.id === activeTab);
         return (
-          <header className="sticky top-0 z-40 pt-[env(safe-area-inset-top)] bg-[#0E0F10] border-b border-[#26282C] shrink-0">
+          <header className="sticky top-0 z-40 pt-[env(safe-area-inset-top)] glass rounded-none border-x-0 border-t-0 will-change-transform shrink-0">
             <div className="h-[56px] px-4 md:px-6 max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto flex items-center justify-between gap-3">
               <div className="min-w-0 flex flex-col justify-center">
-                <span className="text-[12px] font-semibold tracking-[0.16em] uppercase text-[#B5B5B5] leading-none whitespace-nowrap">
+                <span className="text-[12px] font-semibold tracking-[0.16em] uppercase text-[#AEB4BD] leading-none whitespace-nowrap">
                   SCULPTR LAB
                 </span>
                 <span className="text-[17px] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight truncate mt-0.5">
@@ -152,7 +155,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 type="button"
                 onClick={openSettings}
                 aria-label="Open settings"
-                className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full bg-[#17181A] border border-[#26282C] flex items-center justify-center text-[#F2F2F0] hover:border-[#C87533] transition-colors shrink-0"
+                className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full glass glass-press flex items-center justify-center text-[#F2F2F0] shrink-0 cursor-pointer"
               >
                 <Settings size={20} strokeWidth={1.75} />
               </button>
@@ -162,7 +165,7 @@ export const Layout: React.FC<LayoutProps> = ({
       })()}
 
       <main
-        className="relative w-full pb-[calc(88px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))] lg:pb-[calc(96px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))]"
+        className="relative z-10 w-full pb-[calc(88px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))] lg:pb-[calc(96px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))]"
       >
         <LayoutActionsContext.Provider
           value={{ openSettings, scrollContainerRef }}
@@ -178,7 +181,7 @@ export const Layout: React.FC<LayoutProps> = ({
 
       <nav
         aria-label="Primary navigation"
-        className="fixed bottom-0 left-0 right-0 h-[calc(64px+env(safe-area-inset-bottom))] bg-[#0E0F10] border-t border-[#26282C] px-1 md:px-6 pb-[env(safe-area-inset-bottom)] z-50 overflow-x-auto no-scrollbar"
+        className="fixed bottom-0 left-0 right-0 h-[calc(64px+env(safe-area-inset-bottom))] glass-strong rounded-t-[24px] rounded-b-none border-x-0 border-b-0 px-1 md:px-6 pb-[env(safe-area-inset-bottom)] z-50 overflow-x-auto no-scrollbar will-change-transform"
       >
         <div className="grid grid-cols-7 items-center h-[64px] max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto min-w-[320px]">
           {TABS.map((tab) => {
@@ -191,8 +194,10 @@ export const Layout: React.FC<LayoutProps> = ({
                 onClick={() => onTabChange(tab.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'min-w-[44px] min-h-[44px] h-[52px] my-auto mx-0.5 flex flex-col items-center justify-center gap-0.5 px-0.5 transition-colors whitespace-nowrap rounded-[12px]',
-                  isActive ? 'bg-[#2A1A0E] text-[#F0A35E]' : 'text-[#B5B5B5] hover:text-[#F2F2F0]'
+                  'min-w-[44px] min-h-[44px] h-[52px] my-auto mx-0.5 flex flex-col items-center justify-center gap-0.5 px-0.5 whitespace-nowrap rounded-[16px] glass-press cursor-pointer',
+                  isActive
+                    ? 'bg-[#C87533]/20 border border-[#C87533]/40 text-[#F0A35E] shadow-[inset_0_1px_0_rgba(255,220,185,0.2)]'
+                    : 'text-[#AEB4BD] hover:text-[#F2F2F0]'
                 )}
               >
                 <Icon size={19} strokeWidth={1.75} aria-hidden="true" />
@@ -212,17 +217,17 @@ export const Layout: React.FC<LayoutProps> = ({
                 <div
                   aria-busy="true"
                   aria-label="Loading settings"
-                  className="fixed inset-0 z-[100] bg-[#0E0F10] flex flex-col"
+                  className="fixed inset-0 z-[100] glass-strong rounded-none border-0 flex flex-col"
                 >
-                  <div className="h-[56px] px-4 md:px-6 border-b border-[#26282C]">
+                  <div className="h-[56px] px-4 md:px-6 border-b border-white/[0.14]">
                     <div className="h-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto flex items-center justify-between">
-                      <div className="h-4 w-24 rounded bg-[#17181A] animate-pulse" />
-                      <div className="w-10 h-10 rounded-full bg-[#17181A] border border-[#26282C] animate-pulse" />
+                      <div className="h-4 w-24 rounded bg-white/10 animate-pulse" />
+                      <div className="w-10 h-10 rounded-full glass-lite animate-pulse" />
                     </div>
                   </div>
                   <div className="p-4 md:px-6 space-y-3 max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border w-full mx-auto">
-                    <div className="h-[112px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
-                    <div className="h-[168px] rounded-[16px] bg-[#17181A] border border-[#26282C] animate-pulse" />
+                    <div className="h-[112px] glass-card animate-pulse" />
+                    <div className="h-[168px] glass-card animate-pulse" />
                   </div>
                 </div>
               }

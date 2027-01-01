@@ -19,6 +19,7 @@ import { dbService } from '../lib/db';
 import { haptics } from '../lib/haptics';
 import { useSettings } from '../contexts/SettingsContext';
 import { cn } from '../lib/utils';
+import { UI_TOKENS } from '../lib/uiTokens';
 import { UserSettings } from '../types';
 
 export interface OnboardingFlowProps {
@@ -201,7 +202,9 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         !viewportHeight && 'h-[100dvh]'
       )}
     >
-      <div className="w-full max-w-md mx-auto flex flex-col flex-1 min-h-0 px-4">
+      <div aria-hidden="true" className="app-ambient-backdrop" />
+
+      <div className="relative z-10 w-full max-w-md mx-auto flex flex-col flex-1 min-h-0 px-4">
         {/* Top bar: optional Back, 3 progress dots, Skip */}
         <div className="h-[56px] shrink-0 flex items-center justify-between gap-2">
           <div className="w-[44px] flex items-center justify-start">
@@ -213,7 +216,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                   setStep((prev) => (prev > 0 ? ((prev - 1) as 0 | 1 | 2) : 0));
                 }}
                 aria-label="Go back"
-                className="w-[44px] h-[44px] -ml-2 rounded-full flex items-center justify-center text-[#B5B5B5] hover:text-[#F2F2F0] transition-colors"
+                className="w-[44px] h-[44px] -ml-2 rounded-full flex items-center justify-center text-[#AEB4BD] hover:text-[#F2F2F0] transition-colors cursor-pointer"
               >
                 <ChevronLeft size={22} />
               </button>
@@ -233,7 +236,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                   aria-hidden="true"
                   className={cn(
                     'h-1.5 rounded-full transition-all duration-200',
-                    isCurrent ? 'w-6 bg-[#C87533]' : 'w-1.5 bg-[#26282C]'
+                    isCurrent ? 'w-6 bg-[#C87533]' : 'w-1.5 bg-white/25'
                   )}
                 />
               );
@@ -245,7 +248,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
               type="button"
               onClick={handleSkip}
               disabled={isSubmitting}
-              className="min-h-[44px] min-w-[44px] -mr-2 px-2 flex items-center justify-end text-[0.9375rem] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] transition-colors whitespace-nowrap disabled:opacity-40"
+              className="min-h-[44px] min-w-[44px] -mr-2 px-2 flex items-center justify-end text-[0.9375rem] font-medium text-[#AEB4BD] hover:text-[#F2F2F0] transition-colors whitespace-nowrap disabled:opacity-40 cursor-pointer"
             >
               Skip
             </button>
@@ -264,13 +267,13 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             {step === 0 && (
               <>
                 <div className="space-y-1.5">
-                  <p className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#C87533]">
+                  <p className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#E8964F]">
                     Step 1 of 3
                   </p>
                   <h1 className="text-[1.375rem] font-semibold tracking-[-0.02em] leading-[1.2] text-[#F2F2F0]">
                     What&apos;s your main goal?
                   </h1>
-                  <p className="text-[0.8125rem] text-[#B5B5B5]">
+                  <p className="text-[0.8125rem] text-[#AEB4BD]">
                     Choose one focus to tailor your setup.
                   </p>
                 </div>
@@ -289,10 +292,10 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           setGoal(opt.id);
                         }}
                         className={cn(
-                          'w-full min-h-[56px] px-4 rounded-[16px] border flex items-center justify-between gap-3 text-left transition-colors',
+                          'w-full min-h-[56px] px-4 rounded-[20px] flex items-center justify-between gap-3 text-left transition-colors glass-press cursor-pointer',
                           selected
-                            ? 'bg-[#C87533]/15 border-[#C87533] text-[#F2F2F0]'
-                            : 'bg-[#17181A] border-[#26282C] text-[#F2F2F0] hover:border-[#9A9DA3]'
+                            ? 'glass-card border-[#E8964F] bg-[#C87533]/18 text-[#F2F2F0]'
+                            : 'glass-card text-[#F2F2F0]'
                         )}
                       >
                         <span className="text-[0.9375rem] font-semibold">{opt.label}</span>
@@ -301,8 +304,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           className={cn(
                             'w-6 h-6 rounded-full border flex items-center justify-center shrink-0 transition-colors',
                             selected
-                              ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
-                              : 'border-[#26282C] bg-[#0E0F10]'
+                              ? 'bg-[#C87533] border-[#E8964F] text-[#0E0F10]'
+                              : 'border-white/25 bg-white/[0.06]'
                           )}
                         >
                           {selected && <Check size={14} strokeWidth={2.5} />}
@@ -317,13 +320,13 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             {step === 1 && (
               <>
                 <div className="space-y-1.5">
-                  <p className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#C87533]">
+                  <p className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#E8964F]">
                     Step 2 of 3
                   </p>
                   <h1 className="text-[1.375rem] font-semibold tracking-[-0.02em] leading-[1.2] text-[#F2F2F0]">
                     How many days per week can you train?
                   </h1>
-                  <p className="text-[0.8125rem] text-[#B5B5B5]">
+                  <p className="text-[0.8125rem] text-[#AEB4BD]">
                     We&apos;ll select the matching programme for you.
                   </p>
                 </div>
@@ -343,17 +346,17 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           setDaysPerWeek(days);
                         }}
                         className={cn(
-                          'w-full min-h-[60px] px-4 py-3 rounded-[16px] border flex items-center justify-between gap-3 text-left transition-colors',
+                          'w-full min-h-[60px] px-4 py-3 rounded-[20px] flex items-center justify-between gap-3 text-left transition-colors glass-press cursor-pointer',
                           selected
-                            ? 'bg-[#C87533]/15 border-[#C87533] text-[#F2F2F0]'
-                            : 'bg-[#17181A] border-[#26282C] text-[#F2F2F0] hover:border-[#9A9DA3]'
+                            ? 'glass-card border-[#E8964F] bg-[#C87533]/18 text-[#F2F2F0]'
+                            : 'glass-card text-[#F2F2F0]'
                         )}
                       >
                         <div className="min-w-0">
                           <div className="text-[0.9375rem] font-semibold leading-tight">
                             {days} days/week
                           </div>
-                          <div className="text-[0.8125rem] text-[#B5B5B5] leading-tight mt-0.5 truncate">
+                          <div className="text-[0.8125rem] text-[#AEB4BD] leading-tight mt-0.5 truncate">
                             {SPLIT_PLAN_LABELS[plan]}
                           </div>
                         </div>
@@ -362,8 +365,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           className={cn(
                             'w-6 h-6 rounded-full border flex items-center justify-center shrink-0 transition-colors',
                             selected
-                              ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
-                              : 'border-[#26282C] bg-[#0E0F10]'
+                              ? 'bg-[#C87533] border-[#E8964F] text-[#0E0F10]'
+                              : 'border-white/25 bg-white/[0.06]'
                           )}
                         >
                           {selected && <Check size={14} strokeWidth={2.5} />}
@@ -378,13 +381,13 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             {step === 2 && (
               <>
                 <div className="space-y-1.5">
-                  <p className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#C87533]">
+                  <p className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#E8964F]">
                     Step 3 of 3
                   </p>
                   <h1 className="text-[1.375rem] font-semibold tracking-[-0.02em] leading-[1.2] text-[#F2F2F0]">
                     What&apos;s your bodyweight?
                   </h1>
-                  <p className="text-[0.8125rem] text-[#B5B5B5]">
+                  <p className="text-[0.8125rem] text-[#AEB4BD]">
                     Optional — you can skip or update this anytime.
                   </p>
                 </div>
@@ -392,7 +395,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 <div className="space-y-2">
                   <label
                     htmlFor="onboarding-bodyweight"
-                    className="block text-[0.8125rem] font-medium text-[#B5B5B5]"
+                    className="block text-[0.8125rem] font-medium text-[#AEB4BD]"
                   >
                     Bodyweight (kg) · Optional
                   </label>
@@ -410,26 +413,25 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                       onChange={(e) => setWeightInput(e.target.value)}
                       aria-invalid={!weightValidation.valid}
                       className={cn(
-                        'w-full h-12 rounded-[12px] bg-[#17181A] border px-4 pr-12 text-[0.9375rem] text-[#F2F2F0] placeholder:text-[#B5B5B5] tabular-nums focus:outline-none transition-colors',
-                        !weightValidation.valid
-                          ? 'border-[#C87533]'
-                          : 'border-[#26282C] focus:border-[#C87533]'
+                        UI_TOKENS.inputOpaque,
+                        'w-full px-4 pr-12 tabular-nums transition-colors',
+                        !weightValidation.valid && 'border-[#E8964F]'
                       )}
                     />
-                    <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[0.8125rem] font-medium text-[#B5B5B5]">
+                    <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[0.8125rem] font-medium text-[#AEB4BD]">
                       kg
                     </span>
                   </div>
 
                   {!weightValidation.valid && weightValidation.error && (
-                    <p role="alert" className="text-[0.8125rem] text-[#C87533]">
+                    <p role="alert" className="text-[0.8125rem] text-[#E8964F]">
                       {weightValidation.error}
                     </p>
                   )}
                 </div>
 
-                <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 space-y-1">
-                  <div className="text-[0.75rem] font-semibold uppercase tracking-[0.12em] text-[#B5B5B5]">
+                <div className={cn(UI_TOKENS.card, 'p-4 space-y-1')}>
+                  <div className="text-[0.75rem] font-semibold uppercase tracking-[0.12em] text-[#AEB4BD]">
                     Daily protein target (estimate)
                   </div>
                   {liveProteinTarget !== null ? (
@@ -437,7 +439,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                       Protein target: {liveProteinTarget} g/day ({PROTEIN_GRAMS_PER_KG} g/kg · ISSN 1.4–2.0 g/kg guidance)
                     </p>
                   ) : (
-                    <p className="text-[0.8125rem] text-[#B5B5B5]">
+                    <p className="text-[0.8125rem] text-[#AEB4BD]">
                       Estimated at {PROTEIN_GRAMS_PER_KG} g/kg bodyweight (ISSN 1.4–2.0 g/kg guidance) once entered.
                     </p>
                   )}
@@ -453,7 +455,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             type="button"
             disabled={!canContinue}
             onClick={handlePrimaryAction}
-            className="w-full h-12 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold flex items-center justify-center transition-opacity disabled:opacity-40"
+            className={cn(UI_TOKENS.primaryBtn, 'w-full')}
           >
             {step === 2 ? (isSubmitting ? 'Saving…' : 'Finish') : 'Continue'}
           </button>

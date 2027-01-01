@@ -12,6 +12,8 @@ import { computeSummaryDetails } from '../lib/habits';
 import { WorkoutPRRecord } from '../lib/workoutShare';
 import { MetricSourceData, buildWorkoutPRSource } from '../lib/metricSources';
 import { MetricSourceSheet } from './MetricSourceSheet';
+import { cn } from '../lib/utils';
+import { UI_TOKENS } from '../lib/uiTokens';
 
 interface WorkoutSummaryPopupProps {
   session: WorkoutLog;
@@ -168,11 +170,11 @@ export const WorkoutSummaryPopup: React.FC<WorkoutSummaryPopupProps> = ({
     >
       <motion.div
         {...SHEET_MOTION_PROPS}
-        className="w-full max-w-sm rounded-t-[16px] sm:rounded-[16px] bg-[#17181A] border border-[#26282C] max-h-[92dvh] overflow-hidden flex flex-col"
+        className={cn(UI_TOKENS.sheet, 'w-full max-w-sm max-h-[92dvh] overflow-hidden flex flex-col')}
       >
-        <div className="p-4 border-b border-[#26282C] flex items-center justify-between gap-3 shrink-0">
+        <div className="p-4 border-b border-white/[0.12] flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0">
-            <span className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#C87533] block">
+            <span className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#E8964F] block">
               {readOnly ? 'Last session' : 'Workout complete'}
             </span>
             <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] mt-0.5 truncate">
@@ -183,7 +185,7 @@ export const WorkoutSummaryPopup: React.FC<WorkoutSummaryPopupProps> = ({
             type="button"
             onClick={() => handleFinish()}
             aria-label="Close summary"
-            className="w-[44px] h-[44px] rounded-full bg-[#0E0F10] border border-[#26282C] text-[#F2F2F0] flex items-center justify-center shrink-0"
+            className={cn(UI_TOKENS.iconCircleNested, 'shrink-0')}
           >
             <X size={20} />
           </button>
@@ -191,21 +193,21 @@ export const WorkoutSummaryPopup: React.FC<WorkoutSummaryPopupProps> = ({
 
         <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 space-y-3 pb-[max(env(safe-area-inset-bottom),16px)]">
           {/* Key stats: Volume, Sets (completed/total), Duration */}
-          <div className="grid grid-cols-3 divide-x divide-[#26282C] border-b border-[#26282C] pb-3">
+          <div className="grid grid-cols-3 divide-x divide-white/[0.12] border-b border-white/[0.12] pb-3">
             <div className="pr-2">
-              <span className="text-[0.75rem] text-[#B5B5B5] block">Volume</span>
+              <span className="text-[0.75rem] text-[#AEB4BD] block">Volume</span>
               <span className="text-[1.0625rem] font-semibold tabular-nums text-[#F2F2F0] mt-0.5 block">
                 {summary.totalVolume.toLocaleString()} kg
               </span>
             </div>
             <div className="px-2">
-              <span className="text-[0.75rem] text-[#B5B5B5] block">Sets</span>
+              <span className="text-[0.75rem] text-[#AEB4BD] block">Sets</span>
               <span className="text-[1.0625rem] font-semibold tabular-nums text-[#F2F2F0] mt-0.5 block">
                 {summary.setsLabel}
               </span>
             </div>
             <div className="pl-2">
-              <span className="text-[0.75rem] text-[#B5B5B5] block">Duration</span>
+              <span className="text-[0.75rem] text-[#AEB4BD] block">Duration</span>
               <span className="text-[1.0625rem] font-semibold tabular-nums text-[#F2F2F0] mt-0.5 block">
                 {summary.durationLabel}
               </span>
@@ -213,14 +215,14 @@ export const WorkoutSummaryPopup: React.FC<WorkoutSummaryPopupProps> = ({
           </div>
 
           {/* Personal Bests */}
-          <div className="rounded-[12px] bg-[#0E0F10] border border-[#26282C] p-3 space-y-1.5">
-            <div className="flex items-center gap-1.5 text-[0.75rem] font-semibold uppercase tracking-[0.12em] text-[#B5B5B5]">
-              <Trophy size={14} className="text-[#C87533]" />
+          <div className="rounded-[16px] glass-dense p-3 space-y-1.5">
+            <div className="flex items-center gap-1.5 text-[0.75rem] font-semibold uppercase tracking-[0.12em] text-[#AEB4BD]">
+              <Trophy size={14} className="text-[#E8964F]" />
               <span>Personal bests</span>
             </div>
             {!prsLoaded ? (
               <div className="space-y-2 py-0.5" aria-busy="true" aria-label="Loading personal bests">
-                <div className="h-4 w-3/4 rounded bg-[#17181A] animate-pulse" />
+                <div className="h-4 w-3/4 rounded bg-white/[0.08] animate-pulse" />
               </div>
             ) : summary.prs.length > 0 ? (
               <div className="space-y-1">
@@ -233,13 +235,13 @@ export const WorkoutSummaryPopup: React.FC<WorkoutSummaryPopupProps> = ({
                       setActiveSource(buildWorkoutPRSource(pr, session));
                     }}
                     aria-label={`View source for ${pr.exerciseName} personal best`}
-                    className="w-full min-h-[44px] flex items-center justify-between gap-2 text-[0.8125rem] text-left rounded-[8px] px-1 hover:bg-[#17181A] transition-colors"
+                    className="w-full min-h-[44px] flex items-center justify-between gap-2 text-[0.8125rem] text-left rounded-[10px] px-1 hover:bg-white/[0.06] transition-colors cursor-pointer"
                   >
                     <span className="font-medium text-[#F2F2F0] truncate inline-flex items-center gap-1.5 min-w-0">
                       <span className="truncate">{pr.exerciseName}</span>
-                      <Info size={12} className="text-[#B5B5B5] shrink-0" aria-hidden="true" />
+                      <Info size={12} className="text-[#AEB4BD] shrink-0" aria-hidden="true" />
                     </span>
-                    <span className="text-[#C87533] font-semibold tabular-nums shrink-0">
+                    <span className="text-[#E8964F] font-semibold tabular-nums shrink-0">
                       {pr.detail}
                     </span>
                   </button>
@@ -253,17 +255,17 @@ export const WorkoutSummaryPopup: React.FC<WorkoutSummaryPopupProps> = ({
                   setActiveSource(buildWorkoutPRSource(null, session));
                 }}
                 aria-label="View personal best calculation details"
-                className="w-full min-h-[44px] flex items-center justify-between gap-2 text-[0.8125rem] text-[#B5B5B5] text-left rounded-[8px] px-1 hover:bg-[#17181A] transition-colors"
+                className="w-full min-h-[44px] flex items-center justify-between gap-2 text-[0.8125rem] text-[#AEB4BD] text-left rounded-[10px] px-1 hover:bg-white/[0.06] transition-colors cursor-pointer"
               >
                 <span>No new PBs</span>
-                <Info size={13} className="text-[#B5B5B5] shrink-0" aria-hidden="true" />
+                <Info size={13} className="text-[#AEB4BD] shrink-0" aria-hidden="true" />
               </button>
             )}
           </div>
 
           {/* Muscles trained (deduplicated from completed exercises) */}
           <div className="space-y-1.5">
-            <span className="text-[0.75rem] font-semibold uppercase tracking-[0.12em] text-[#B5B5B5] block">
+            <span className="text-[0.75rem] font-semibold uppercase tracking-[0.12em] text-[#AEB4BD] block">
               Muscles trained
             </span>
             {summary.musclesTrained.length > 0 ? (
@@ -271,21 +273,21 @@ export const WorkoutSummaryPopup: React.FC<WorkoutSummaryPopupProps> = ({
                 {summary.musclesTrained.map((muscle) => (
                   <span
                     key={muscle}
-                    className="h-[28px] px-2.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.75rem] font-medium text-[#F2F2F0] inline-flex items-center"
+                    className="h-[28px] px-2.5 rounded-full glass-lite text-[0.75rem] font-medium text-[#F2F2F0] inline-flex items-center"
                   >
                     {muscle}
                   </span>
                 ))}
               </div>
             ) : (
-              <p className="text-[0.8125rem] text-[#B5B5B5]">No completed exercises logged</p>
+              <p className="text-[0.8125rem] text-[#AEB4BD]">No completed exercises logged</p>
             )}
           </div>
 
-          <div className="grid grid-cols-2 divide-x divide-[#26282C] border-y border-[#26282C] py-3">
+          <div className="grid grid-cols-2 divide-x divide-white/[0.12] border-y border-white/[0.12] py-3">
             <div className="pr-3 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-[0.8125rem] text-[#B5B5B5]">
-                <Flame size={14} className="text-[#C87533]" />
+              <div className="flex items-center gap-1.5 text-[0.8125rem] text-[#AEB4BD]">
+                <Flame size={14} className="text-[#E8964F]" />
                 <span>Est. kcal</span>
               </div>
               <span className="text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0]">
@@ -293,8 +295,8 @@ export const WorkoutSummaryPopup: React.FC<WorkoutSummaryPopupProps> = ({
               </span>
             </div>
             <div className="pl-3 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-[0.8125rem] text-[#B5B5B5]">
-                <Shield size={14} className="text-[#C87533]" />
+              <div className="flex items-center gap-1.5 text-[0.8125rem] text-[#AEB4BD]">
+                <Shield size={14} className="text-[#E8964F]" />
                 <span>Recovery</span>
               </div>
               <span className="text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0]">
@@ -307,22 +309,22 @@ export const WorkoutSummaryPopup: React.FC<WorkoutSummaryPopupProps> = ({
             <div className="space-y-3">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-[0.8125rem] font-medium text-[#B5B5B5]">
-                    <Zap size={14} className="text-[#C87533]" />
+                  <div className="flex items-center gap-2 text-[0.8125rem] font-medium text-[#AEB4BD]">
+                    <Zap size={14} className="text-[#E8964F]" />
                     <span>Effort (RPE)</span>
                   </div>
                   <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] tabular-nums">
                     {rpe !== null ? (
                       <>
-                        {rpe} <span className="text-[0.8125rem] text-[#B5B5B5] font-normal">/ 10</span>
+                        {rpe} <span className="text-[0.8125rem] text-[#AEB4BD] font-normal">/ 10</span>
                       </>
                     ) : (
-                      <span className="text-[#B5B5B5]">—</span>
+                      <span className="text-[#AEB4BD]">—</span>
                     )}
                   </span>
                 </div>
                 <div className="relative h-[44px] w-full flex items-center">
-                  <div className="relative h-2 w-full bg-[#26282C] rounded-full overflow-hidden">
+                  <div className="relative h-2 w-full bg-white/[0.12] rounded-full overflow-hidden">
                     <div
                       style={{ width: rpe !== null ? `${(rpe / 10) * 100}%` : '0%' }}
                       className="absolute inset-y-0 left-0 bg-[#C87533] rounded-full"
@@ -345,26 +347,26 @@ export const WorkoutSummaryPopup: React.FC<WorkoutSummaryPopupProps> = ({
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-[0.8125rem] font-medium text-[#B5B5B5]">
-                    <Activity size={14} className="text-[#B5B5B5]" />
+                  <div className="flex items-center gap-2 text-[0.8125rem] font-medium text-[#AEB4BD]">
+                    <Activity size={14} className="text-[#AEB4BD]" />
                     <span>Soreness</span>
                   </div>
                   <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] tabular-nums">
                     {soreness !== null ? (
                       <>
                         {soreness}{' '}
-                        <span className="text-[0.8125rem] text-[#B5B5B5] font-normal">/ 10</span>
+                        <span className="text-[0.8125rem] text-[#AEB4BD] font-normal">/ 10</span>
                       </>
                     ) : (
-                      <span className="text-[#B5B5B5]">—</span>
+                      <span className="text-[#AEB4BD]">—</span>
                     )}
                   </span>
                 </div>
                 <div className="relative h-[44px] w-full flex items-center">
-                  <div className="relative h-2 w-full bg-[#26282C] rounded-full overflow-hidden">
+                  <div className="relative h-2 w-full bg-white/[0.12] rounded-full overflow-hidden">
                     <div
                       style={{ width: soreness !== null ? `${(soreness / 10) * 100}%` : '0%' }}
-                      className="absolute inset-y-0 left-0 bg-[#9A9DA3] rounded-full"
+                      className="absolute inset-y-0 left-0 bg-[#AEB4BD] rounded-full"
                     />
                   </div>
                   <input
@@ -389,7 +391,7 @@ export const WorkoutSummaryPopup: React.FC<WorkoutSummaryPopupProps> = ({
               type="button"
               onClick={handleFinish}
               disabled={isSaving}
-              className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] font-semibold text-[0.9375rem] disabled:opacity-40"
+              className={cn(UI_TOKENS.primaryBtn, 'w-full')}
             >
               {readOnly ? 'Done' : isSaving ? 'Saving workout...' : 'Save workout'}
             </button>
@@ -398,7 +400,7 @@ export const WorkoutSummaryPopup: React.FC<WorkoutSummaryPopupProps> = ({
               <button
                 type="button"
                 onClick={handleShare}
-                className="h-[48px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.9375rem] font-medium text-[#F2F2F0] flex items-center justify-center gap-2"
+                className={UI_TOKENS.secondaryBtnNested}
               >
                 <Share2 size={16} />
                 Share
@@ -406,7 +408,7 @@ export const WorkoutSummaryPopup: React.FC<WorkoutSummaryPopupProps> = ({
               <button
                 type="button"
                 onClick={handleExportPDF}
-                className="h-[48px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.9375rem] font-medium text-[#F2F2F0] flex items-center justify-center gap-2"
+                className={UI_TOKENS.secondaryBtnNested}
               >
                 <FileText size={16} />
                 PDF

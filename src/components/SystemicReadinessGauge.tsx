@@ -23,10 +23,10 @@ export const SystemicReadinessGauge: React.FC<Props> = ({ readinessScore, mpsWin
   };
 
   const getStatusColor = () => {
-    if (!hasData) return 'text-[#B5B5B5]';
-    if (isOptimal) return 'text-[#C87533]';
-    if (isFatigued) return 'text-[#B5B5B5]';
-    return 'text-[#C87533]';
+    if (!hasData) return 'text-[#AEB4BD]';
+    if (isOptimal) return 'text-[#E8964F]';
+    if (isFatigued) return 'text-[#AEB4BD]';
+    return 'text-[#E8964F]';
   };
 
   return (
@@ -35,7 +35,7 @@ export const SystemicReadinessGauge: React.FC<Props> = ({ readinessScore, mpsWin
         <span
           className={cn(
             'text-[1.375rem] font-semibold tracking-[-0.02em] tabular-nums leading-none',
-            hasData ? 'text-[#F2F2F0]' : 'text-[#B5B5B5]'
+            hasData ? 'text-[#F2F2F0]' : 'text-[#AEB4BD]'
           )}
         >
           {hasData ? `${clampedScore}%` : '—'}
@@ -46,13 +46,13 @@ export const SystemicReadinessGauge: React.FC<Props> = ({ readinessScore, mpsWin
       </div>
 
       {hasMpsData && !compact && (
-        <span className="text-[0.8125rem] text-[#B5B5B5] tabular-nums">
+        <span className="text-[0.8125rem] text-[#AEB4BD] tabular-nums">
           {Math.round(mpsWindowHours!)}h since last session
         </span>
       )}
 
       {!hasData && (
-        <p className="text-[0.8125rem] text-[#B5B5B5] max-w-xs">
+        <p className="text-[0.8125rem] text-[#AEB4BD] max-w-xs">
           Log a workout or your sleep and protein to see readiness.
         </p>
       )}

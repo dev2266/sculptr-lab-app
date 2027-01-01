@@ -15,8 +15,6 @@ export const ScrollFadeStrip: React.FC<ScrollFadeStripProps> = ({
   children,
   className,
   scrollerClassName,
-  fadeColor = '#0E0F10',
-  fadeWidthClassName = 'w-6',
   role,
   ariaLabel,
 }) => {
@@ -53,6 +51,15 @@ export const ScrollFadeStrip: React.FC<ScrollFadeStripProps> = ({
     };
   }, [children, updateFades]);
 
+  const maskGradient =
+    canScrollLeft && canScrollRight
+      ? 'linear-gradient(to right, transparent 0px, black 22px, black calc(100% - 22px), transparent 100%)'
+      : canScrollLeft
+      ? 'linear-gradient(to right, transparent 0px, black 22px, black 100%)'
+      : canScrollRight
+      ? 'linear-gradient(to right, black 0px, black calc(100% - 22px), transparent 100%)'
+      : undefined;
+
   return (
     <div className={cn('relative min-w-0', className)}>
       <div
@@ -60,30 +67,18 @@ export const ScrollFadeStrip: React.FC<ScrollFadeStripProps> = ({
         role={role}
         aria-label={ariaLabel}
         onScroll={updateFades}
+        style={
+          maskGradient
+            ? {
+                WebkitMaskImage: maskGradient,
+                maskImage: maskGradient,
+              }
+            : undefined
+        }
         className={cn('overflow-x-auto no-scrollbar', scrollerClassName)}
       >
         {children}
       </div>
-
-      <div
-        aria-hidden="true"
-        style={{ backgroundImage: `linear-gradient(to right, ${fadeColor}, transparent)` }}
-        className={cn(
-          'pointer-events-none absolute inset-y-0 left-0 z-10 transition-opacity duration-150',
-          fadeWidthClassName,
-          canScrollLeft ? 'opacity-100' : 'opacity-0'
-        )}
-      />
-
-      <div
-        aria-hidden="true"
-        style={{ backgroundImage: `linear-gradient(to left, ${fadeColor}, transparent)` }}
-        className={cn(
-          'pointer-events-none absolute inset-y-0 right-0 z-10 transition-opacity duration-150',
-          fadeWidthClassName,
-          canScrollRight ? 'opacity-100' : 'opacity-0'
-        )}
-      />
     </div>
   );
 };

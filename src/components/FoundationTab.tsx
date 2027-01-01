@@ -424,25 +424,25 @@ export const FoundationTab: React.FC = () => {
 
   const scoreStatusColor =
     recoveryScore === null
-      ? 'text-[#B5B5B5]'
+      ? 'text-[#AEB4BD]'
       : recoveryScore > 80
-      ? 'text-[#C87533]'
+      ? 'text-[#E8964F]'
       : recoveryScore > 60
       ? 'text-[#F2F2F0]'
-      : 'text-[#B5B5B5]';
+      : 'text-[#AEB4BD]';
 
   return (
     <div className={UI_TOKENS.pageShell}>
       <div className="w-full flex items-center justify-between gap-2">
-        <p className="text-[0.75rem] font-normal text-[#B5B5B5]">Recovery estimate &amp; daily check-in</p>
+        <p className="text-[0.75rem] font-normal text-[#AEB4BD]">Recovery estimate &amp; daily check-in</p>
         <span
           role="status"
           aria-live="polite"
           className={cn(
-            'h-[26px] px-2.5 rounded-full border text-[0.75rem] font-medium inline-flex items-center shrink-0 tabular-nums',
+            'h-[26px] px-2.5 rounded-full text-[0.75rem] font-medium inline-flex items-center shrink-0 tabular-nums glass-lite',
             saveState === 'unsaved' || saveState === 'saving' || saveState === 'error'
-              ? 'bg-[#17181A] border-[#C87533] text-[#C87533]'
-              : 'bg-[#17181A] border-[#26282C] text-[#B5B5B5]'
+              ? '!border-[#C87533]/75 text-[#E8964F]'
+              : 'text-[#AEB4BD]'
           )}
         >
           {saveState === 'saving'
@@ -468,17 +468,17 @@ export const FoundationTab: React.FC = () => {
 
       <div className="w-full space-y-3 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start lg:space-y-0">
         <div className="space-y-3">
-          <Reveal as="section" delay={0} className="w-full rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
+          <Reveal as="section" delay={0} className="w-full rounded-[20px] glass-card overflow-hidden">
             {isLoading ? (
               <div className="p-4 flex flex-col gap-2" aria-busy="true" aria-label="Loading recovery score">
                 <div className="flex items-baseline justify-between gap-3">
                   <div className="space-y-1.5">
-                    <div className="h-3 w-24 rounded bg-[#26282C] animate-pulse" />
-                    <div className="h-5 w-28 rounded bg-[#26282C] animate-pulse" />
+                    <div className="h-3 w-24 rounded bg-white/[0.08] animate-pulse" />
+                    <div className="h-5 w-28 rounded bg-white/[0.08] animate-pulse" />
                   </div>
-                  <div className="h-6 w-12 rounded bg-[#26282C] animate-pulse" />
+                  <div className="h-6 w-12 rounded bg-white/[0.08] animate-pulse" />
                 </div>
-                <div className="h-3.5 w-4/5 rounded bg-[#26282C] animate-pulse" />
+                <div className="h-3.5 w-4/5 rounded bg-white/[0.08] animate-pulse" />
               </div>
             ) : (
               <button
@@ -499,13 +499,13 @@ export const FoundationTab: React.FC = () => {
                   );
                 }}
                 aria-label="View recovery score formula and source"
-                className="w-full p-4 flex flex-col gap-1.5 text-left hover:bg-[#0E0F10]/40 transition-colors"
+                className="w-full p-4 flex flex-col gap-1.5 text-left hover:bg-white/[0.04] transition-colors"
               >
                 <div className="flex items-baseline justify-between gap-3 w-full">
                   <div>
-                    <span className="text-[0.75rem] text-[#B5B5B5] inline-flex items-center gap-1">
+                    <span className="text-[0.75rem] text-[#AEB4BD] inline-flex items-center gap-1">
                       Recovery estimate
-                      <Info size={12} className="text-[#C87533] shrink-0" aria-hidden="true" />
+                      <Info size={12} className="text-[#E8964F] shrink-0" aria-hidden="true" />
                     </span>
                     <h2 className={cn('text-[1.0625rem] font-semibold tracking-[-0.02em] mt-0.5', scoreStatusColor)}>
                       {recoveryScore === null
@@ -520,14 +520,14 @@ export const FoundationTab: React.FC = () => {
                   <span
                     className={cn(
                       'text-[1.375rem] font-semibold tracking-[-0.02em] tabular-nums leading-none',
-                      recoveryScore !== null ? 'text-[#F2F2F0]' : 'text-[#B5B5B5]'
+                      recoveryScore !== null ? 'text-[#F2F2F0]' : 'text-[#AEB4BD]'
                     )}
                   >
                     {recoveryScore !== null ? `${recoveryScore}%` : '—'}
                   </span>
                 </div>
 
-                <p className="text-[0.75rem] text-[#B5B5B5]">
+                <p className="text-[0.75rem] text-[#AEB4BD]">
                   {recoveryScore === null
                     ? 'Log at least 2 of weight, sleep (CDC/NSF 7–9 h), and protein to estimate recovery.'
                     : recoveryScore > 80
@@ -541,11 +541,11 @@ export const FoundationTab: React.FC = () => {
           </Reveal>
 
           <div className="space-y-2 w-full">
-            <div className="w-full rounded-[16px] bg-[#17181A] border border-[#26282C] grid grid-cols-3 divide-x divide-[#26282C]">
-              <div className="p-4 flex flex-col gap-1">
+            <div className="w-full rounded-[20px] glass-card grid grid-cols-3 divide-x divide-white/[0.10]">
+              <div className="p-3.5 sm:p-4 flex flex-col gap-1.5">
                 <div className="flex items-center gap-1.5">
-                  <Weight size={13} className="text-[#C87533] shrink-0" />
-                  <span className="text-[0.75rem] font-medium text-[#B5B5B5]">Weight</span>
+                  <Weight size={13} className="text-[#E8964F] shrink-0" />
+                  <span className="text-[0.75rem] font-medium text-[#AEB4BD]">Weight</span>
                 </div>
                 <input
                   type="number"
@@ -561,14 +561,14 @@ export const FoundationTab: React.FC = () => {
                     setSaveState('unsaved');
                   }}
                   onBlur={handleWeightSubmit}
-                  className="w-full h-[48px] px-1 bg-transparent border-b border-[#26282C] focus:border-[#C87533] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#B5B5B5]"
+                  className="w-full h-[46px] px-1.5 glass-input-opaque rounded-[14px] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#AEB4BD]"
                 />
               </div>
 
-              <div className="p-4 flex flex-col gap-1">
+              <div className="p-3.5 sm:p-4 flex flex-col gap-1.5">
                 <div className="flex items-center gap-1.5">
-                  <Moon size={13} className="text-[#C87533] shrink-0" />
-                  <span className="text-[0.75rem] font-medium text-[#B5B5B5]">Sleep</span>
+                  <Moon size={13} className="text-[#E8964F] shrink-0" />
+                  <span className="text-[0.75rem] font-medium text-[#AEB4BD]">Sleep</span>
                 </div>
                 <input
                   type="number"
@@ -584,14 +584,14 @@ export const FoundationTab: React.FC = () => {
                     setSaveState('unsaved');
                   }}
                   onBlur={handleSleepSubmit}
-                  className="w-full h-[48px] px-1 bg-transparent border-b border-[#26282C] focus:border-[#C87533] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#B5B5B5]"
+                  className="w-full h-[46px] px-1.5 glass-input-opaque rounded-[14px] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#AEB4BD]"
                 />
               </div>
 
-              <div className="p-4 flex flex-col gap-1">
+              <div className="p-3.5 sm:p-4 flex flex-col gap-1.5">
                 <div className="flex items-center gap-1.5">
-                  <Beef size={13} className="text-[#C87533] shrink-0" />
-                  <span className="text-[0.75rem] font-medium text-[#B5B5B5]">Protein</span>
+                  <Beef size={13} className="text-[#E8964F] shrink-0" />
+                  <span className="text-[0.75rem] font-medium text-[#AEB4BD]">Protein</span>
                 </div>
                 <input
                   type="number"
@@ -606,12 +606,12 @@ export const FoundationTab: React.FC = () => {
                     setSaveState('unsaved');
                   }}
                   onBlur={handleProteinSubmit}
-                  className="w-full h-[48px] px-1 bg-transparent border-b border-[#26282C] focus:border-[#C87533] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#B5B5B5]"
+                  className="w-full h-[46px] px-1.5 glass-input-opaque rounded-[14px] focus:outline-none text-center text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#AEB4BD]"
                 />
               </div>
             </div>
             {validationError && (
-              <p className="text-[0.75rem] text-[#C87533] px-1">{validationError}</p>
+              <p className="text-[0.75rem] text-[#E8964F] px-1">{validationError}</p>
             )}
           </div>
 
@@ -622,9 +622,9 @@ export const FoundationTab: React.FC = () => {
                 haptics.light();
                 setActiveOverlay('vault');
               }}
-              className="h-[48px] w-full px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] flex flex-row items-center justify-center gap-2 overflow-hidden transition-colors active:scale-[0.98]"
+              className={cn(UI_TOKENS.secondaryBtn, 'w-full px-3')}
             >
-              <Shield size={20} className="text-[#C87533] shrink-0" />
+              <Shield size={20} className="text-[#E8964F] shrink-0" />
               <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] whitespace-nowrap leading-none">
                 Backup &amp; export
               </span>
@@ -636,9 +636,9 @@ export const FoundationTab: React.FC = () => {
                 haptics.light();
                 setShowPumpMode(true);
               }}
-              className="h-[48px] w-full px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] flex flex-row items-center justify-center gap-2 overflow-hidden transition-colors active:scale-[0.98]"
+              className={cn(UI_TOKENS.secondaryBtn, 'w-full px-3')}
             >
-              <Camera size={20} className="text-[#C87533] shrink-0" />
+              <Camera size={20} className="text-[#E8964F] shrink-0" />
               <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] whitespace-nowrap leading-none">
                 Progress photo
               </span>
@@ -653,17 +653,18 @@ export const FoundationTab: React.FC = () => {
 
       {activeOverlay === 'vault' && (
         <div className="fixed inset-0 z-[200] bg-[#0E0F10] flex flex-col animate-sheet-slide-up">
-          <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto flex flex-col flex-1 min-h-0">
-            <div className="flex justify-between items-center px-4 md:px-6 h-[56px] pt-[env(safe-area-inset-top)] bg-[#0E0F10] border-b border-[#26282C]">
+          <div aria-hidden="true" className="app-ambient-backdrop" />
+          <div className="relative z-10 w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto flex flex-col flex-1 min-h-0">
+            <div className="flex justify-between items-center px-4 md:px-6 h-[56px] pt-[env(safe-area-inset-top)] glass-strong rounded-none border-x-0 border-t-0">
               <div>
-                <p className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-[#B5B5B5] leading-none">Local data</p>
+                <p className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-[#AEB4BD] leading-none">Local data</p>
                 <h3 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight mt-0.5">Backup &amp; export</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveOverlay(null)}
                 aria-label="Close"
-                className="w-[44px] h-[44px] flex items-center justify-center bg-black/50 border border-white/20 backdrop-blur-md rounded-full text-[#F2F2F0] active:scale-[0.98] transition-transform"
+                className={UI_TOKENS.iconCircleNested}
               >
                 <X size={20} />
               </button>
@@ -678,11 +679,11 @@ export const FoundationTab: React.FC = () => {
                 className="text-[16px] hidden"
               />
               <LocalOnlyNotice />
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-[#17181A] border border-[#26282C] px-4 py-3">
-                <span className="text-[0.8125rem] font-medium text-[#B5B5B5]">Backup status</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[20px] glass-card px-4 py-3">
+                <span className="text-[0.8125rem] font-medium text-[#AEB4BD]">Backup status</span>
                 <LastExportedBadge />
               </div>
-              <p className="text-[0.8125rem] text-[#B5B5B5]">
+              <p className="text-[0.8125rem] text-[#AEB4BD]">
                 Export or restore all workouts, nutrition, and recovery logs as JSON, download a PDF training summary, or clear local storage.
               </p>
 
@@ -691,87 +692,87 @@ export const FoundationTab: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleBackup}
-                    className="w-full min-h-[56px] max-h-[64px] px-4 py-2 flex items-center justify-between gap-2 bg-[#17181A] border border-[#26282C] rounded-[16px] hover:bg-[#17181A]/80 transition-colors"
+                    className="w-full min-h-[56px] max-h-[64px] px-4 py-2 flex items-center justify-between gap-2 glass-lite glass-press rounded-[20px]"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="w-[40px] h-[40px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[#C87533] flex items-center justify-center shrink-0">
+                      <div className="w-[40px] h-[40px] rounded-[14px] glass-dense text-[#E8964F] flex items-center justify-center shrink-0">
                         <Cloud size={20} />
                       </div>
                       <div className="text-left min-w-0 flex-1">
                         <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] block leading-tight truncate">Export backup</span>
-                        <span className="text-[0.8125rem] text-[#B5B5B5] block leading-tight mt-0.5 truncate">Download full JSON file</span>
+                        <span className="text-[0.8125rem] text-[#AEB4BD] block leading-tight mt-0.5 truncate">Download full JSON file</span>
                       </div>
                     </div>
-                    <ChevronRight size={18} className="text-[#B5B5B5] shrink-0" />
+                    <ChevronRight size={18} className="text-[#AEB4BD] shrink-0" />
                   </button>
                 </Reorder.Item>
                 <Reorder.Item value="import" as="li">
                   <button
                     type="button"
                     onClick={() => importFileRef.current?.click()}
-                    className="w-full min-h-[56px] max-h-[64px] px-4 py-2 flex items-center justify-between gap-2 bg-[#17181A] border border-[#26282C] rounded-[16px] hover:bg-[#17181A]/80 transition-colors"
+                    className="w-full min-h-[56px] max-h-[64px] px-4 py-2 flex items-center justify-between gap-2 glass-lite glass-press rounded-[20px]"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="w-[40px] h-[40px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[#C87533] flex items-center justify-center shrink-0">
+                      <div className="w-[40px] h-[40px] rounded-[14px] glass-dense text-[#E8964F] flex items-center justify-center shrink-0">
                         <Upload size={20} />
                       </div>
                       <div className="text-left min-w-0 flex-1">
                         <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] block leading-tight truncate">Import backup</span>
-                        <span className="text-[0.8125rem] text-[#B5B5B5] block leading-tight mt-0.5 truncate">Restore from JSON file</span>
+                        <span className="text-[0.8125rem] text-[#AEB4BD] block leading-tight mt-0.5 truncate">Restore from JSON file</span>
                       </div>
                     </div>
-                    <ChevronRight size={18} className="text-[#B5B5B5] shrink-0" />
+                    <ChevronRight size={18} className="text-[#AEB4BD] shrink-0" />
                   </button>
                 </Reorder.Item>
                 <Reorder.Item value="report" as="li">
                   <button
                     type="button"
                     onClick={generateReport}
-                    className="w-full min-h-[56px] max-h-[64px] px-4 py-2 flex items-center justify-between gap-2 bg-[#17181A] border border-[#26282C] rounded-[16px] hover:bg-[#17181A]/80 transition-colors"
+                    className="w-full min-h-[56px] max-h-[64px] px-4 py-2 flex items-center justify-between gap-2 glass-lite glass-press rounded-[20px]"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="w-[40px] h-[40px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[#C87533] flex items-center justify-center shrink-0">
+                      <div className="w-[40px] h-[40px] rounded-[14px] glass-dense text-[#E8964F] flex items-center justify-center shrink-0">
                         <FileText size={20} />
                       </div>
                       <div className="text-left min-w-0 flex-1">
                         <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] block leading-tight truncate">Create PDF report</span>
-                        <span className="text-[0.8125rem] text-[#B5B5B5] block leading-tight mt-0.5 truncate">Export workout summary</span>
+                        <span className="text-[0.8125rem] text-[#AEB4BD] block leading-tight mt-0.5 truncate">Export workout summary</span>
                       </div>
                     </div>
-                    <ChevronRight size={18} className="text-[#B5B5B5] shrink-0" />
+                    <ChevronRight size={18} className="text-[#AEB4BD] shrink-0" />
                   </button>
                 </Reorder.Item>
                 <Reorder.Item value="reset" as="li">
                   <button
                     type="button"
                     onClick={() => setShowResetConfirm(true)}
-                    className="w-full min-h-[56px] max-h-[64px] px-4 py-2 flex items-center justify-between gap-2 bg-[#17181A] border border-[#C87533]/60 rounded-[16px]"
+                    className="w-full min-h-[56px] max-h-[64px] px-4 py-2 flex items-center justify-between gap-2 glass-lite glass-press !border-[#C87533]/65 rounded-[20px]"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="w-[40px] h-[40px] rounded-[12px] bg-[#0E0F10] border border-[#C87533]/40 text-[#C87533] flex items-center justify-center shrink-0">
+                      <div className="w-[40px] h-[40px] rounded-[14px] glass-dense !border-[#C87533]/50 text-[#E8964F] flex items-center justify-center shrink-0">
                         <Trash2 size={20} />
                       </div>
                       <div className="text-left min-w-0 flex-1">
-                        <span className="text-[0.9375rem] font-semibold text-[#C87533] block leading-tight truncate">Clear local data</span>
-                        <span className="text-[0.8125rem] text-[#B5B5B5] block leading-tight mt-0.5 truncate">Remove all saved workouts</span>
+                        <span className="text-[0.9375rem] font-semibold text-[#E8964F] block leading-tight truncate">Clear local data</span>
+                        <span className="text-[0.8125rem] text-[#AEB4BD] block leading-tight mt-0.5 truncate">Remove all saved workouts</span>
                       </div>
                     </div>
-                    <ChevronRight size={18} className="text-[#C87533] shrink-0" />
+                    <ChevronRight size={18} className="text-[#E8964F] shrink-0" />
                   </button>
                 </Reorder.Item>
               </Reorder.Group>
 
               {pendingImport && (
-                <div className="p-4 bg-[#17181A] border border-[#C87533] rounded-[16px] space-y-3">
+                <div className="p-4 glass-strong !border-[#C87533]/75 rounded-[24px] space-y-3">
                   <div className="space-y-1 text-left">
                     <p className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Restore backup?</p>
-                    <p className="text-[0.8125rem] text-[#B5B5B5] break-words">
+                    <p className="text-[0.8125rem] text-[#AEB4BD] break-words">
                       File: <span className="text-[#F2F2F0]">{pendingImport.fileName}</span>
                     </p>
-                    <div className="rounded-[12px] bg-[#0E0F10] border border-[#26282C] divide-y divide-[#26282C] mt-2">
+                    <div className="rounded-[16px] glass-dense divide-y divide-white/[0.10] mt-2">
                       {BACKUP_STORE_NAMES.map((store) => (
                         <div key={store} className="px-3 py-1.5 flex items-center justify-between text-[0.75rem]">
-                          <span className="text-[#B5B5B5]">{BACKUP_STORE_LABELS[store]}</span>
+                          <span className="text-[#AEB4BD]">{BACKUP_STORE_LABELS[store]}</span>
                           <span className="text-[#F2F2F0] font-semibold tabular-nums">{pendingImport.counts[store]}</span>
                         </div>
                       ))}
@@ -781,14 +782,14 @@ export const FoundationTab: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setPendingImport(null)}
-                      className="flex-1 h-[48px] bg-[#0E0F10] border border-[#26282C] rounded-[12px] text-[0.9375rem] font-medium text-[#F2F2F0]"
+                      className={cn(UI_TOKENS.secondaryBtnNested, 'flex-1')}
                     >
                       Cancel
                     </button>
                     <button
                       type="button"
                       onClick={confirmImport}
-                      className="flex-1 h-[48px] bg-[#C87533] text-[#0E0F10] rounded-[12px] text-[0.9375rem] font-semibold"
+                      className={cn(UI_TOKENS.primaryBtn, 'flex-1')}
                     >
                       Restore
                     </button>
@@ -797,19 +798,19 @@ export const FoundationTab: React.FC = () => {
               )}
 
               {showResetConfirm && (
-                <div className="p-4 bg-[#17181A] border border-[#C87533] rounded-[16px] space-y-3">
+                <div className="p-4 glass-strong !border-[#C87533]/75 rounded-[24px] space-y-3">
                   <div className="flex flex-col items-center gap-2 text-center">
-                    <div className="w-10 h-10 bg-[#0E0F10] border border-[#C87533]/50 rounded-full flex items-center justify-center">
-                      <Activity size={20} className="text-[#C87533]" />
+                    <div className="w-10 h-10 glass-lite !border-[#C87533]/50 rounded-full flex items-center justify-center">
+                      <Activity size={20} className="text-[#E8964F]" />
                     </div>
                     <p className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Delete all local data?</p>
                   </div>
-                  <p className="text-[0.8125rem] text-[#B5B5B5] leading-relaxed">
+                  <p className="text-[0.8125rem] text-[#AEB4BD] leading-relaxed">
                     This erases all local workouts, nutrition, recovery, photos, settings, and app caches from this device.
                     {user && !isGuest ? ' Cloud copies in your Google account are not deleted.' : ''}
                   </p>
                   <div className="space-y-1.5 text-left">
-                    <label htmlFor="foundation-delete-confirm" className="text-[0.75rem] text-[#B5B5B5] block">
+                    <label htmlFor="foundation-delete-confirm" className="text-[0.75rem] text-[#AEB4BD] block">
                       Type <span className="text-[#F2F2F0] font-semibold">{DELETE_CONFIRM_TEXT}</span> to confirm
                     </label>
                     <input
@@ -821,7 +822,7 @@ export const FoundationTab: React.FC = () => {
                       autoCapitalize="characters"
                       spellCheck={false}
                       placeholder={DELETE_CONFIRM_TEXT}
-                      className="w-full h-[48px] px-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.9375rem] text-[#F2F2F0]"
+                      className={cn(UI_TOKENS.inputOpaque, 'w-full')}
                     />
                   </div>
                   <div className="flex gap-3">
@@ -831,7 +832,7 @@ export const FoundationTab: React.FC = () => {
                         setDeleteConfirmText('');
                         setShowResetConfirm(false);
                       }}
-                      className="flex-1 h-[48px] bg-[#0E0F10] border border-[#26282C] rounded-[12px] text-[0.9375rem] font-medium text-[#F2F2F0]"
+                      className={cn(UI_TOKENS.secondaryBtnNested, 'flex-1')}
                     >
                       Cancel
                     </button>
@@ -839,7 +840,7 @@ export const FoundationTab: React.FC = () => {
                       type="button"
                       onClick={handleReset}
                       disabled={!isDeleteConfirmationValid(deleteConfirmText)}
-                      className="flex-1 h-[48px] bg-[#C87533] text-[#0E0F10] rounded-[12px] text-[0.9375rem] font-semibold disabled:opacity-40"
+                      className={cn(UI_TOKENS.primaryBtn, 'flex-1')}
                     >
                       Delete data
                     </button>

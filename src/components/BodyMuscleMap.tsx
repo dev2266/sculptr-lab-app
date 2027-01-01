@@ -996,7 +996,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
       aria-label="Muscle recovery map"
       data-expanded={expanded ? 'true' : 'false'}
       className={cn(
-        'relative w-full min-h-[420px] sm:max-w-2xl sm:mx-auto sm:rounded-[16px] sm:border sm:border-[#26282C] lg:max-w-none lg:mx-0 bg-black overflow-hidden select-none',
+        'relative w-full min-h-[420px] sm:max-w-2xl sm:mx-auto sm:rounded-[20px] sm:border sm:border-white/[0.18] sm:shadow-[0_8px_32px_rgba(0,0,0,0.35)] lg:max-w-none lg:mx-0 bg-black overflow-hidden select-none',
         !prefersReducedMotion &&
           'transition-[height] duration-[280ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]',
         expanded ? 'h-[82vh] max-h-[100dvh] lg:h-[680px] lg:max-h-[760px]' : 'h-[62vh] lg:h-[640px]'
@@ -1051,7 +1051,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                 onOpenSettings();
               }}
               aria-label="Open settings"
-              className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full bg-black/50 border border-white/20 backdrop-blur-md flex items-center justify-center text-white/90 hover:text-white hover:bg-black/60 transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533] cursor-pointer"
+              className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full glass glass-press flex items-center justify-center text-white/95 hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533] cursor-pointer"
             >
               <Settings size={18} strokeWidth={1.8} />
             </button>
@@ -1067,7 +1067,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
             onPointerUp={(e) => e.stopPropagation()}
             onTouchStart={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
-            className="min-h-[44px] h-[44px] p-1 gap-1 rounded-full bg-black/50 border border-white/20 backdrop-blur-md inline-flex items-center"
+            className="min-h-[44px] h-[44px] p-1 gap-1 rounded-full glass inline-flex items-center"
           >
             <button
               ref={frontTabRef}
@@ -1081,8 +1081,8 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
               className={cn(
                 'h-full min-w-[44px] px-3 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533]',
                 view === 'front'
-                  ? 'bg-[#C87533] text-[#0E0F10]'
-                  : 'bg-transparent text-white/80 hover:text-white'
+                  ? 'glass-primary-cta rounded-full border-transparent'
+                  : 'bg-transparent text-white/85 hover:text-white'
               )}
             >
               Front
@@ -1099,8 +1099,8 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
               className={cn(
                 'h-full min-w-[44px] px-3 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533]',
                 view === 'back'
-                  ? 'bg-[#C87533] text-[#0E0F10]'
-                  : 'bg-transparent text-white/80 hover:text-white'
+                  ? 'glass-primary-cta rounded-full border-transparent'
+                  : 'bg-transparent text-white/85 hover:text-white'
               )}
             >
               Back
@@ -1131,40 +1131,40 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
             aria-label="Muscle status legend"
             className="flex flex-col items-end gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center"
           >
-          <div className="h-[28px] px-2.5 sm:h-[24px] sm:px-2.5 rounded-full bg-black/55 border border-white/20 backdrop-blur-md inline-flex items-center justify-center gap-1 whitespace-nowrap">
+          <div className="h-[28px] px-2.5 sm:h-[24px] sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1 whitespace-nowrap">
             <span
               className="w-[6px] h-[6px] rounded-[2px] bg-[#B91C1C] border border-[#F87171] shrink-0"
               aria-hidden="true"
             />
             <span className="text-[0.75rem] font-medium text-[#F2F2F0] leading-none">Trained</span>
           </div>
-          <div className="h-[28px] px-2.5 sm:h-[24px] sm:px-2.5 rounded-full bg-black/55 border border-white/20 backdrop-blur-md inline-flex items-center justify-center gap-1 whitespace-nowrap">
+          <div className="h-[28px] px-2.5 sm:h-[24px] sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1 whitespace-nowrap">
             <span
               className="w-[6px] h-[6px] rounded-[2px] bg-[#7C3AED] border border-[#A78BFA] shrink-0"
               aria-hidden="true"
             />
             <span className="text-[0.75rem] font-medium text-[#F2F2F0] leading-none">Recovering</span>
           </div>
-          <div className="h-[28px] px-2.5 sm:h-[24px] sm:px-2.5 rounded-full bg-black/55 border border-white/20 backdrop-blur-md inline-flex items-center justify-center gap-1 whitespace-nowrap">
+          <div className="h-[28px] px-2.5 sm:h-[24px] sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1 whitespace-nowrap">
             <span
               className="w-[6px] h-[6px] rounded-[2px] bg-[#7C3AED]/30 border border-[#A78BFA]/60 shrink-0"
               aria-hidden="true"
             />
             <span className="text-[0.75rem] font-medium text-[#F2F2F0] leading-none">Secondary</span>
           </div>
-          <div className="h-[28px] px-2.5 sm:h-[24px] sm:px-2.5 rounded-full bg-black/55 border border-white/20 backdrop-blur-md inline-flex items-center justify-center gap-1 whitespace-nowrap">
+          <div className="h-[28px] px-2.5 sm:h-[24px] sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1 whitespace-nowrap">
             <span
-              className="w-[6px] h-[6px] rounded-[2px] bg-transparent border border-[#666B78] shrink-0"
+              className="w-[6px] h-[6px] rounded-[2px] bg-transparent border border-[#8E939D] shrink-0"
               aria-hidden="true"
             />
             <span className="text-[0.75rem] font-medium text-[#F2F2F0] leading-none">Rested</span>
           </div>
-          <div className="h-[28px] px-2.5 sm:h-[24px] sm:px-2.5 rounded-full bg-black/55 border border-white/20 backdrop-blur-md inline-flex items-center justify-center gap-1 whitespace-nowrap">
+          <div className="h-[28px] px-2.5 sm:h-[24px] sm:px-2.5 rounded-full glass inline-flex items-center justify-center gap-1 whitespace-nowrap">
             <span
-              className="w-[6px] h-[6px] rounded-[2px] bg-[#666B78]/45 border border-[#8E8E93] shrink-0"
+              className="w-[6px] h-[6px] rounded-[2px] bg-[#666B78]/45 border border-[#AEB4BD] shrink-0"
               aria-hidden="true"
             />
-            <span className="text-[0.75rem] font-medium text-[#B5B5B5] leading-none">No data</span>
+            <span className="text-[0.75rem] font-medium text-[#AEB4BD] leading-none">No data</span>
           </div>
           </div>
         </div>
@@ -1172,11 +1172,11 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
         {/* 4. Bottom overlay INSIDE the figure: glass bar */}
         {(todayWorkoutName || onStartToday) && (
           <div
-            className="absolute bottom-3 sm:bottom-4 inset-x-3 sm:inset-x-4 z-30 h-[56px] px-3.5 sm:px-4 rounded-[16px] bg-black/60 border border-white/20 backdrop-blur-md flex items-center justify-between gap-2.5 pointer-events-auto select-none"
+            className="absolute bottom-3 sm:bottom-4 inset-x-3 sm:inset-x-4 z-30 h-[56px] px-3.5 sm:px-4 rounded-[16px] glass flex items-center justify-between gap-2.5 pointer-events-auto select-none"
           >
             {/* Today's workout name + TODAY eyebrow */}
             <div className="min-w-0 flex-1 flex flex-col justify-center select-none">
-              <span className="text-[0.75rem] font-bold uppercase tracking-[0.12em] text-[#C87533] leading-none mb-0.5 select-none">
+              <span className="text-[0.75rem] font-bold uppercase tracking-[0.12em] text-[#E8964F] leading-none mb-0.5 select-none">
                 TODAY
               </span>
               <span className="text-[0.875rem] font-semibold text-[#F2F2F0] leading-tight truncate select-none">
@@ -1187,7 +1187,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
             {/* Week count + Start copper pill button */}
             <div className="flex items-center gap-2 sm:gap-3 shrink-0 select-none">
               {weekCountText && (
-                <span className="text-[0.75rem] font-medium text-[#B5B5B5] tabular-nums whitespace-nowrap shrink-0 select-none">
+                <span className="text-[0.75rem] font-medium text-[#AEB4BD] tabular-nums whitespace-nowrap shrink-0 select-none">
                   {weekCountText}
                 </span>
               )}
@@ -1201,7 +1201,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                     onStartToday();
                   }}
                   aria-label={startAriaLabel || 'Start workout'}
-                  className="min-h-[44px] h-[44px] px-4 rounded-full bg-[#C87533] text-[#0E0F10] text-[0.8125rem] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-opacity active:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                  className="min-h-[44px] h-[44px] px-4 rounded-full glass-primary-cta glass-press text-[0.8125rem] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
                 >
                   <Play size={13} fill="currentColor" aria-hidden="true" />
                   <span>{startLabel || 'Start'}</span>

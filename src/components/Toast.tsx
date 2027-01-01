@@ -36,10 +36,10 @@ export const Toast: React.FC<ToastProps> = ({
   }, [isVisible, onClose, duration, toastId]);
 
   const icons = {
-    info: <Info size={20} className="text-[#C87533] shrink-0" />,
-    success: <CheckCircle size={20} className="text-[#C87533] shrink-0" />,
-    warning: <AlertTriangle size={20} className="text-[#C87533] shrink-0" />,
-    error: <AlertTriangle size={20} className="text-[#C87533] shrink-0" />,
+    info: <Info size={20} className="text-[#E8964F] shrink-0" />,
+    success: <CheckCircle size={20} className="text-[#E8964F] shrink-0" />,
+    warning: <AlertTriangle size={20} className="text-[#E8964F] shrink-0" />,
+    error: <AlertTriangle size={20} className="text-[#E8964F] shrink-0" />,
   };
 
   return (
@@ -56,7 +56,7 @@ export const Toast: React.FC<ToastProps> = ({
         >
           <div
             className={cn(
-              'min-h-[48px] bg-[#17181A]/95 backdrop-blur-md border border-[#26282C] px-4 py-2 rounded-[12px] flex items-center justify-between gap-3 max-w-md w-full sm:w-auto pointer-events-auto'
+              'min-h-[48px] glass-strong px-4 py-2 rounded-[16px] flex items-center justify-between gap-3 max-w-md w-full sm:w-auto pointer-events-auto'
             )}
           >
             <div className="flex items-center gap-3 min-w-0">
@@ -70,7 +70,7 @@ export const Toast: React.FC<ToastProps> = ({
                   onAction();
                   onClose();
                 }}
-                className="min-h-[44px] min-w-[44px] px-3 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold shrink-0 inline-flex items-center justify-center active:opacity-90"
+                className="min-h-[44px] min-w-[44px] px-3 rounded-[12px] glass-primary-cta glass-press text-[0.9375rem] shrink-0 inline-flex items-center justify-center cursor-pointer"
               >
                 {actionLabel}
               </button>

@@ -736,16 +736,16 @@ export const AnabolicNutrientTracker: React.FC<{
       { label: 'Fibre', data: macroTotals.fibre, target: targets.fibre },
     ];
     return (
-      <div className="grid grid-cols-3 divide-x divide-[#26282C] border-t border-[#26282C] pt-2">
+      <div className="grid grid-cols-3 divide-x divide-white/[0.12] border-t border-white/[0.12] pt-2">
         {macroCards.map((m, idx) => (
           <div key={m.label} className={cn('min-w-0', idx > 0 ? 'pl-2.5' : '', idx < 2 ? 'pr-2.5' : '')}>
-            <span className="text-[12px] font-medium text-[#B5B5B5] block">{m.label}</span>
+            <span className="text-[12px] font-medium text-[#AEB4BD] block">{m.label}</span>
             <div className="text-[0.9375rem] font-semibold text-[#F2F2F0] tabular-nums mt-0.5">
               {m.data.total === null ? '—' : `${m.data.total}g`}
-              <span className="text-[0.75rem] font-normal text-[#B5B5B5]"> / {m.target}g</span>
+              <span className="text-[0.75rem] font-normal text-[#AEB4BD]"> / {m.target}g</span>
             </div>
             {m.data.missingCount > 0 && m.data.total !== null && (
-              <span className="text-[0.75rem] text-[#B5B5B5] block mt-0.5">
+              <span className="text-[0.75rem] text-[#AEB4BD] block mt-0.5">
                 partial · {m.data.missingCount} missing
               </span>
             )}
@@ -764,7 +764,7 @@ export const AnabolicNutrientTracker: React.FC<{
               <h3 className="text-[0.9375rem] font-semibold tracking-[-0.01em] text-[#F2F2F0] leading-tight">
                 Daily nutrition
               </h3>
-              <p className="text-[0.75rem] text-[#B5B5B5] leading-tight truncate mt-0.5">
+              <p className="text-[0.75rem] text-[#AEB4BD] leading-tight truncate mt-0.5">
                 {entries.length > 0
                   ? `${entries.length} logged · ${Math.round(totalCalories)} kcal`
                   : 'No meals logged today'}
@@ -775,9 +775,9 @@ export const AnabolicNutrientTracker: React.FC<{
                 type="button"
                 onClick={openTargetEditor}
                 aria-label="Edit macro targets"
-                className="min-w-[44px] min-h-[44px] w-[44px] h-[44px] rounded-full bg-[#0E0F10] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center justify-center"
+                className={UI_TOKENS.iconCircleNested}
               >
-                <SlidersHorizontal size={18} className="text-[#C87533]" />
+                <SlidersHorizontal size={18} className="text-[#E8964F]" />
               </button>
               <button
                 type="button"
@@ -787,7 +787,8 @@ export const AnabolicNutrientTracker: React.FC<{
                   setIsAdding(true);
                 }}
                 className={cn(
-                  'inline-flex items-center justify-center gap-1 min-h-[44px] h-[44px] px-3.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.8125rem] font-semibold text-[#C87533] whitespace-nowrap shrink-0'
+                  UI_TOKENS.chip,
+                  'text-[0.8125rem] font-semibold text-[#E8964F] hover:text-[#F0A35E] shrink-0'
                 )}
               >
                 <Plus size={14} />
@@ -796,7 +797,7 @@ export const AnabolicNutrientTracker: React.FC<{
             </div>
           </div>
 
-          <div className="space-y-2.5 pt-2 border-t border-[#26282C]">
+          <div className="space-y-2.5 pt-2 border-t border-white/[0.12]">
             <div className="grid grid-cols-2 gap-3">
               {[
                 {
@@ -811,20 +812,20 @@ export const AnabolicNutrientTracker: React.FC<{
                 },
               ].map((m) => (
                 <div key={m.label} className="min-w-0">
-                  <span className="text-[12px] font-medium text-[#B5B5B5] leading-none block">
+                  <span className="text-[12px] font-medium text-[#AEB4BD] leading-none block">
                     {m.label}
                   </span>
                   <div className="text-[15px] font-semibold text-[#F2F2F0] tabular-nums leading-tight mt-1 whitespace-normal break-words">
                     {m.displayValue}
                   </div>
-                  <div className="h-[6px] w-full bg-[#26282C] rounded-full overflow-hidden mt-1.5">
+                  <div className="h-[6px] w-full bg-white/[0.12] rounded-full overflow-hidden mt-1.5">
                     <div className="h-full bg-[#C87533] rounded-full transition-[width] duration-200" style={{ width: `${m.pct}%` }} />
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#26282C]">
+            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/[0.12]">
               {[
                 {
                   label: 'Carbs',
@@ -855,14 +856,14 @@ export const AnabolicNutrientTracker: React.FC<{
                 },
               ].map((m) => (
                 <div key={m.label} className="min-w-0">
-                  <span className="text-[12px] font-medium text-[#B5B5B5] leading-none block">
+                  <span className="text-[12px] font-medium text-[#AEB4BD] leading-none block">
                     {m.label}
                   </span>
                   <div className="text-[13px] sm:text-[15px] font-semibold text-[#F2F2F0] tabular-nums leading-tight mt-0.5 whitespace-normal">
                     {m.value}
-                    <span className="text-[12px] font-normal text-[#B5B5B5]"> / {m.target}</span>
+                    <span className="text-[12px] font-normal text-[#AEB4BD]"> / {m.target}</span>
                   </div>
-                  <div className="h-[6px] w-full bg-[#26282C] rounded-full overflow-hidden mt-1">
+                  <div className="h-[6px] w-full bg-white/[0.12] rounded-full overflow-hidden mt-1">
                     <div className="h-full bg-[#C87533] rounded-full transition-[width] duration-200" style={{ width: `${m.pct}%` }} />
                   </div>
                 </div>
@@ -871,7 +872,7 @@ export const AnabolicNutrientTracker: React.FC<{
           </div>
 
           {entries.length > 0 && (
-            <div className="divide-y divide-[#26282C] border-t border-[#26282C]">
+            <div className="divide-y divide-white/[0.12] border-t border-white/[0.12]">
               {entries.slice(-3).reverse().map((entry) => (
                 <div
                   key={entry.id}
@@ -881,7 +882,7 @@ export const AnabolicNutrientTracker: React.FC<{
                     <div className="text-[0.9375rem] font-medium text-[#F2F2F0] truncate leading-tight">
                       {entry.foodName}
                     </div>
-                    <div className="text-[0.75rem] text-[#B5B5B5] tabular-nums truncate">
+                    <div className="text-[0.75rem] text-[#AEB4BD] tabular-nums truncate">
                       {entry.quantity} · {entry.calories} kcal
                       {typeof entry.carbs === 'number' ? ` · C ${entry.carbs}g` : ''}
                       {typeof entry.fat === 'number' ? ` · F ${entry.fat}g` : ''}
@@ -889,7 +890,7 @@ export const AnabolicNutrientTracker: React.FC<{
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
-                    <span className="text-[0.8125rem] font-semibold text-[#C87533] tabular-nums">{entry.protein}g</span>
+                    <span className="text-[0.8125rem] font-semibold text-[#E8964F] tabular-nums">{entry.protein}g</span>
                     <button
                       type="button"
                       onClick={async () => {
@@ -899,7 +900,7 @@ export const AnabolicNutrientTracker: React.FC<{
                         window.dispatchEvent(new CustomEvent('sculptr-data-changed', { detail: { scope: 'nutrition' } }));
                       }}
                       aria-label={`Remove ${entry.foodName}`}
-                      className="min-w-[44px] min-h-[44px] rounded-full text-[#B5B5B5] hover:text-[#C87533] flex items-center justify-center"
+                      className="min-w-[44px] min-h-[44px] rounded-full text-[#AEB4BD] hover:text-[#E8964F] flex items-center justify-center cursor-pointer"
                     >
                       <X size={18} />
                     </button>
@@ -914,7 +915,7 @@ export const AnabolicNutrientTracker: React.FC<{
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <h3 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">Food tracking</h3>
-              <p className="text-[0.75rem] text-[#B5B5B5] truncate">
+              <p className="text-[0.75rem] text-[#AEB4BD] truncate">
                 {bodyWeightSource.isDefault
                   ? 'No body weight logged · default protein target'
                   : `Protein target based on ${bodyWeightSource.weight} kg`}
@@ -924,11 +925,9 @@ export const AnabolicNutrientTracker: React.FC<{
               <button
                 type="button"
                 onClick={openTargetEditor}
-                className={cn(
-                  'min-h-[44px] h-[44px] flex items-center gap-1.5 px-3.5 rounded-full border border-[#26282C] bg-[#0E0F10] text-[0.8125rem] font-medium text-[#F2F2F0]'
-                )}
+                className={cn(UI_TOKENS.chip, 'text-[#F2F2F0]')}
               >
-                <SlidersHorizontal size={14} className="text-[#C87533]" />
+                <SlidersHorizontal size={14} className="text-[#E8964F]" />
                 Targets
               </button>
               <button
@@ -936,14 +935,14 @@ export const AnabolicNutrientTracker: React.FC<{
                 onClick={handleHealthSync}
                 disabled={isSyncing}
                 aria-label="Sync health"
-                className="w-[44px] h-[44px] flex items-center justify-center rounded-full border border-[#26282C] bg-[#0E0F10] text-[#F2F2F0] disabled:opacity-40"
+                className={UI_TOKENS.iconCircleNested}
               >
                 <RefreshCw size={18} className={cn(isSyncing && 'animate-spin')} />
               </button>
             </div>
           </div>
 
-          <div className="h-[48px] px-1 rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-center justify-between gap-2">
+          <div className="h-[48px] px-1 rounded-[16px] glass-lite flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => {
@@ -952,7 +951,7 @@ export const AnabolicNutrientTracker: React.FC<{
                 setSelectedDateKey((prev) => shiftLocalDateKey(prev, -1));
               }}
               aria-label="Previous day"
-              className="w-[44px] h-[44px] flex items-center justify-center rounded-full text-[#B5B5B5] hover:text-[#F2F2F0]"
+              className="w-[44px] h-[44px] flex items-center justify-center rounded-full text-[#AEB4BD] hover:text-[#F2F2F0] cursor-pointer"
             >
               <ChevronLeft size={20} />
             </button>
@@ -966,11 +965,11 @@ export const AnabolicNutrientTracker: React.FC<{
                 }
               }}
               aria-label={selectedDateKey === todayKey ? 'Viewing today' : 'Jump to today'}
-              className="min-h-[44px] px-2 text-[0.9375rem] font-semibold text-[#F2F2F0] inline-flex items-center gap-1.5"
+              className="min-h-[44px] px-2 text-[0.9375rem] font-semibold text-[#F2F2F0] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <span>{activeDateLabel}</span>
               {selectedDateKey !== todayKey && (
-                <span className="text-[0.75rem] font-medium text-[#C87533]">· Today</span>
+                <span className="text-[0.75rem] font-medium text-[#E8964F]">· Today</span>
               )}
             </button>
             <button
@@ -985,21 +984,21 @@ export const AnabolicNutrientTracker: React.FC<{
                 });
               }}
               aria-label="Next day"
-              className="w-[44px] h-[44px] flex items-center justify-center rounded-full text-[#B5B5B5] hover:text-[#F2F2F0] disabled:opacity-30"
+              className="w-[44px] h-[44px] flex items-center justify-center rounded-full text-[#AEB4BD] hover:text-[#F2F2F0] disabled:opacity-30 cursor-pointer"
             >
               <ChevronRight size={20} />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#26282C] border-t border-[#26282C]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.12] border-t border-white/[0.12]">
             <div className="py-2.5 sm:py-0 sm:pt-2.5 sm:pr-3">
-              <div className="flex justify-between text-[12px] text-[#B5B5B5] mb-1.5">
+              <div className="flex justify-between text-[12px] text-[#AEB4BD] mb-1.5">
                 <span>Protein</span>
                 <span className="text-[15px] font-semibold text-[#F2F2F0] tabular-nums">
                   {Math.round(totalProtein).toLocaleString()}g / {Number(targets.protein).toLocaleString()}g
                 </span>
               </div>
-              <div className="h-[6px] w-full bg-[#26282C] rounded-full overflow-hidden">
+              <div className="h-[6px] w-full bg-white/[0.12] rounded-full overflow-hidden">
                 <div
                   className="h-full bg-[#C87533] rounded-full transition-[width] duration-200"
                   style={{ width: `${Math.min(100, proteinPct)}%` }}
@@ -1008,13 +1007,13 @@ export const AnabolicNutrientTracker: React.FC<{
             </div>
 
             <div className="py-2.5 sm:py-0 sm:pt-2.5 sm:pl-3">
-              <div className="flex justify-between text-[12px] text-[#B5B5B5] mb-1.5">
+              <div className="flex justify-between text-[12px] text-[#AEB4BD] mb-1.5">
                 <span>Calories</span>
                 <span className="text-[15px] font-semibold text-[#F2F2F0] tabular-nums">
                   {Math.round(totalCalories).toLocaleString()} / {Number(targets.calories).toLocaleString()} kcal
                 </span>
               </div>
-              <div className="h-[6px] w-full bg-[#26282C] rounded-full overflow-hidden">
+              <div className="h-[6px] w-full bg-white/[0.12] rounded-full overflow-hidden">
                 <div
                   className="h-full bg-[#C87533] rounded-full transition-[width] duration-200"
                   style={{ width: `${caloriePct}%` }}
@@ -1026,9 +1025,9 @@ export const AnabolicNutrientTracker: React.FC<{
           {renderMacroStrip()}
 
           {quickLogTiles.length > 0 && (
-            <div className="space-y-1.5 border-t border-[#26282C] pt-2.5">
-              <div className="text-[0.75rem] font-medium text-[#B5B5B5]">Quick add</div>
-              <ScrollFadeStrip fadeColor="#17181A" scrollerClassName="flex gap-2 px-0 py-1 scroll-smooth snap-x">
+            <div className="space-y-1.5 border-t border-white/[0.12] pt-2.5">
+              <div className="text-[0.75rem] font-medium text-[#AEB4BD]">Quick add</div>
+              <ScrollFadeStrip scrollerClassName="flex gap-2 px-0 py-1 scroll-smooth snap-x">
                 {quickLogTiles.map((foodName) => {
                   const food: Partial<FoodItem> | undefined =
                     customFoods.find((f) => f.name === foodName) ||
@@ -1058,11 +1057,11 @@ export const AnabolicNutrientTracker: React.FC<{
                         loadData();
                       }}
                       className={cn(
-                        'shrink-0 whitespace-nowrap min-h-[40px] h-[40px] px-3.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1.5 snap-start',
+                        'shrink-0 whitespace-nowrap min-h-[40px] h-[40px] px-3.5 rounded-full glass-chip glass-press text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1.5 snap-start cursor-pointer',
                         UI_TOKENS.hitY
                       )}
                     >
-                      <Plus size={13} className="text-[#C87533]" />
+                      <Plus size={13} className="text-[#E8964F]" />
                       {foodName}
                     </button>
                   );
@@ -1071,9 +1070,9 @@ export const AnabolicNutrientTracker: React.FC<{
             </div>
           )}
 
-          <div className="space-y-2 border-t border-[#26282C] pt-2.5">
+          <div className="space-y-2 border-t border-white/[0.12] pt-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[0.75rem] font-medium text-[#B5B5B5]">
+              <span className="text-[0.75rem] font-medium text-[#AEB4BD]">
                 {activeDateLabel}&apos;s food ({entries.length})
               </span>
               {entries.length > 0 && !confirmClearDay && (
@@ -1083,7 +1082,7 @@ export const AnabolicNutrientTracker: React.FC<{
                     haptics.light();
                     setConfirmClearDay(true);
                   }}
-                  className="min-h-[44px] min-w-[44px] px-2 text-[0.75rem] font-medium text-[#C87533]"
+                  className="min-h-[44px] min-w-[44px] px-2 text-[0.75rem] font-medium text-[#E8964F] cursor-pointer"
                 >
                   Clear day
                 </button>
@@ -1091,13 +1090,13 @@ export const AnabolicNutrientTracker: React.FC<{
             </div>
 
             {confirmClearDay && (
-              <div className="flex items-center justify-between gap-2 p-3 rounded-[12px] bg-[#0E0F10] border border-[#C87533]">
-                <span className="text-[0.8125rem] text-[#C87533]">Clear {activeDateLabel.toLowerCase()}&apos;s entries?</span>
+              <div className="flex items-center justify-between gap-2 p-3 rounded-[16px] glass-dense border-[#E8964F]/55">
+                <span className="text-[0.8125rem] text-[#E8964F]">Clear {activeDateLabel.toLowerCase()}&apos;s entries?</span>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => setConfirmClearDay(false)}
-                    className="h-[48px] px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] text-[0.9375rem] text-[#F2F2F0]"
+                    className={cn(UI_TOKENS.secondaryBtnNested, 'px-3')}
                   >
                     Cancel
                   </button>
@@ -1110,7 +1109,7 @@ export const AnabolicNutrientTracker: React.FC<{
                       setConfirmClearDay(false);
                       showToast(`Cleared ${activeDateLabel.toLowerCase()}'s entries`, 'info');
                     }}
-                    className="h-[48px] px-3 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold"
+                    className={cn(UI_TOKENS.primaryBtn, 'px-3')}
                   >
                     Clear
                   </button>
@@ -1118,9 +1117,9 @@ export const AnabolicNutrientTracker: React.FC<{
               </div>
             )}
 
-            <div className="divide-y divide-[#26282C] max-h-[280px] overflow-y-auto no-scrollbar">
+            <div className="divide-y divide-white/[0.12] max-h-[280px] overflow-y-auto no-scrollbar">
               {entries.length === 0 ? (
-                <div className="py-4 text-center text-[0.8125rem] text-[#B5B5B5]">
+                <div className="py-4 text-center text-[0.8125rem] text-[#AEB4BD]">
                   No meals logged for {activeDateLabel.toLowerCase()}.
                 </div>
               ) : (
@@ -1133,7 +1132,7 @@ export const AnabolicNutrientTracker: React.FC<{
                       <div className="text-[0.9375rem] font-medium text-[#F2F2F0] leading-tight truncate">
                         {entry.foodName}
                       </div>
-                      <div className="text-[0.75rem] text-[#B5B5B5] tabular-nums truncate leading-tight mt-0.5">
+                      <div className="text-[0.75rem] text-[#AEB4BD] tabular-nums truncate leading-tight mt-0.5">
                         {entry.quantity} · {entry.calories} kcal
                         {typeof entry.carbs === 'number' ? ` · C ${entry.carbs}g` : ''}
                         {typeof entry.fat === 'number' ? ` · F ${entry.fat}g` : ''}
@@ -1141,14 +1140,14 @@ export const AnabolicNutrientTracker: React.FC<{
                       </div>
                     </div>
                     <div className="flex items-center gap-0.5 shrink-0">
-                      <span className="text-[0.8125rem] font-semibold text-[#C87533] tabular-nums mr-1">
+                      <span className="text-[0.8125rem] font-semibold text-[#E8964F] tabular-nums mr-1">
                         {entry.protein}g
                       </span>
                       <button
                         type="button"
                         onClick={() => startEditingEntry(entry)}
                         aria-label={`Edit ${entry.foodName}`}
-                        className="w-[44px] h-[44px] rounded-full text-[#B5B5B5] hover:text-[#F2F2F0] flex items-center justify-center"
+                        className="w-[44px] h-[44px] rounded-full text-[#AEB4BD] hover:text-[#F2F2F0] flex items-center justify-center cursor-pointer"
                       >
                         <Pencil size={18} />
                       </button>
@@ -1160,7 +1159,7 @@ export const AnabolicNutrientTracker: React.FC<{
                           setEntries((prev) => prev.filter((e) => e.id !== entry.id));
                         }}
                         aria-label={`Remove ${entry.foodName}`}
-                        className="w-[44px] h-[44px] rounded-full text-[#B5B5B5] hover:text-[#C87533] flex items-center justify-center"
+                        className="w-[44px] h-[44px] rounded-full text-[#AEB4BD] hover:text-[#E8964F] flex items-center justify-center cursor-pointer"
                       >
                         <Trash2 size={18} />
                       </button>
@@ -1178,7 +1177,7 @@ export const AnabolicNutrientTracker: React.FC<{
               resetDraftFood();
               setIsAdding(true);
             }}
-            className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] font-semibold text-[0.9375rem] flex items-center justify-center gap-2"
+            className={cn(UI_TOKENS.primaryBtn, 'w-full')}
           >
             <Plus size={16} />
             Log food
@@ -1199,19 +1198,22 @@ export const AnabolicNutrientTracker: React.FC<{
                 <motion.form
                   {...SHEET_MOTION_PROPS}
                   onSubmit={handleSaveTargets}
-                  className="relative w-full max-w-sm p-4 pt-2 pb-[max(env(safe-area-inset-bottom),16px)] bg-[#17181A] rounded-t-[16px] sm:rounded-[16px] border border-[#26282C] z-[10000] space-y-3"
+                  className={cn(
+                    UI_TOKENS.sheet,
+                    'relative w-full max-w-sm p-4 pt-2 pb-[max(env(safe-area-inset-bottom),16px)] z-[10000] space-y-3'
+                  )}
                 >
               <div className={UI_TOKENS.sheetHandle} />
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h3 className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Macro targets</h3>
-                  <p className="text-[0.8125rem] text-[#B5B5B5]">Customise your daily intake targets</p>
+                  <p className="text-[0.8125rem] text-[#AEB4BD]">Customise your daily intake targets</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsEditingTargets(false)}
                   aria-label="Close macro targets"
-                  className={UI_TOKENS.iconCircle}
+                  className={UI_TOKENS.iconCircleNested}
                 >
                   <X size={20} />
                 </button>
@@ -1219,7 +1221,7 @@ export const AnabolicNutrientTracker: React.FC<{
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label htmlFor="target-calories" className="text-[0.75rem] font-medium text-[#B5B5B5]">
+                  <label htmlFor="target-calories" className="text-[0.75rem] font-medium text-[#AEB4BD]">
                     Calories (kcal)
                   </label>
                   <input
@@ -1250,11 +1252,11 @@ export const AnabolicNutrientTracker: React.FC<{
                         setTargetDraft({ ...targetDraft, calories: val });
                       }
                     }}
-                    className="w-full h-[48px] px-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0]"
+                    className={cn(UI_TOKENS.inputOpaque, 'w-full font-semibold tabular-nums')}
                   />
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="target-protein-kg" className="text-[0.75rem] font-medium text-[#B5B5B5]">
+                  <label htmlFor="target-protein-kg" className="text-[0.75rem] font-medium text-[#AEB4BD]">
                     Protein (g/kg)
                   </label>
                   <input
@@ -1286,11 +1288,11 @@ export const AnabolicNutrientTracker: React.FC<{
                         setTargetDraft({ ...targetDraft, proteinPerKg: val });
                       }
                     }}
-                    className="w-full h-[48px] px-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0]"
+                    className={cn(UI_TOKENS.inputOpaque, 'w-full font-semibold tabular-nums')}
                   />
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="target-carbs" className="text-[0.75rem] font-medium text-[#B5B5B5]">
+                  <label htmlFor="target-carbs" className="text-[0.75rem] font-medium text-[#AEB4BD]">
                     Carbs (g)
                   </label>
                   <input
@@ -1321,11 +1323,11 @@ export const AnabolicNutrientTracker: React.FC<{
                         setTargetDraft({ ...targetDraft, carbs: val });
                       }
                     }}
-                    className="w-full h-[48px] px-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0]"
+                    className={cn(UI_TOKENS.inputOpaque, 'w-full font-semibold tabular-nums')}
                   />
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="target-fat" className="text-[0.75rem] font-medium text-[#B5B5B5]">
+                  <label htmlFor="target-fat" className="text-[0.75rem] font-medium text-[#AEB4BD]">
                     Fat (g)
                   </label>
                   <input
@@ -1356,11 +1358,11 @@ export const AnabolicNutrientTracker: React.FC<{
                         setTargetDraft({ ...targetDraft, fat: val });
                       }
                     }}
-                    className="w-full h-[48px] px-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0]"
+                    className={cn(UI_TOKENS.inputOpaque, 'w-full font-semibold tabular-nums')}
                   />
                 </div>
                 <div className="col-span-2 space-y-1">
-                  <label htmlFor="target-fibre" className="text-[0.75rem] font-medium text-[#B5B5B5]">
+                  <label htmlFor="target-fibre" className="text-[0.75rem] font-medium text-[#AEB4BD]">
                     Fibre (g) · ~14 g / 1000 kcal
                   </label>
                   <input
@@ -1372,29 +1374,29 @@ export const AnabolicNutrientTracker: React.FC<{
                       setFibreEditedManually(true);
                       setTargetDraft({ ...targetDraft, fibre: e.target.value });
                     }}
-                    className="w-full h-[48px] px-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0]"
+                    className={cn(UI_TOKENS.inputOpaque, 'w-full font-semibold tabular-nums')}
                   />
                 </div>
               </div>
 
-              <div className="rounded-[12px] bg-[#0E0F10] border border-[#26282C] p-3 space-y-2">
+              <div className="rounded-[16px] glass-dense p-3 space-y-2">
                 <button
                   type="button"
                   onClick={() => setShowProfileEstimator((v) => !v)}
-                  className="w-full flex items-center justify-between gap-2 text-left text-[0.8125rem] font-medium text-[#F2F2F0]"
+                  className="w-full flex items-center justify-between gap-2 text-left text-[0.8125rem] font-medium text-[#F2F2F0] cursor-pointer"
                 >
                   <span>Estimate from profile (Mifflin-St Jeor)</span>
                   <ChevronDown
                     size={16}
                     className={cn(
-                      'text-[#B5B5B5] transition-transform',
+                      'text-[#AEB4BD] transition-transform',
                       showProfileEstimator && 'rotate-180'
                     )}
                   />
                 </button>
                 {showProfileEstimator && (
-                  <div className="space-y-2 pt-1 border-t border-[#26282C]">
-                    <p className="text-[0.75rem] text-[#B5B5B5] tabular-nums">
+                  <div className="space-y-2 pt-1 border-t border-white/[0.12]">
+                    <p className="text-[0.75rem] text-[#AEB4BD] tabular-nums">
                       Uses {bodyWeightSource.weight} kg body weight · energy deltas are estimates
                     </p>
                     <div className="grid grid-cols-2 gap-2">
@@ -1402,10 +1404,10 @@ export const AnabolicNutrientTracker: React.FC<{
                         type="button"
                         onClick={() => setProfileSex('male')}
                         className={cn(
-                          'h-[40px] rounded-[10px] border text-[0.8125rem] font-medium',
+                          'h-[40px] rounded-[12px] text-[0.8125rem] font-medium cursor-pointer glass-press',
                           profileSex === 'male'
-                            ? 'bg-[#C87533] text-[#0E0F10] border-[#C87533] font-semibold'
-                            : 'bg-[#17181A] text-[#B5B5B5] border-[#26282C]'
+                            ? 'glass-primary-cta'
+                            : 'glass-lite text-[#AEB4BD]'
                         )}
                       >
                         Male
@@ -1414,10 +1416,10 @@ export const AnabolicNutrientTracker: React.FC<{
                         type="button"
                         onClick={() => setProfileSex('female')}
                         className={cn(
-                          'h-[40px] rounded-[10px] border text-[0.8125rem] font-medium',
+                          'h-[40px] rounded-[12px] text-[0.8125rem] font-medium cursor-pointer glass-press',
                           profileSex === 'female'
-                            ? 'bg-[#C87533] text-[#0E0F10] border-[#C87533] font-semibold'
-                            : 'bg-[#17181A] text-[#B5B5B5] border-[#26282C]'
+                            ? 'glass-primary-cta'
+                            : 'glass-lite text-[#AEB4BD]'
                         )}
                       >
                         Female
@@ -1431,7 +1433,7 @@ export const AnabolicNutrientTracker: React.FC<{
                         placeholder="Age"
                         value={profileAge}
                         onChange={(e) => setProfileAge(e.target.value)}
-                        className="h-[42px] px-2.5 rounded-[10px] bg-[#17181A] border border-[#26282C] text-[0.875rem] text-[#F2F2F0] tabular-nums"
+                        className="h-[42px] px-2.5 rounded-[12px] glass-input-opaque text-[0.875rem] text-[#F2F2F0] tabular-nums focus:outline-none"
                       />
                       <input
                         type="number"
@@ -1440,14 +1442,14 @@ export const AnabolicNutrientTracker: React.FC<{
                         placeholder="Height cm"
                         value={profileHeightCm}
                         onChange={(e) => setProfileHeightCm(e.target.value)}
-                        className="h-[42px] px-2.5 rounded-[10px] bg-[#17181A] border border-[#26282C] text-[0.875rem] text-[#F2F2F0] tabular-nums"
+                        className="h-[42px] px-2.5 rounded-[12px] glass-input-opaque text-[0.875rem] text-[#F2F2F0] tabular-nums focus:outline-none"
                       />
                     </div>
                     <select
                       aria-label="Activity level"
                       value={profileActivity}
                       onChange={(e) => setProfileActivity(e.target.value as ActivityLevel)}
-                      className="w-full h-[42px] px-2.5 rounded-[10px] bg-[#17181A] border border-[#26282C] text-[0.8125rem] text-[#F2F2F0]"
+                      className="w-full h-[42px] px-2.5 rounded-[12px] glass-input-opaque text-[0.8125rem] text-[#F2F2F0] focus:outline-none"
                     >
                       {(Object.keys(ACTIVITY_MULTIPLIERS) as ActivityLevel[]).map((lvl) => (
                         <option key={lvl} value={lvl}>
@@ -1460,7 +1462,7 @@ export const AnabolicNutrientTracker: React.FC<{
                     <button
                       type="button"
                       onClick={handleApplyProfileEstimate}
-                      className="w-full h-[40px] rounded-[10px] bg-[#17181A] border border-[#C87533] text-[#C87533] text-[0.8125rem] font-semibold"
+                      className="w-full h-[40px] rounded-[12px] glass-lite glass-press border-[#E8964F]/50 text-[#E8964F] text-[0.8125rem] font-semibold cursor-pointer"
                     >
                       Apply estimate
                     </button>
@@ -1468,12 +1470,12 @@ export const AnabolicNutrientTracker: React.FC<{
                 )}
               </div>
 
-              <p className="text-[0.75rem] text-[#B5B5B5] leading-snug">
+              <p className="text-[0.75rem] text-[#AEB4BD] leading-snug">
                 Target estimates (ISSN 1.4–2.0 g/kg protein · Atwater 4/4/9). Fat floor ≥ 0.5 g/kg recommended unless overridden.
               </p>
 
               {targetError && (
-                <p role="alert" className="text-[0.8125rem] text-[#C87533]">
+                <p role="alert" className="text-[0.8125rem] text-[#E8964F]">
                   {targetError}
                 </p>
               )}
@@ -1482,13 +1484,13 @@ export const AnabolicNutrientTracker: React.FC<{
                 <button
                   type="button"
                   onClick={() => setIsEditingTargets(false)}
-                  className="h-[48px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.9375rem] font-medium text-[#F2F2F0]"
+                  className={UI_TOKENS.secondaryBtnNested}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold"
+                  className={UI_TOKENS.primaryBtn}
                 >
                   Save targets
                 </button>
@@ -1510,10 +1512,12 @@ export const AnabolicNutrientTracker: React.FC<{
                   role="dialog"
                   aria-modal="true"
                   aria-labelledby="log-food-sheet-title"
-                  className="fixed inset-0 lg:static lg:w-full lg:max-w-[720px] lg:max-h-[88vh] lg:rounded-[16px] lg:border lg:border-[#26282C] bg-[#0E0F10] [font-family:-apple-system,BlinkMacSystemFont,'SF_Pro_Text',sans-serif] flex flex-col overflow-hidden"
+                  className="fixed inset-0 lg:static lg:w-full lg:max-w-[720px] lg:max-h-[88vh] bg-[#0E0F10] lg:bg-[rgba(22,23,29,0.84)] lg:backdrop-blur-[20px] lg:backdrop-saturate-[165%] lg:rounded-[24px] lg:border lg:border-white/[0.18] lg:border-t-white/[0.26] lg:border-l-white/[0.24] lg:shadow-[0_8px_32px_rgba(0,0,0,0.45)] [font-family:-apple-system,BlinkMacSystemFont,'SF_Pro_Text',sans-serif] flex flex-col overflow-hidden"
                 >
-                  <div className="w-full sm:max-w-lg sm:mx-auto lg:max-w-none flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 lg:px-6 pt-[env(safe-area-inset-top)] lg:pt-4 pb-[max(env(safe-area-inset-bottom),24px)] lg:pb-6">
-                    {/* Top bar: Cancel left (copper, 15px, regular), Add right (copper when valid, grey when disabled, 15px, font-semibold) */}
+                  <div aria-hidden="true" className="app-ambient-backdrop lg:hidden" />
+
+                  <div className="relative z-10 w-full sm:max-w-lg sm:mx-auto lg:max-w-none flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 lg:px-6 pt-[env(safe-area-inset-top)] lg:pt-4 pb-[max(env(safe-area-inset-bottom),24px)] lg:pb-6">
+                    {/* Top bar: Cancel left, Add right */}
                     <div className="h-[48px] flex items-center justify-between">
                       <button
                         type="button"
@@ -1521,7 +1525,7 @@ export const AnabolicNutrientTracker: React.FC<{
                           resetDraftFood();
                           setIsAdding(false);
                         }}
-                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-start bg-transparent text-[0.9375rem] font-normal text-[#C87533] focus:outline-none focus-visible:underline cursor-pointer"
+                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-start bg-transparent text-[0.9375rem] font-normal text-[#E8964F] focus:outline-none focus-visible:underline cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -1532,7 +1536,7 @@ export const AnabolicNutrientTracker: React.FC<{
                         onClick={handleFinalize}
                         className={cn(
                           'min-h-[44px] min-w-[44px] inline-flex items-center justify-end bg-transparent text-[0.9375rem] font-semibold focus:outline-none focus-visible:underline',
-                          isDraftSaveable ? 'text-[#C87533] cursor-pointer' : 'text-[#B5B5B5] cursor-not-allowed'
+                          isDraftSaveable ? 'text-[#E8964F] cursor-pointer' : 'text-[#AEB4BD] cursor-not-allowed'
                         )}
                       >
                         {editingEntryId ? 'Save' : 'Add'}
@@ -1546,13 +1550,13 @@ export const AnabolicNutrientTracker: React.FC<{
                     >
                       Log Food
                     </h1>
-                    <p className="mt-0.5 text-[0.8125rem] text-[#B5B5B5]">{logFoodDateLabel}</p>
+                    <p className="mt-0.5 text-[0.8125rem] text-[#AEB4BD]">{logFoodDateLabel}</p>
 
                     <div className="lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start lg:mt-4">
                       <div className="min-w-0">
                         {/* Search field */}
-                        <div className="mt-4 lg:mt-0 h-[48px] rounded-[12px] bg-[#17181A] border border-[#26282C] px-3.5 flex items-center gap-2.5">
-                          <Search size={18} aria-hidden="true" className="text-[#B5B5B5] shrink-0" />
+                        <div className="mt-4 lg:mt-0 h-[48px] rounded-[16px] glass-input lg:[backdrop-filter:none] lg:[-webkit-backdrop-filter:none] lg:bg-[rgba(14,14,18,0.42)] px-3.5 flex items-center gap-2.5">
+                          <Search size={18} aria-hidden="true" className="text-[#AEB4BD] shrink-0" />
                           <input
                             id="log-food-search"
                             type="text"
@@ -1560,7 +1564,7 @@ export const AnabolicNutrientTracker: React.FC<{
                             aria-label="Search food"
                             value={searchQuery}
                             onChange={(e) => handleSearchChange(e.target.value)}
-                            className="w-full h-full bg-transparent border-0 outline-none text-[0.9375rem] text-[#F2F2F0] placeholder:text-[#B5B5B5] focus:outline-none"
+                            className="w-full h-full bg-transparent border-0 outline-none text-[0.9375rem] text-[#F2F2F0] placeholder:text-[#AEB4BD] focus:outline-none"
                           />
                           {searchQuery && (
                             <button
@@ -1571,16 +1575,16 @@ export const AnabolicNutrientTracker: React.FC<{
                                 setShowSearchResults(false);
                               }}
                               aria-label="Clear search"
-                              className="w-[44px] h-[44px] -mr-2 inline-flex items-center justify-center bg-transparent text-[#B5B5B5] hover:text-[#F2F2F0] shrink-0 focus:outline-none"
+                              className="w-[44px] h-[44px] -mr-2 inline-flex items-center justify-center bg-transparent text-[#AEB4BD] hover:text-[#F2F2F0] shrink-0 focus:outline-none cursor-pointer"
                             >
                               <X size={18} />
                             </button>
                           )}
                         </div>
 
-                        {/* Live search results in grouped inset style */}
+                        {/* Live search results */}
                         {showSearchResults && searchQuery.trim().length > 0 && (
-                          <div className="mt-3 rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden max-h-[224px] overflow-y-auto no-scrollbar">
+                          <div className={cn(UI_TOKENS.cardLite, 'mt-3 divide-y divide-white/[0.12] overflow-hidden max-h-[224px] overflow-y-auto no-scrollbar')}>
                             {suggestions.length === 0 ? (
                               <button
                                 type="button"
@@ -1590,12 +1594,12 @@ export const AnabolicNutrientTracker: React.FC<{
                                   setSearchQuery('');
                                   setShowSearchResults(false);
                                 }}
-                                className="w-full min-h-[56px] px-4 text-left flex items-center justify-between gap-3 bg-transparent focus:outline-none"
+                                className="w-full min-h-[56px] px-4 text-left flex items-center justify-between gap-3 bg-transparent hover:bg-white/[0.06] focus:outline-none cursor-pointer"
                               >
                                 <span className="text-[0.9375rem] text-[#F2F2F0] truncate">
                                   Use &ldquo;{searchQuery.trim()}&rdquo;
                                 </span>
-                                <span className="text-[0.8125rem] text-[#B5B5B5] shrink-0">Custom</span>
+                                <span className="text-[0.8125rem] text-[#AEB4BD] shrink-0">Custom</span>
                               </button>
                             ) : (
                               suggestions.map((s: any, idx) => (
@@ -1606,10 +1610,10 @@ export const AnabolicNutrientTracker: React.FC<{
                                     haptics.light();
                                     selectSuggestion(s);
                                   }}
-                                  className="w-full min-h-[56px] px-4 text-left flex items-center justify-between gap-3 bg-transparent focus:outline-none"
+                                  className="w-full min-h-[56px] px-4 text-left flex items-center justify-between gap-3 bg-transparent hover:bg-white/[0.06] focus:outline-none cursor-pointer"
                                 >
                                   <span className="text-[0.9375rem] text-[#F2F2F0] truncate min-w-0">{s.name}</span>
-                                  <span className="text-[0.8125rem] text-[#B5B5B5] tabular-nums shrink-0">
+                                  <span className="text-[0.8125rem] text-[#AEB4BD] tabular-nums shrink-0">
                                     {s.calories} kcal · {s.protein}g{s.isEstimate ? ' · Est.' : ''}
                                   </span>
                                 </button>
@@ -1620,7 +1624,7 @@ export const AnabolicNutrientTracker: React.FC<{
 
                         {/* Quick-add typical value chips (prefill only — never save immediately) */}
                         <div className="mt-4 space-y-2">
-                          <p className="text-[0.75rem] font-medium text-[#B5B5B5] px-0.5">
+                          <p className="text-[0.75rem] font-medium text-[#AEB4BD] px-0.5">
                             Reference values (USDA / IFCT; est. = variable recipe) — edit before saving
                           </p>
                           <div
@@ -1637,14 +1641,14 @@ export const AnabolicNutrientTracker: React.FC<{
                                   aria-pressed={isSelected}
                                   onClick={() => handleApplyQuickAddChip(chip)}
                                   className={cn(
-                                    'min-h-[44px] px-3 py-1.5 rounded-[12px] border text-left transition-colors inline-flex flex-col justify-center max-w-full',
+                                    'min-h-[44px] px-3 py-1.5 rounded-[16px] glass-chip lg:[backdrop-filter:none] lg:[-webkit-backdrop-filter:none] lg:bg-[rgba(14,14,18,0.42)] glass-press text-left transition-colors inline-flex flex-col justify-center max-w-full cursor-pointer',
                                     isSelected
-                                      ? 'bg-[#17181A] border-[#C87533] text-[#F2F2F0]'
-                                      : 'bg-[#17181A] border-[#26282C] text-[#F2F2F0] hover:border-[#C87533]/60'
+                                      ? 'border-[#E8964F] bg-[#C87533]/18 text-[#F2F2F0]'
+                                      : 'text-[#F2F2F0]'
                                   )}
                                 >
                                   <span className="text-[0.8125rem] font-medium leading-tight">{chip.label}</span>
-                                  <span className="text-[0.75rem] text-[#B5B5B5] tabular-nums leading-tight">
+                                  <span className="text-[0.75rem] text-[#AEB4BD] tabular-nums leading-tight">
                                     {chip.protein}g P · {chip.calories} kcal
                                     {typeof chip.carbs === 'number' ? ` · ${chip.carbs}g C` : ''}
                                     {typeof chip.fat === 'number' ? ` · ${chip.fat}g F` : ''}
@@ -1656,7 +1660,7 @@ export const AnabolicNutrientTracker: React.FC<{
                         </div>
 
                         {/* Grouped inset list 1: Food name, Meal, Amount + unit */}
-                        <div className="mt-4 rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+                        <div className={cn(UI_TOKENS.cardDense, 'mt-4 divide-y divide-white/[0.12] overflow-hidden')}>
                           <div className="h-[56px] px-4 flex items-center justify-between gap-3">
                             <label htmlFor="log-food-name" className="text-[0.9375rem] text-[#F2F2F0] shrink-0">
                               Food name
@@ -1670,7 +1674,7 @@ export const AnabolicNutrientTracker: React.FC<{
                                 setFormError(null);
                                 setNewFood({ ...newFood, name: e.target.value });
                               }}
-                              className="flex-1 min-w-[110px] h-[48px] text-right bg-transparent border-0 outline-none text-[0.9375rem] text-[#B5B5B5] placeholder:text-[#B5B5B5]/60 focus:outline-none focus:text-[#F2F2F0]"
+                              className="flex-1 min-w-[110px] h-[48px] text-right bg-transparent border-0 outline-none text-[0.9375rem] text-[#AEB4BD] placeholder:text-[#AEB4BD]/65 focus:outline-none focus:text-[#F2F2F0]"
                             />
                           </div>
 
@@ -1679,8 +1683,8 @@ export const AnabolicNutrientTracker: React.FC<{
                               Meal
                             </label>
                             <div className="relative inline-flex items-center justify-end gap-1.5 min-h-[44px]">
-                              <span className="text-[0.9375rem] text-[#B5B5B5] pointer-events-none">{selectedMeal}</span>
-                              <ChevronDown size={16} aria-hidden="true" className="text-[#B5B5B5] pointer-events-none shrink-0" />
+                              <span className="text-[0.9375rem] text-[#AEB4BD] pointer-events-none">{selectedMeal}</span>
+                              <ChevronDown size={16} aria-hidden="true" className="text-[#AEB4BD] pointer-events-none shrink-0" />
                               <select
                                 id="log-food-meal"
                                 aria-label="Meal"
@@ -1720,11 +1724,11 @@ export const AnabolicNutrientTracker: React.FC<{
                                       : ' ';
                                   handleQtyChange(nextAmt.trim() ? `${nextAmt}${sep}${amountParts.unit}` : '');
                                 }}
-                                className="w-[110px] h-[48px] text-right bg-transparent border-0 outline-none text-[0.9375rem] tabular-nums text-[#B5B5B5] placeholder:text-[#B5B5B5]/60 focus:outline-none focus:text-[#F2F2F0]"
+                                className="w-[110px] h-[48px] text-right bg-transparent border-0 outline-none text-[0.9375rem] tabular-nums text-[#AEB4BD] placeholder:text-[#AEB4BD]/65 focus:outline-none focus:text-[#F2F2F0]"
                               />
                               <div className="relative inline-flex items-center gap-1 min-h-[44px] shrink-0">
-                                <span className="text-[0.9375rem] text-[#B5B5B5] pointer-events-none">{amountParts.unit}</span>
-                                <ChevronDown size={14} aria-hidden="true" className="text-[#B5B5B5] pointer-events-none shrink-0" />
+                                <span className="text-[0.9375rem] text-[#AEB4BD] pointer-events-none">{amountParts.unit}</span>
+                                <ChevronDown size={14} aria-hidden="true" className="text-[#AEB4BD] pointer-events-none shrink-0" />
                                 <select
                                   id="log-food-unit"
                                   aria-label="Amount unit"
@@ -1754,12 +1758,12 @@ export const AnabolicNutrientTracker: React.FC<{
 
                       <div className="min-w-0">
                         {/* Section label 'Nutrition' */}
-                        <div className="mt-4 lg:mt-0 mb-2 px-4 text-[0.8125rem] text-[#B5B5B5] uppercase tracking-wide">
+                        <div className="mt-4 lg:mt-0 mb-2 px-4 text-[0.8125rem] text-[#AEB4BD] uppercase tracking-wide">
                           Nutrition
                         </div>
 
-                        {/* Nutrition grouped inset list */}
-                        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+                        {/* Nutrition grouped inset list (dense numeric inputs -> opaque dark) */}
+                        <div className={cn(UI_TOKENS.cardDense, 'divide-y divide-white/[0.12] overflow-hidden')}>
                           {[
                             {
                               id: 'log-food-protein',
@@ -1811,14 +1815,14 @@ export const AnabolicNutrientTracker: React.FC<{
                                   setFormError(null);
                                   row.onChange(e.target.value);
                                 }}
-                                className="w-[110px] h-[48px] text-right bg-transparent border-0 outline-none text-[0.9375rem] tabular-nums text-[#B5B5B5] placeholder:text-[#B5B5B5]/60 focus:outline-none focus:text-[#F2F2F0]"
+                                className="w-[110px] h-[48px] text-right bg-transparent border-0 outline-none text-[0.9375rem] tabular-nums text-[#AEB4BD] placeholder:text-[#AEB4BD]/65 focus:outline-none focus:text-[#F2F2F0]"
                               />
                             </div>
                           ))}
                         </div>
 
                         {/* Save to library row — green ONLY on this toggle switch */}
-                        <div className="mt-4 rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
+                        <div className={cn(UI_TOKENS.cardLite, 'mt-4 overflow-hidden')}>
                           <div className="h-[56px] px-4 flex items-center justify-between gap-3">
                             <label
                               htmlFor="save-to-library-switch"
@@ -1841,7 +1845,7 @@ export const AnabolicNutrientTracker: React.FC<{
                               <span
                                 className={cn(
                                   'w-[51px] h-[31px] rounded-full p-[2px] transition-colors flex items-center',
-                                  saveToLibrary ? 'bg-[#34C759]' : 'bg-[#26282C]'
+                                  saveToLibrary ? 'bg-[#34C759]' : 'bg-white/[0.16]'
                                 )}
                               >
                                 <span
@@ -1856,15 +1860,15 @@ export const AnabolicNutrientTracker: React.FC<{
                         </div>
 
                         {/* Summary grouped inset row */}
-                        <div className="mt-4 rounded-[16px] bg-[#17181A] border border-[#26282C] h-[56px] px-4 flex items-center justify-between gap-3">
-                          <span className="text-[1.0625rem] text-[#C87533]">Total</span>
-                          <span className="text-[1.0625rem] font-semibold tabular-nums text-[#C87533]">
+                        <div className={cn(UI_TOKENS.cardLite, 'mt-4 h-[56px] px-4 flex items-center justify-between gap-3')}>
+                          <span className="text-[1.0625rem] text-[#E8964F]">Total</span>
+                          <span className="text-[1.0625rem] font-semibold tabular-nums text-[#E8964F]">
                             {liveTotalKcal} kcal
                           </span>
                         </div>
 
                         {(formError || liveMacroWarning) && (
-                          <p role="alert" className="mt-3 px-4 text-[0.8125rem] text-[#C87533]">
+                          <p role="alert" className="mt-3 px-4 text-[0.8125rem] text-[#E8964F]">
                             {formError || liveMacroWarning}
                           </p>
                         )}

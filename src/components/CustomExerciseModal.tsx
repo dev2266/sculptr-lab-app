@@ -151,27 +151,27 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
       aria-label={editingExercise ? 'Edit custom exercise' : 'Create custom exercise'}
       className="fixed inset-0 z-[500] bg-black/75 flex items-end sm:items-center justify-center sm:p-4 animate-backdrop-fade"
     >
-      <div className="w-full max-w-md bg-[#17181A] border border-[#26282C] rounded-t-[16px] sm:rounded-[16px] max-h-[92vh] flex flex-col overflow-hidden animate-sheet-slide-up">
+      <div className={cn(UI_TOKENS.sheet, 'w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden animate-sheet-slide-up')}>
         <div className="pt-2 shrink-0">
           <div className={UI_TOKENS.sheetHandle} />
         </div>
-        <div className="flex items-start justify-between gap-3 px-4 pt-1 pb-3 border-b border-[#26282C] shrink-0">
+        <div className="flex items-start justify-between gap-3 px-4 pt-1 pb-3 border-b border-white/[0.12] shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-center justify-center shrink-0">
-              <Dumbbell size={18} className="text-[#C87533]" aria-hidden="true" />
+            <div className="w-9 h-9 rounded-[12px] bg-white/[0.06] border border-white/[0.14] flex items-center justify-center shrink-0">
+              <Dumbbell size={18} className="text-[#E8964F]" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight">
                 {editingExercise ? 'Edit custom exercise' : 'New custom exercise'}
               </h2>
-              <p className="text-[0.75rem] text-[#B5B5B5]">Saved locally to your library</p>
+              <p className="text-[0.75rem] text-[#AEB4BD]">Saved locally to your library</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close custom exercise form"
-            className={cn(UI_TOKENS.iconCircle, 'shrink-0 focus:outline-none focus:border-[#C87533]')}
+            className={cn(UI_TOKENS.iconCircleNested, 'shrink-0 focus:outline-none')}
           >
             <X size={20} />
           </button>
@@ -180,8 +180,8 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0" noValidate>
           <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-3 space-y-3">
           <div className="space-y-1.5">
-            <label htmlFor="custom-ex-name" className="text-[0.8125rem] font-medium text-[#B5B5B5] block">
-              Exercise name <span className="text-[#C87533]">*</span>
+            <label htmlFor="custom-ex-name" className="text-[0.8125rem] font-medium text-[#AEB4BD] block">
+              Exercise name <span className="text-[#E8964F]">*</span>
             </label>
             <input
               id="custom-ex-name"
@@ -197,12 +197,13 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
               }}
               aria-invalid={Boolean(fieldErrors.name)}
               className={cn(
-                'w-full h-[48px] px-3 rounded-[12px] bg-[#17181A] border text-[0.9375rem] text-[#F2F2F0] placeholder:text-[#B5B5B5] focus:outline-none',
-                fieldErrors.name ? 'border-[#C87533]' : 'border-[#26282C] focus:border-[#C87533]'
+                UI_TOKENS.inputOpaque,
+                'w-full',
+                fieldErrors.name && 'border-[#E8964F]'
               )}
             />
             {fieldErrors.name && (
-              <p role="alert" className="text-[0.75rem] text-[#C87533]">
+              <p role="alert" className="text-[0.75rem] text-[#E8964F]">
                 {fieldErrors.name}
               </p>
             )}
@@ -210,8 +211,8 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="custom-ex-primary" className="text-[0.8125rem] font-medium text-[#B5B5B5] block">
-                Primary muscle <span className="text-[#C87533]">*</span>
+              <label htmlFor="custom-ex-primary" className="text-[0.8125rem] font-medium text-[#AEB4BD] block">
+                Primary muscle <span className="text-[#E8964F]">*</span>
               </label>
               <select
                 id="custom-ex-primary"
@@ -222,8 +223,9 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
                 }}
                 aria-invalid={Boolean(fieldErrors.primaryMuscle)}
                 className={cn(
-                  'w-full h-[48px] px-3 rounded-[12px] bg-[#17181A] border text-[0.9375rem] text-[#F2F2F0] focus:outline-none',
-                  fieldErrors.primaryMuscle ? 'border-[#C87533]' : 'border-[#26282C] focus:border-[#C87533]'
+                  UI_TOKENS.inputOpaque,
+                  'w-full',
+                  fieldErrors.primaryMuscle && 'border-[#E8964F]'
                 )}
               >
                 {PRIMARY_MUSCLE_OPTIONS.map((m) => (
@@ -244,19 +246,19 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
                     setCustomPrimary(e.target.value);
                     setFieldErrors((prev) => ({ ...prev, primaryMuscle: undefined }));
                   }}
-                  className="w-full h-[48px] px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.9375rem] text-[#F2F2F0] placeholder:text-[#B5B5B5] mt-1.5"
+                  className={cn(UI_TOKENS.inputOpaque, 'w-full mt-1.5')}
                 />
               )}
               {fieldErrors.primaryMuscle && (
-                <p role="alert" className="text-[0.75rem] text-[#C87533]">
+                <p role="alert" className="text-[0.75rem] text-[#E8964F]">
                   {fieldErrors.primaryMuscle}
                 </p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="custom-ex-equipment" className="text-[0.8125rem] font-medium text-[#B5B5B5] block">
-                Equipment <span className="text-[#C87533]">*</span>
+              <label htmlFor="custom-ex-equipment" className="text-[0.8125rem] font-medium text-[#AEB4BD] block">
+                Equipment <span className="text-[#E8964F]">*</span>
               </label>
               <select
                 id="custom-ex-equipment"
@@ -267,8 +269,9 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
                 }}
                 aria-invalid={Boolean(fieldErrors.equipment)}
                 className={cn(
-                  'w-full h-[48px] px-3 rounded-[12px] bg-[#17181A] border text-[0.9375rem] text-[#F2F2F0] focus:outline-none',
-                  fieldErrors.equipment ? 'border-[#C87533]' : 'border-[#26282C] focus:border-[#C87533]'
+                  UI_TOKENS.inputOpaque,
+                  'w-full',
+                  fieldErrors.equipment && 'border-[#E8964F]'
                 )}
               >
                 {EQUIPMENT_OPTIONS.map((eq) => (
@@ -289,11 +292,11 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
                     setCustomEquipment(e.target.value);
                     setFieldErrors((prev) => ({ ...prev, equipment: undefined }));
                   }}
-                  className="w-full h-[48px] px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.9375rem] text-[#F2F2F0] placeholder:text-[#B5B5B5] mt-1.5"
+                  className={cn(UI_TOKENS.inputOpaque, 'w-full mt-1.5')}
                 />
               )}
               {fieldErrors.equipment && (
-                <p role="alert" className="text-[0.75rem] text-[#C87533]">
+                <p role="alert" className="text-[0.75rem] text-[#E8964F]">
                   {fieldErrors.equipment}
                 </p>
               )}
@@ -302,7 +305,7 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="custom-ex-category" className="text-[0.8125rem] font-medium text-[#B5B5B5] block">
+              <label htmlFor="custom-ex-category" className="text-[0.8125rem] font-medium text-[#AEB4BD] block">
                 Library category
               </label>
               <select
@@ -312,7 +315,7 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
                   setCategoryTouched(true);
                   setCategory(e.target.value);
                 }}
-                className="w-full h-[48px] px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.9375rem] text-[#F2F2F0]"
+                className={cn(UI_TOKENS.inputOpaque, 'w-full')}
               >
                 {CATEGORY_OPTIONS.map((c) => (
                   <option key={c} value={c}>
@@ -323,14 +326,14 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="custom-ex-type" className="text-[0.8125rem] font-medium text-[#B5B5B5] block">
+              <label htmlFor="custom-ex-type" className="text-[0.8125rem] font-medium text-[#AEB4BD] block">
                 Training style
               </label>
               <select
                 id="custom-ex-type"
                 value={workoutType}
                 onChange={(e) => setWorkoutType(e.target.value as WorkoutType)}
-                className="w-full h-[48px] px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.9375rem] text-[#F2F2F0]"
+                className={cn(UI_TOKENS.inputOpaque, 'w-full')}
               >
                 <option value="Mechanical Tension">Mechanical Tension</option>
                 <option value="Metabolic Stress">Metabolic Stress</option>
@@ -339,7 +342,7 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="custom-ex-secondary" className="text-[0.8125rem] font-medium text-[#B5B5B5] block">
+            <label htmlFor="custom-ex-secondary" className="text-[0.8125rem] font-medium text-[#AEB4BD] block">
               Secondary muscles (optional, comma-separated)
             </label>
             <input
@@ -349,12 +352,12 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
               placeholder="e.g. Rear Delts, Biceps"
               value={secondaryText}
               onChange={(e) => setSecondaryText(e.target.value)}
-              className="w-full h-[48px] px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.9375rem] text-[#F2F2F0] placeholder:text-[#B5B5B5]"
+              className={cn(UI_TOKENS.inputOpaque, 'w-full')}
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="custom-ex-instructions" className="text-[0.8125rem] font-medium text-[#B5B5B5] block">
+            <label htmlFor="custom-ex-instructions" className="text-[0.8125rem] font-medium text-[#AEB4BD] block">
               Instructions (optional, one step per line)
             </label>
             <textarea
@@ -364,14 +367,14 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
               placeholder="Set chest pad height&#10;Pull elbows toward hips&#10;Control the return"
               value={instructionsText}
               onChange={(e) => setInstructionsText(e.target.value)}
-              className="w-full p-3 rounded-[12px] bg-[#17181A] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.9375rem] text-[#F2F2F0] placeholder:text-[#B5B5B5] resize-none"
+              className="w-full p-3 rounded-[16px] glass-input-opaque focus:outline-none text-[0.9375rem] text-[#F2F2F0] placeholder:text-[#AEB4BD] resize-none"
             />
           </div>
 
           {duplicateWarning && (
             <div
               role="alert"
-              className="p-3 rounded-[12px] bg-[#0E0F10] border border-[#C87533] flex items-start gap-2.5 text-[0.8125rem] text-[#C87533]"
+              className="p-3 rounded-[16px] glass-dense border-[#E8964F]/55 flex items-start gap-2.5 text-[0.8125rem] text-[#E8964F]"
             >
               <AlertTriangle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
               <div className="space-y-2 flex-1">
@@ -380,10 +383,10 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
                   type="button"
                   onClick={() => setDuplicateConfirmed(true)}
                   className={cn(
-                    'min-h-[44px] h-[44px] px-3.5 rounded-full border text-[0.8125rem] font-semibold transition-colors inline-flex items-center justify-center',
+                    'min-h-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-semibold transition-colors inline-flex items-center justify-center glass-press cursor-pointer',
                     duplicateConfirmed
-                      ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
-                      : 'bg-[#17181A] border-[#C87533] text-[#C87533]'
+                      ? 'glass-primary-cta'
+                      : 'glass-lite border-[#E8964F]/55 text-[#E8964F]'
                   )}
                 >
                   {duplicateConfirmed ? 'Confirmed — tap Save below' : 'Allow duplicate name'}
@@ -395,7 +398,7 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
           {saveError && (
             <div
               role="alert"
-              className="p-3 rounded-[12px] bg-[#0E0F10] border border-[#C87533] text-[0.8125rem] text-[#C87533]"
+              className="p-3 rounded-[16px] glass-dense border-[#E8964F]/55 text-[0.8125rem] text-[#E8964F]"
             >
               {saveError}
             </div>
@@ -407,14 +410,14 @@ export const CustomExerciseModal: React.FC<CustomExerciseModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="h-[48px] rounded-[12px] bg-[#17181A] border border-[#26282C] text-[0.9375rem] font-medium text-[#F2F2F0] focus:outline-none focus:border-[#C87533]"
+              className={UI_TOKENS.secondaryBtnNested}
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold disabled:opacity-40 focus:outline-none"
+              className={UI_TOKENS.primaryBtn}
             >
               {isSaving ? 'Saving...' : editingExercise ? 'Save changes' : 'Save exercise'}
             </button>

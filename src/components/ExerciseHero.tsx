@@ -252,18 +252,18 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
     return (
       <div
         className={cn(
-          'w-full rounded-[16px] overflow-hidden bg-[#17181A] border border-[#26282C]',
+          'w-full rounded-[20px] overflow-hidden glass-card',
           className
         )}
       >
-        <div className="w-full aspect-[4/5] bg-[#17181A] flex flex-col items-center justify-center p-4 text-center gap-3">
-          <div className="w-16 h-16 rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-center justify-center gap-1 text-[#C87533]">
+        <div className="w-full aspect-[4/5] flex flex-col items-center justify-center p-4 text-center gap-3">
+          <div className="w-16 h-16 rounded-[16px] glass-lite flex items-center justify-center gap-1 text-[#E8964F]">
             <Dumbbell size={20} aria-hidden="true" />
             <span className="text-[0.9375rem] font-semibold tracking-tight text-[#F2F2F0]">{initials}</span>
           </div>
           <div className="space-y-1">
             <div className="text-[0.9375rem] font-semibold text-[#F2F2F0]">Custom exercise</div>
-            <div className="text-[0.8125rem] text-[#B5B5B5]">No video or anatomy media attached</div>
+            <div className="text-[0.8125rem] text-[#AEB4BD]">No video or anatomy media attached</div>
           </div>
         </div>
       </div>
@@ -271,11 +271,11 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
   }
 
   const renderPlaceholder = (label: string) => (
-    <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-[#17181A] gap-2">
-      <div className="w-12 h-12 rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-center justify-center text-[#B5B5B5]" aria-hidden="true">
+    <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-[#17171c] gap-2">
+      <div className="w-12 h-12 rounded-[16px] glass-lite flex items-center justify-center text-[#AEB4BD]" aria-hidden="true">
         <ImageOff size={18} />
       </div>
-      <div className="text-[0.8125rem] text-[#B5B5B5]">
+      <div className="text-[0.8125rem] text-[#AEB4BD]">
         {label}
       </div>
     </div>
@@ -286,7 +286,7 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
   return (
     <div
       className={cn(
-        'w-full rounded-[16px] overflow-hidden bg-[#0E0F10] border border-[#26282C]',
+        'w-full rounded-[20px] overflow-hidden border border-white/[0.18] bg-black shadow-[0_8px_32px_rgba(0,0,0,0.35)]',
         className
       )}
     >
@@ -311,7 +311,7 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
               onClose();
             }}
             aria-label="Close exercise"
-            className="absolute top-3 left-3 z-30 w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md text-[#F2F2F0] hover:text-white flex items-center justify-center cursor-pointer active:scale-[0.98] transition-transform"
+            className={cn('absolute top-3 left-3 z-30', UI_TOKENS.glassIconBtn)}
           >
             <X size={20} />
           </button>
@@ -339,8 +339,8 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
               'h-full min-w-[44px] px-3.5 rounded-full text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center justify-center',
               FOCUS_RING,
               mode === 'movement'
-                ? 'bg-[#C87533] text-[#0E0F10]'
-                : 'text-[#B5B5B5] hover:text-[#F2F2F0]'
+                ? 'glass-primary-cta'
+                : 'text-[#AEB4BD] hover:text-[#F2F2F0]'
             )}
           >
             Movement
@@ -358,8 +358,8 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
               'h-full min-w-[44px] px-3.5 rounded-full text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center justify-center',
               FOCUS_RING,
               mode === 'muscles'
-                ? 'bg-[#C87533] text-[#0E0F10]'
-                : 'text-[#B5B5B5] hover:text-[#F2F2F0]'
+                ? 'glass-primary-cta'
+                : 'text-[#AEB4BD] hover:text-[#F2F2F0]'
             )}
           >
             Muscles
@@ -376,9 +376,9 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
               onToggleFavorite();
             }}
             aria-label={isFavorite ? 'Remove from favourites' : 'Add to favourites'}
-            className="absolute top-16 right-3 z-30 w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md text-[#F2F2F0] hover:text-white flex items-center justify-center cursor-pointer active:scale-[0.98] transition-transform"
+            className={cn('absolute top-16 right-3 z-30', UI_TOKENS.glassIconBtn)}
           >
-            <Star size={18} fill={isFavorite ? '#C87533' : 'none'} className={isFavorite ? 'text-[#C87533]' : 'text-[#F2F2F0]'} />
+            <Star size={18} fill={isFavorite ? '#E8964F' : 'none'} className={isFavorite ? 'text-[#E8964F]' : 'text-[#F2F2F0]'} />
           </button>
         )}
 
@@ -392,7 +392,7 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
               onCameraClick();
             }}
             aria-label="Upload anatomy image"
-            className="absolute bottom-3 left-3 z-30 w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md text-[#F2F2F0] hover:text-white flex items-center justify-center cursor-pointer active:scale-[0.98] transition-transform"
+            className={cn('absolute bottom-3 left-3 z-30', UI_TOKENS.glassIconBtn)}
           >
             <Camera size={18} />
           </button>
@@ -459,7 +459,7 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
             id={`hero-panel-muscles-${exerciseId}`}
             aria-labelledby={`hero-tab-muscles-${exerciseId}`}
             aria-hidden={mode !== 'muscles'}
-            className="relative w-1/2 h-full shrink-0 bg-[#0E0F10] overflow-hidden"
+            className="relative w-1/2 h-full shrink-0 bg-black overflow-hidden"
           >
             {hasImage ? (
               <img
@@ -470,7 +470,7 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
                 draggable={false}
                 referrerPolicy="no-referrer"
                 onError={() => setImageFailed(true)}
-                className="absolute inset-0 w-full h-full object-cover object-center bg-[#0E0F10] pointer-events-none"
+                className="absolute inset-0 w-full h-full object-cover object-center bg-black pointer-events-none"
               />
             ) : (
               renderPlaceholder('Anatomy map coming soon')
@@ -485,7 +485,7 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
         </div>
 
         <div
-          className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-0 min-h-[40px] h-[40px] px-1 rounded-full bg-[#0E0F10]/70 border border-[#26282C] backdrop-blur-md"
+          className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-0 min-h-[40px] h-[40px] px-1 rounded-full glass"
           role="group"
           aria-label="Hero slide indicators"
           onPointerDown={(e) => e.stopPropagation()}
@@ -507,7 +507,7 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
               aria-hidden="true"
               className={cn(
                 'h-1.5 rounded-full transition-all duration-200',
-                mode === 'movement' ? 'w-5 bg-[#C87533]' : 'w-1.5 bg-[#9A9DA3]/50'
+                mode === 'movement' ? 'w-5 bg-[#E8964F]' : 'w-1.5 bg-[#AEB4BD]/60'
               )}
             />
           </button>
@@ -526,7 +526,7 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
               aria-hidden="true"
               className={cn(
                 'h-1.5 rounded-full transition-all duration-200',
-                mode === 'muscles' ? 'w-5 bg-[#C87533]' : 'w-1.5 bg-[#9A9DA3]/50'
+                mode === 'muscles' ? 'w-5 bg-[#E8964F]' : 'w-1.5 bg-[#AEB4BD]/60'
               )}
             />
           </button>

@@ -395,19 +395,19 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
         />
 
         {!isLoading && workouts.length === 0 && (
-          <Reveal as="section" delay={0} className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex flex-col gap-3">
+          <Reveal as="section" delay={0} className="glass-card p-4 flex flex-col gap-3">
             <div className="space-y-0.5 min-w-0">
               <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-[#F2F2F0] leading-tight">
                 Ready to train?
               </h2>
-              <p className="text-[0.8125rem] text-[#B5B5B5] leading-snug truncate">
+              <p className="text-[0.8125rem] text-[#AEB4BD] leading-snug truncate">
                 {SPLIT_PLAN_LABELS[activePlan]} · {todayIsRest ? formatSplitDayChipLabel('Day 1') : todayFocusLabel}
               </p>
             </div>
             <button
               type="button"
               onClick={handleStartFirstWorkout}
-              className="w-full h-12 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold flex items-center justify-center gap-2 transition-opacity active:opacity-90"
+              className="w-full h-12 glass-primary-cta glass-press text-[0.9375rem] font-semibold flex items-center justify-center gap-2 cursor-pointer"
             >
               <Play size={16} fill="currentColor" />
               <span>Start first workout</span>
@@ -416,20 +416,20 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
         )}
 
         <div className="flex flex-col gap-3 lg:gap-4 min-w-0">
-        <Reveal as="section" delay={0} className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4">
+        <Reveal as="section" delay={0} className="glass-card p-4">
           <AnabolicNutrientTracker velocityTrend={lastFatigue} lastWorkout={lastWorkout} compact={true} />
         </Reveal>
 
-        <Reveal as="section" delay={20} className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 space-y-2.5">
+        <Reveal as="section" delay={20} className="glass-card p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <TrendingUp size={16} className="text-[#C87533] shrink-0" />
+              <TrendingUp size={16} className="text-[#E8964F] shrink-0" />
               <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-[#F2F2F0] truncate">
                 Weekly insight
               </h2>
             </div>
             {weeklyInsight.hasData && (
-              <span className="text-[0.75rem] text-[#B5B5B5] tabular-nums shrink-0">
+              <span className="text-[0.75rem] text-[#AEB4BD] tabular-nums shrink-0">
                 {weeklyInsight.weekWorkoutCount} {weeklyInsight.weekWorkoutCount === 1 ? 'workout' : 'workouts'} this wk
               </span>
             )}
@@ -437,15 +437,15 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
 
           {!weeklyInsight.hasData ? (
             <div className="space-y-0.5">
-              <p className="text-[0.9375rem] font-medium text-[#B5B5B5]">No data yet</p>
-              <p className="text-[0.8125rem] text-[#B5B5B5]">
+              <p className="text-[0.9375rem] font-medium text-[#AEB4BD]">No data yet</p>
+              <p className="text-[0.8125rem] text-[#AEB4BD]">
                 Log workouts across two weeks to compare lift progress and spot missed muscles.
               </p>
             </div>
           ) : (
             <div className="space-y-2.5">
               {weeklyInsight.benchTrend && (
-                <div className="rounded-[12px] bg-[#0E0F10] border border-[#26282C] p-3 space-y-1">
+                <div className="glass-lite rounded-[16px] p-3 space-y-1">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-[0.8125rem] font-medium text-[#F2F2F0] truncate">
                       {weeklyInsight.benchTrend.exerciseName}
@@ -453,16 +453,16 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                     <span
                       className={cn(
                         'text-[0.9375rem] font-semibold tabular-nums shrink-0',
-                        weeklyInsight.benchTrend.deltaValue > 0 ? 'text-[#C87533]' : 'text-[#B5B5B5]'
+                        weeklyInsight.benchTrend.deltaValue > 0 ? 'text-[#E8964F]' : 'text-[#AEB4BD]'
                       )}
                     >
                       {weeklyInsight.benchTrend.deltaLabel}
                     </span>
                   </div>
-                  <p className="text-[0.75rem] text-[#B5B5B5] tabular-nums">
+                  <p className="text-[0.75rem] text-[#AEB4BD] tabular-nums">
                     {weeklyInsight.benchTrend.metricLabel} · {weeklyInsight.benchTrend.windowLabel} · {weeklyInsight.benchTrend.previousValue} → {weeklyInsight.benchTrend.currentValue} kg
                   </p>
-                  <p className="text-[0.75rem] text-[#B5B5B5] tabular-nums">
+                  <p className="text-[0.75rem] text-[#AEB4BD] tabular-nums">
                     Top set: {weeklyInsight.benchTrend.previousTopSet} → {weeklyInsight.benchTrend.currentTopSet}
                   </p>
                 </div>
@@ -470,14 +470,14 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
 
               {weeklyInsight.missedMuscles.length > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-[0.8125rem] text-[#B5B5B5]">
+                  <p className="text-[0.8125rem] text-[#AEB4BD]">
                     Not trained yet this week ({SPLIT_PLAN_LABELS[activePlan]}):
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {weeklyInsight.missedMuscles.slice(0, 6).map((muscle) => (
                       <span
                         key={muscle}
-                        className="h-[28px] px-2.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.75rem] font-medium text-[#F2F2F0] inline-flex items-center"
+                        className="h-[28px] px-2.5 rounded-full glass-chip text-[0.75rem] font-medium text-[#F2F2F0] inline-flex items-center"
                       >
                         {muscle}
                       </span>
@@ -491,11 +491,11 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
         </div>
 
         <div className="flex flex-col gap-3 lg:gap-4 min-w-0">
-        <Reveal as="section" delay={40} className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex flex-col gap-3">
+        <Reveal as="section" delay={40} className="glass-card p-4 flex flex-col gap-3">
           {/* Row 1: Selected day label + plan title + contextual action */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-baseline gap-1.5 min-w-0 flex-1">
-              <span className="text-[0.75rem] font-semibold text-[#C87533] uppercase tracking-[0.02em] shrink-0">
+              <span className="text-[0.75rem] font-semibold text-[#E8964F] uppercase tracking-[0.02em] shrink-0">
                 {activeDay === todaySplitDay
                   ? hasLoggedSetsInSession
                     ? 'Active'
@@ -521,10 +521,10 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                   haptics.success();
                 }}
                 className={cn(
-                  'min-h-[44px] h-[44px] px-3.5 rounded-full border text-[0.8125rem] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors active:scale-[0.98]',
+                  'min-h-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 glass-press cursor-pointer',
                   todayRestLogged
-                    ? 'bg-[#0E0F10] border-[#C87533] text-[#C87533]'
-                    : 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
+                    ? 'glass-chip border-[#C87533] text-[#F0A35E]'
+                    : 'glass-primary-cta rounded-full'
                 )}
               >
                 <Check size={13} />
@@ -534,11 +534,9 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
               <button
                 type="button"
                 onClick={handleStartOrContinue}
-                className={cn(
-                  'min-h-[44px] h-[44px] px-3.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[#F2F2F0] text-[0.8125rem] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors hover:border-[#C87533] active:scale-[0.98]'
-                )}
+                className="min-h-[44px] h-[44px] px-3.5 rounded-full glass-chip glass-press text-[#F2F2F0] text-[0.8125rem] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 hover:border-[#C87533] cursor-pointer"
               >
-                <Play size={12} fill="currentColor" className="text-[#C87533]" />
+                <Play size={12} fill="currentColor" className="text-[#E8964F]" />
                 {`Open ${formatSplitDayChipLabel(activeDay)}`}
               </button>
             ) : null}
@@ -547,7 +545,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
           {/* Row 2: single-line meta + readiness (or rest free-session link) */}
           {!isRest && sessionExercises.length > 0 ? (
             <div className="flex flex-col gap-0.5 min-w-0">
-              <p className="text-[0.8125rem] text-[#B5B5B5] leading-tight truncate tabular-nums">
+              <p className="text-[0.8125rem] text-[#AEB4BD] leading-tight truncate tabular-nums">
                 {sessionExercises.length} exercises ·{' '}
                 {sessionExercises.reduce((acc, ex) => acc + (ex.category === 'Warmup' ? 2 : 3), 0)} sets
                 {targetMuscles.length > 0 ? ` · ${targetMuscles.join(', ')}` : ''}
@@ -556,8 +554,8 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                 className={cn(
                   'text-[0.75rem] leading-tight truncate tabular-nums',
                   targetMuscleReadiness.status === 'ready' || targetMuscleReadiness.status === 'recovering'
-                    ? 'text-[#C87533]'
-                    : 'text-[#B5B5B5]'
+                    ? 'text-[#E8964F]'
+                    : 'text-[#AEB4BD]'
                 )}
               >
                 {targetMuscleReadiness.label}
@@ -566,7 +564,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
             </div>
           ) : (
             <div className="flex items-center justify-between gap-2 min-w-0">
-              <p className="text-[0.8125rem] text-[#B5B5B5] leading-tight truncate">
+              <p className="text-[0.8125rem] text-[#AEB4BD] leading-tight truncate">
                 {todayRestLogged
                   ? 'Rest day logged · streak intact'
                   : 'Scheduled recovery day'}
@@ -575,7 +573,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                 type="button"
                 onClick={handleStartOrContinue}
                 className={cn(
-                  'text-[0.8125rem] font-medium text-[#C87533] whitespace-nowrap shrink-0 inline-flex items-center gap-1 bg-transparent',
+                  'text-[0.8125rem] font-medium text-[#E8964F] whitespace-nowrap shrink-0 inline-flex items-center gap-1 bg-transparent',
                   UI_TOKENS.hitY
                 )}
               >
@@ -586,7 +584,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
           )}
 
           {/* Row 3: D1-D6 / Rest selector */}
-          <ScrollFadeStrip fadeColor="#17181A" scrollerClassName="flex gap-2 px-0 py-1 scroll-smooth snap-x">
+          <ScrollFadeStrip scrollerClassName="flex gap-2 px-0 py-1 scroll-smooth snap-x">
             {SPLIT_DAYS.map((day) => {
               const selected = day === activeDay;
               const isTodayDay = day === todaySplitDay;
@@ -599,14 +597,14 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                   onClick={() => handleSelectDay(day)}
                   aria-label={`${chipLabel}${isTodayDay ? ' (Today)' : ''}${dayRest && chipLabel !== 'Rest' ? ' (Rest)' : ''}`}
                   className={cn(
-                    'shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-medium border transition-colors inline-flex items-center justify-center gap-1.5 snap-start active:scale-[0.98]',
+                    'shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-medium inline-flex items-center justify-center gap-1.5 snap-start glass-press cursor-pointer',
                     selected
-                      ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10] font-semibold'
+                      ? 'glass-primary-cta rounded-full font-semibold'
                       : isTodayDay
-                      ? 'bg-[#0E0F10] border-[#C87533] text-[#F2F2F0]'
+                      ? 'glass-chip border-[#C87533] text-[#F2F2F0]'
                       : dayRest
-                      ? 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] opacity-60'
-                      : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
+                      ? 'glass-chip text-[#AEB4BD] opacity-60'
+                      : 'glass-chip text-[#AEB4BD] hover:text-[#F2F2F0]'
                   )}
                 >
                   <span>{chipLabel}</span>
@@ -614,7 +612,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                     <span
                       className={cn(
                         'text-[12px] font-semibold leading-none',
-                        selected ? 'text-[#0E0F10]/90' : 'text-[#C87533]'
+                        selected ? 'text-[#0E0F10]/90' : 'text-[#E8964F]'
                       )}
                     >
                       Today
@@ -626,18 +624,18 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
           </ScrollFadeStrip>
 
           {/* Row 4: Week strip Mon-Sun 7 equal mini cells */}
-          <div className="grid grid-cols-7 gap-1 pt-2 border-t border-[#26282C]">
+          <div className="grid grid-cols-7 gap-1 pt-2 border-t border-white/[0.14]">
             {weekDays.map((day) => (
               <div
                 key={day.key}
                 className={cn(
                   'h-[44px] flex flex-col items-center justify-center rounded-[12px] transition-colors',
                   day.isToday
-                    ? 'border border-[#C87533] bg-[#0E0F10]'
-                    : 'border border-transparent bg-[#0E0F10]/60'
+                    ? 'border border-[#C87533] bg-[#C87533]/12'
+                    : 'border border-transparent bg-white/[0.04]'
                 )}
               >
-                <span className={cn('text-[0.75rem] font-medium leading-none', day.isToday ? 'text-[#C87533]' : 'text-[#B5B5B5]')}>
+                <span className={cn('text-[0.75rem] font-medium leading-none', day.isToday ? 'text-[#E8964F]' : 'text-[#AEB4BD]')}>
                   {day.label[0]}
                 </span>
                 <span className="text-[0.75rem] font-semibold text-[#F2F2F0] tabular-nums leading-tight mt-0.5">
@@ -647,11 +645,11 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                   {day.hasWorkout ? (
                     <span className="w-1.5 h-1.5 rounded-full bg-[#C87533]" aria-label="Completed" />
                   ) : day.isLoggedRest ? (
-                    <span className="text-[0.75rem] font-semibold text-[#C87533] leading-none">R</span>
+                    <span className="text-[0.75rem] font-semibold text-[#E8964F] leading-none">R</span>
                   ) : day.isPlannedRest ? (
-                    <span className="text-[0.75rem] font-medium text-[#B5B5B5] leading-none">R</span>
+                    <span className="text-[0.75rem] font-medium text-[#AEB4BD] leading-none">R</span>
                   ) : (
-                    <span className="w-1 h-1 rounded-full bg-[#26282C]" aria-hidden="true" />
+                    <span className="w-1 h-1 rounded-full bg-white/20" aria-hidden="true" />
                   )}
                 </span>
               </div>
@@ -663,27 +661,27 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
         <section
           aria-busy="true"
           aria-label="Loading recent workouts"
-          className="rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden"
+          className="glass-card overflow-hidden"
         >
-          <div className="px-4 py-3 flex items-center justify-between border-b border-[#26282C]">
-            <div className="h-4 w-32 rounded bg-[#26282C] animate-pulse" />
-            <div className="h-3.5 w-14 rounded bg-[#26282C] animate-pulse" />
+          <div className="px-4 py-3 flex items-center justify-between border-b border-white/[0.14]">
+            <div className="h-4 w-32 rounded bg-white/10 animate-pulse" />
+            <div className="h-3.5 w-14 rounded bg-white/10 animate-pulse" />
           </div>
-          <div className="divide-y divide-[#26282C]">
+          <div className="divide-y divide-white/[0.12]">
             {[1, 2].map((idx) => (
               <div key={idx} className="min-h-[76px] px-4 py-2.5 flex items-center gap-3">
-                <div className="w-[56px] h-[56px] rounded-[12px] bg-[#26282C] animate-pulse shrink-0" />
+                <div className="w-[56px] h-[56px] rounded-[12px] bg-white/10 animate-pulse shrink-0" />
                 <div className="flex-1 space-y-1.5 min-w-0">
-                  <div className="h-3.5 w-2/5 rounded bg-[#26282C] animate-pulse" />
-                  <div className="h-3 w-3/5 rounded bg-[#26282C] animate-pulse" />
+                  <div className="h-3.5 w-2/5 rounded bg-white/10 animate-pulse" />
+                  <div className="h-3 w-3/5 rounded bg-white/10 animate-pulse" />
                 </div>
               </div>
             ))}
           </div>
         </section>
       ) : recentWorkouts.length === 0 ? null : (
-        <Reveal as="section" delay={80} className="rounded-[16px] bg-[#17181A] border border-[#26282C] overflow-hidden">
-          <div className="px-4 py-3 flex items-center justify-between border-b border-[#26282C]">
+        <Reveal as="section" delay={80} className="glass-card overflow-hidden">
+          <div className="px-4 py-3 flex items-center justify-between border-b border-white/[0.14]">
             <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-[#F2F2F0]">Recent workouts</h2>
             <button
               type="button"
@@ -691,13 +689,13 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                 haptics.light();
                 onTabChange?.('history');
               }}
-              className={cn('text-[0.8125rem] font-medium text-[#C87533] bg-transparent', UI_TOKENS.hitY)}
+              className={cn('text-[0.8125rem] font-medium text-[#E8964F] bg-transparent', UI_TOKENS.hitY)}
             >
               View all
             </button>
           </div>
 
-          <div className="divide-y divide-[#26282C]">
+          <div className="divide-y divide-white/[0.12]">
             {recentWorkouts.map((w, idx) => {
               const { sets, volume } = getWorkoutSummary(w);
               const durationLabel = formatDuration(w.duration);
@@ -721,7 +719,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                     haptics.light();
                     setSelectedWorkout(w);
                   }}
-                  className="w-full min-h-[76px] px-4 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[#0E0F10]/60 transition-colors"
+                  className="w-full min-h-[76px] px-4 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.04] transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <ExerciseThumbnail
@@ -742,7 +740,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                           ? `${firstExercise}${w.exercises.length > 1 ? ` +${w.exercises.length - 1}` : ''}`
                           : w.type}
                       </div>
-                      <div className="text-[0.8125rem] text-[#B5B5B5] flex items-center gap-1 tabular-nums truncate mt-0.5">
+                      <div className="text-[0.8125rem] text-[#AEB4BD] flex items-center gap-1 tabular-nums truncate mt-0.5">
                         <span>{new Date(w.date).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>
                         {durationLabel && (
                           <>
@@ -762,7 +760,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                     <span className="text-[0.8125rem] font-semibold text-[#F2F2F0] tabular-nums">
                       {volume.toLocaleString()} kg
                     </span>
-                    <ChevronRight size={16} className="text-[#B5B5B5]" />
+                    <ChevronRight size={16} className="text-[#AEB4BD]" />
                   </div>
                 </button>
                 </Reveal>
@@ -784,11 +782,11 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
             />
             <motion.div
               {...SHEET_MOTION_PROPS}
-              className="relative w-full max-w-md rounded-t-[16px] sm:rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 max-h-[85vh] overflow-y-auto no-scrollbar pb-[max(env(safe-area-inset-bottom),16px)]"
+              className="relative w-full max-w-md rounded-t-[24px] sm:rounded-[24px] glass-strong p-4 max-h-[85vh] overflow-y-auto no-scrollbar pb-[max(env(safe-area-inset-bottom),16px)]"
             >
             <div className="flex items-start justify-between gap-3 mb-3">
               <div>
-                <p className="text-[0.8125rem] text-[#B5B5B5]">
+                <p className="text-[0.8125rem] text-[#AEB4BD]">
                   {new Date(selectedWorkout.date).toLocaleDateString([], {
                     weekday: 'short',
                     month: 'short',
@@ -808,7 +806,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                     setShareWorkout(selectedWorkout);
                   }}
                   aria-label="Share workout summary"
-                  className="min-w-[44px] h-[44px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-center justify-center text-[#C87533] hover:text-[#F2F2F0]"
+                  className={cn(UI_TOKENS.iconCircleNested, 'rounded-[12px] text-[#E8964F]')}
                 >
                   <Share2 size={20} />
                 </button>
@@ -816,7 +814,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                   type="button"
                   onClick={() => setSelectedWorkout(null)}
                   aria-label="Close"
-                  className="min-w-[44px] h-[44px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-center justify-center text-[#B5B5B5] hover:text-[#F2F2F0]"
+                  className={cn(UI_TOKENS.iconCircleNested, 'rounded-[12px] text-[#AEB4BD] hover:text-[#F2F2F0]')}
                 >
                   <X size={20} />
                 </button>
@@ -827,25 +825,25 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
               const { sets, volume } = getWorkoutSummary(selectedWorkout);
               const durationLabel = formatDuration(selectedWorkout.duration);
               return (
-                <div className="grid grid-cols-3 divide-x divide-[#26282C] border-y border-[#26282C] py-3 mb-3">
+                <div className="grid grid-cols-3 divide-x divide-white/[0.14] border-y border-white/[0.14] py-3 mb-3">
                   <div className="pr-3">
-                    <div className="text-[0.75rem] text-[#B5B5B5]">Exercises</div>
+                    <div className="text-[0.75rem] text-[#AEB4BD]">Exercises</div>
                     <div className="text-[1.0625rem] font-semibold text-[#F2F2F0] tabular-nums mt-0.5">
                       {selectedWorkout.exercises.length}
                     </div>
                   </div>
                   <div className="px-3">
-                    <div className="text-[0.75rem] text-[#B5B5B5]">Sets</div>
+                    <div className="text-[0.75rem] text-[#AEB4BD]">Sets</div>
                     <div className="text-[1.0625rem] font-semibold text-[#F2F2F0] tabular-nums mt-0.5">{sets}</div>
                   </div>
                   <div className="pl-3">
-                    <div className="text-[0.75rem] text-[#B5B5B5]">Total volume</div>
+                    <div className="text-[0.75rem] text-[#AEB4BD]">Total volume</div>
                     <div className="text-[1.0625rem] font-semibold text-[#F2F2F0] tabular-nums mt-0.5">
                       {volume.toLocaleString()} kg
                     </div>
                   </div>
                   {durationLabel && (
-                    <div className="col-span-3 pt-2 text-[0.75rem] text-[#B5B5B5] tabular-nums">
+                    <div className="col-span-3 pt-2 text-[0.75rem] text-[#AEB4BD] tabular-nums">
                       Duration: <span className="text-[#F2F2F0] font-medium">{durationLabel}</span>
                     </div>
                   )}
@@ -854,12 +852,12 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
             })()}
 
             {selectedWorkout.notes && (
-              <p className="mb-3 pb-3 border-b border-[#26282C] text-[0.8125rem] text-[#B5B5B5] break-words">
+              <p className="mb-3 pb-3 border-b border-white/[0.14] text-[0.8125rem] text-[#AEB4BD] break-words">
                 {selectedWorkout.notes}
               </p>
             )}
 
-            <div className="divide-y divide-[#26282C]">
+            <div className="divide-y divide-white/[0.12]">
               {selectedWorkout.exercises.map((exLog, i) => {
                 const exName = resolveExerciseName(exLog.exerciseId, exLog.exerciseName);
                 return (
@@ -868,7 +866,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                       {exName}
                     </div>
                     {exLog.notes && (
-                      <p className="text-[0.75rem] text-[#B5B5B5] mb-1.5 break-words">{exLog.notes}</p>
+                      <p className="text-[0.75rem] text-[#AEB4BD] mb-1.5 break-words">{exLog.notes}</p>
                     )}
                     <div className="space-y-1">
                       {exLog.sets.map((s, sIdx) => (
@@ -876,10 +874,10 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                           key={sIdx}
                           className="flex items-center justify-between gap-2 text-[0.8125rem] tabular-nums py-0.5"
                         >
-                          <span className="text-[#B5B5B5]">Set {sIdx + 1}</span>
+                          <span className="text-[#AEB4BD]">Set {sIdx + 1}</span>
                           <div className="flex items-center gap-2">
                             {typeof s.rpe === 'number' && (
-                              <span className="px-2 py-0.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.75rem] font-semibold text-[#C87533]">
+                              <span className="px-2 py-0.5 rounded-full glass-chip text-[0.75rem] font-semibold text-[#E8964F]">
                                 RPE {s.rpe}
                               </span>
                             )}

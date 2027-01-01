@@ -48,20 +48,20 @@ export const ExerciseThumbnail: React.FC<ExerciseThumbnailProps> = ({
   return (
     <div
       className={cn(
-        'relative w-[56px] h-[56px] min-w-[56px] min-h-[56px] max-w-[56px] max-h-[56px] aspect-square shrink-0 rounded-[12px] overflow-hidden bg-[#1C1E22] border border-[#26282C] select-none box-border',
+        'relative w-[56px] h-[56px] min-w-[56px] min-h-[56px] max-w-[56px] max-h-[56px] aspect-square shrink-0 rounded-[12px] overflow-hidden bg-[#17171c] border border-white/[0.18] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] select-none box-border',
         className
       )}
     >
       {/* Non-black immediate placeholder rendered underneath */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 flex flex-col items-center justify-center gap-0.5 bg-[#1C1E22]"
+        className="absolute inset-0 flex flex-col items-center justify-center gap-0.5 bg-[#17171c]"
       >
         <Dumbbell
           size={13}
-          className={exercise.isCustom ? 'text-[#C87533]' : 'text-[#9A9DA3]'}
+          className={exercise.isCustom ? 'text-[#E8964F]' : 'text-[#AEB4BD]'}
         />
-        <span className="text-[12px] font-semibold tracking-tight leading-none text-[#E5E5E5]">
+        <span className="text-[12px] font-semibold tracking-tight leading-none text-[#F2F2F0]">
           {initials}
         </span>
       </div>

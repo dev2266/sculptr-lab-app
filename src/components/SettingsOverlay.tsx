@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowLeft, X } from 'lucide-react';
 import { SHEET_MOTION_PROPS } from '../lib/motion';
+import { cn } from '../lib/utils';
+import { UI_TOKENS } from '../lib/uiTokens';
 import { ProfileEditor } from './settings/ProfileEditor';
 import { PrivacySecurity } from './settings/PrivacySecurity';
 import { Notifications } from './settings/Notifications';
@@ -41,7 +43,9 @@ export const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
       {...SHEET_MOTION_PROPS}
       className="fixed inset-0 z-[500] bg-[#0E0F10] flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] overflow-x-hidden"
     >
-      <div className="border-b border-[#26282C] bg-[#0E0F10] shrink-0">
+      <div aria-hidden="true" className="app-ambient-backdrop" />
+
+      <div className="relative z-10 glass-strong rounded-none border-x-0 border-t-0 shrink-0">
         <div className="flex items-center justify-between gap-2 px-4 md:px-6 h-[56px] max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto w-full">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             {activeView !== 'main' && (
@@ -49,13 +53,13 @@ export const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                 type="button"
                 onClick={() => setActiveView('main')}
                 aria-label="Back to settings"
-                className="w-[44px] h-[44px] rounded-full bg-[#17181A] border border-[#26282C] flex items-center justify-center text-[#F2F2F0] hover:border-[#C87533] transition-colors shrink-0"
+                className={UI_TOKENS.iconCircleNested}
               >
                 <ArrowLeft size={20} />
               </button>
             )}
             <div className="min-w-0 flex-1">
-              <div className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-[#B5B5B5] leading-none">
+              <div className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-[#AEB4BD] leading-none">
                 Sculptr Lab
               </div>
               <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-[#F2F2F0] leading-tight truncate mt-0.5">
@@ -67,7 +71,7 @@ export const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close settings"
-            className="w-[44px] h-[44px] rounded-full bg-[#17181A] border border-[#26282C] flex items-center justify-center text-[#F2F2F0] hover:border-[#C87533] transition-colors shrink-0"
+            className={UI_TOKENS.iconCircleNested}
           >
             <X size={20} />
           </button>
@@ -75,16 +79,18 @@ export const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
       </div>
 
       {activeView === 'main' ? (
-        <SettingsDashboard
-          onNavigate={setActiveView}
-          onReplaySetup={onReplaySetup}
-          onLocalDataCleared={() => {
-            onClose();
-            onLocalDataCleared?.();
-          }}
-        />
+        <div className="relative z-10 flex-1 min-h-0 flex flex-col">
+          <SettingsDashboard
+            onNavigate={setActiveView}
+            onReplaySetup={onReplaySetup}
+            onLocalDataCleared={() => {
+              onClose();
+              onLocalDataCleared?.();
+            }}
+          />
+        </div>
       ) : (
-        <div className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar">
+        <div className="relative z-10 flex-1 overflow-y-auto overflow-x-hidden no-scrollbar">
           {activeView === 'profile' && <ProfileEditor onClose={() => setActiveView('main')} />}
           {activeView === 'privacy' && <PrivacySecurity onClose={() => setActiveView('main')} />}
           {activeView === 'notifications' && <Notifications onClose={() => setActiveView('main')} />}

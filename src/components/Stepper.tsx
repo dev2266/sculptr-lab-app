@@ -29,8 +29,8 @@ export const Stepper: React.FC<StepperProps> = ({
 
   return (
     <div className="flex flex-col items-center gap-1">
-      <span className="text-[0.8125rem] font-medium text-[#B5B5B5]">{label}</span>
-      <div className="flex items-center bg-[#17181A] border border-[#26282C] rounded-[12px] p-1">
+      <span className="text-[0.8125rem] font-medium text-[#AEB4BD]">{label}</span>
+      <div className="flex items-center glass-input-opaque rounded-[16px] p-1">
         <button
           type="button"
           onClick={() => {
@@ -42,7 +42,7 @@ export const Stepper: React.FC<StepperProps> = ({
             handleLongPress('down');
           }}
           aria-label={`Decrease ${label}`}
-          className={`w-9 h-9 flex items-center justify-center text-[#B5B5B5] hover:text-[#F2F2F0] ${UI_TOKENS.hit36}`}
+          className={`w-9 h-9 flex items-center justify-center text-[#AEB4BD] hover:text-[#F2F2F0] glass-press cursor-pointer ${UI_TOKENS.hit36}`}
         >
           <Minus size={16} />
         </button>
@@ -61,7 +61,7 @@ export const Stepper: React.FC<StepperProps> = ({
             handleLongPress('up');
           }}
           aria-label={`Increase ${label}`}
-          className={`w-9 h-9 flex items-center justify-center text-[#B5B5B5] hover:text-[#F2F2F0] ${UI_TOKENS.hit36}`}
+          className={`w-9 h-9 flex items-center justify-center text-[#AEB4BD] hover:text-[#F2F2F0] glass-press cursor-pointer ${UI_TOKENS.hit36}`}
         >
           <Plus size={16} />
         </button>

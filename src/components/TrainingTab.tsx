@@ -2235,10 +2235,9 @@ export const TrainingTab: React.FC = () => {
   };
 
   return (
-    <div className="relative w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto min-h-[calc(100dvh-52px-env(safe-area-inset-top))] bg-[#0E0F10] px-4 md:px-6 pt-2 sm:pt-3 pb-2 sm:pb-4 scroll-pt-[128px]">
+    <div className="relative w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto min-h-[calc(100dvh-52px-env(safe-area-inset-top))] px-4 md:px-6 pt-2 sm:pt-3 pb-2 sm:pb-4 scroll-pt-[128px]">
       {/* 2. TOP ROW: muscle recovery % chips with scroll-reactive fades */}
       <ScrollFadeStrip
-        fadeColor="#0E0F10"
         ariaLabel="Muscle recovery"
         scrollerClassName="h-[48px] sm:h-[64px] flex items-center gap-2 flex-nowrap scroll-smooth"
       >
@@ -2247,13 +2246,13 @@ export const TrainingTab: React.FC = () => {
             key={chip.id}
             data-recovery-status={chip.status}
             aria-label={`${chip.label}: ${chip.displayValue} ${chip.statusLabel}`}
-            className="shrink-0 h-[44px] sm:h-[56px] px-3 sm:px-3.5 rounded-[12px] bg-[#17181A] border border-[#26282C] flex flex-col items-start justify-center"
+            className="shrink-0 h-[44px] sm:h-[56px] px-3 sm:px-3.5 rounded-[16px] glass-lite flex flex-col items-start justify-center"
           >
-            <span className="text-[12px] font-medium text-[#B5B5B5] leading-tight whitespace-nowrap">
+            <span className="text-[12px] font-medium text-[#AEB4BD] leading-tight whitespace-nowrap">
               {chip.label}
             </span>
             {chip.recoveryPercent === null ? (
-              <div className="flex items-baseline gap-1 mt-0.5 leading-tight whitespace-nowrap text-[#B5B5B5]">
+              <div className="flex items-baseline gap-1 mt-0.5 leading-tight whitespace-nowrap text-[#AEB4BD]">
                 <span className="text-[13px] sm:text-[17px] font-semibold tabular-nums leading-tight">
                   {chip.displayValue}
                 </span>
@@ -2265,7 +2264,7 @@ export const TrainingTab: React.FC = () => {
               <span
                 className={cn(
                   'text-[13px] sm:text-[17px] font-semibold tabular-nums leading-tight mt-0.5',
-                  chip.status === 'rested' ? 'text-[#F2F2F0]' : 'text-[#C87533]'
+                  chip.status === 'rested' ? 'text-[#F2F2F0]' : 'text-[#E8964F]'
                 )}
               >
                 {chip.displayValue}
@@ -2281,7 +2280,7 @@ export const TrainingTab: React.FC = () => {
           <h1 className="text-[22px] font-bold text-[#F2F2F0] leading-tight tracking-[-0.02em] text-left truncate">
             {workoutTitle}
           </h1>
-          <p className="mt-0.5 text-[13px] text-[#B5B5B5] tabular-nums truncate">
+          <p className="mt-0.5 text-[13px] text-[#AEB4BD] tabular-nums truncate">
             {workoutSubtitle}
           </p>
         </div>
@@ -2294,7 +2293,7 @@ export const TrainingTab: React.FC = () => {
               setShowPumpMode(true);
             }}
             aria-label="Open check-in camera"
-            className="w-[44px] h-[44px] rounded-full bg-[#17181A] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center justify-center transition-colors"
+            className={cn(UI_TOKENS.iconCircle, 'text-[#AEB4BD] hover:text-[#F2F2F0]')}
           >
             <Camera size={20} />
           </button>
@@ -2305,7 +2304,7 @@ export const TrainingTab: React.FC = () => {
               setShowHistory(true);
             }}
             aria-label="Open workout history"
-            className="w-[44px] h-[44px] rounded-full bg-[#17181A] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center justify-center transition-colors"
+            className={cn(UI_TOKENS.iconCircle, 'text-[#AEB4BD] hover:text-[#F2F2F0]')}
           >
             <Calendar size={20} />
           </button>
@@ -2314,7 +2313,7 @@ export const TrainingTab: React.FC = () => {
 
       {/* 4. Programme / Day / Week compact selector chips */}
       <div className="mt-3 flex flex-col gap-2">
-        <ScrollFadeStrip fadeColor="#0E0F10" scrollerClassName="flex gap-2 py-0 sm:py-0.5 scroll-smooth">
+        <ScrollFadeStrip scrollerClassName="flex gap-2 py-0 sm:py-0.5 scroll-smooth">
           {PLANS.map((plan) => (
             <button
               key={plan}
@@ -2326,10 +2325,10 @@ export const TrainingTab: React.FC = () => {
                 setExpandedExerciseIds({});
               }}
               className={cn(
-                'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] flex items-center justify-center transition-colors',
+                'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] flex items-center justify-center glass-press',
                 activePlan === plan
-                  ? 'bg-[#C87533] text-[#0E0F10] font-semibold'
-                  : 'bg-[#17181A] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0] font-medium'
+                  ? 'glass-primary-cta font-semibold'
+                  : 'glass-chip text-[#AEB4BD] hover:text-[#F2F2F0] font-medium'
               )}
             >
               {PLAN_LABELS[plan]}
@@ -2337,7 +2336,7 @@ export const TrainingTab: React.FC = () => {
           ))}
         </ScrollFadeStrip>
 
-        <ScrollFadeStrip fadeColor="#0E0F10" scrollerClassName="flex gap-2 py-0 sm:py-0.5 scroll-smooth">
+        <ScrollFadeStrip scrollerClassName="flex gap-2 py-0 sm:py-0.5 scroll-smooth">
           {SPLIT_DAYS.map((day) => {
             const chipLabel = formatSplitDayChipLabel(day);
             const isTodayDay = day === todaySplitDay;
@@ -2352,12 +2351,12 @@ export const TrainingTab: React.FC = () => {
                 }}
                 aria-label={`${chipLabel}${isTodayDay ? ' (Today)' : ''}`}
                 className={cn(
-                  'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] tabular-nums inline-flex items-center justify-center gap-1.5 transition-colors',
+                  'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] tabular-nums inline-flex items-center justify-center gap-1.5 glass-press',
                   activeDay === day
-                    ? 'bg-[#C87533] text-[#0E0F10] font-semibold'
+                    ? 'glass-primary-cta font-semibold'
                     : isTodayDay
-                    ? 'bg-[#17181A] border border-[#C87533] text-[#F2F2F0] font-medium'
-                    : 'bg-[#17181A] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0] font-medium'
+                    ? 'glass-chip !border-[#C87533]/80 text-[#F2F2F0] font-medium'
+                    : 'glass-chip text-[#AEB4BD] hover:text-[#F2F2F0] font-medium'
                 )}
               >
                 <span>{chipLabel}</span>
@@ -2365,7 +2364,7 @@ export const TrainingTab: React.FC = () => {
                   <span
                     className={cn(
                       'text-[12px] font-semibold leading-none',
-                      activeDay === day ? 'text-[#0E0F10]/85' : 'text-[#C87533]'
+                      activeDay === day ? 'text-[#0E0F10]/85' : 'text-[#F0A35E]'
                     )}
                   >
                     Today
@@ -2377,7 +2376,7 @@ export const TrainingTab: React.FC = () => {
         </ScrollFadeStrip>
 
         {!isViewingRestDay && (
-          <ScrollFadeStrip fadeColor="#0E0F10" scrollerClassName="flex gap-2 py-0 sm:py-0.5 scroll-smooth">
+          <ScrollFadeStrip scrollerClassName="flex gap-2 py-0 sm:py-0.5 scroll-smooth">
             {[1, 2, 3].map((v) => (
               <button
                 key={v}
@@ -2388,10 +2387,10 @@ export const TrainingTab: React.FC = () => {
                 }}
                 aria-label={`Week ${v} variation`}
                 className={cn(
-                  'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] tabular-nums flex items-center justify-center transition-colors',
+                  'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] tabular-nums flex items-center justify-center glass-press',
                   activeVariant === v
-                    ? 'bg-[#C87533] text-[#0E0F10] font-semibold'
-                    : 'bg-[#17181A] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0] font-medium'
+                    ? 'glass-primary-cta font-semibold'
+                    : 'glass-chip text-[#AEB4BD] hover:text-[#F2F2F0] font-medium'
                 )}
               >
                 Week {v}
@@ -2405,38 +2404,38 @@ export const TrainingTab: React.FC = () => {
       {isViewingRestDay ? (
         <div className="mt-3 flex flex-col gap-3 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start pb-2 sm:pb-6">
           <div className="space-y-3 lg:col-span-7 min-w-0">
-            <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex items-center justify-between gap-3">
+            <div className="rounded-[20px] glass-card p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-[12px] bg-[#0E0F10] border border-[#26282C] flex items-center justify-center text-[#C87533] shrink-0">
+                <div className="w-12 h-12 rounded-[16px] glass-lite flex items-center justify-center text-[#E8964F] shrink-0">
                   <RefreshCw size={20} />
                 </div>
                 <div>
                   <div className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Recovery protocol</div>
-                  <p className="text-[0.8125rem] text-[#B5B5B5] mt-0.5">
+                  <p className="text-[0.8125rem] text-[#AEB4BD] mt-0.5">
                     Light cardio, mobility work, and sleep target
                   </p>
                 </div>
               </div>
               {todayRestLogged && (
-                <span className="h-[32px] px-3 rounded-full bg-[#C87533]/20 text-[0.8125rem] font-semibold text-[#C87533] inline-flex items-center gap-1 shrink-0">
+                <span className="h-[32px] px-3 rounded-full glass-lite !border-[#C87533]/50 bg-[#C87533]/18 text-[0.8125rem] font-semibold text-[#E8964F] inline-flex items-center gap-1 shrink-0">
                   <Check size={13} />
                   Logged
                 </span>
               )}
             </div>
 
-            <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden">
+            <div className="rounded-[20px] glass-card divide-y divide-white/[0.10] overflow-hidden">
               <div className="px-4 py-3.5">
                 <div className="text-[0.9375rem] font-medium text-[#F2F2F0]">Light cardio (20–30 min)</div>
-                <div className="text-[0.8125rem] text-[#B5B5B5] mt-0.5">Zone 2 pace or brisk walk to aid recovery.</div>
+                <div className="text-[0.8125rem] text-[#AEB4BD] mt-0.5">Zone 2 pace or brisk walk to aid recovery.</div>
               </div>
               <div className="px-4 py-3.5">
                 <div className="text-[0.9375rem] font-medium text-[#F2F2F0]">Mobility work</div>
-                <div className="text-[0.8125rem] text-[#B5B5B5] mt-0.5">10 minutes of light stretching for tight muscle groups.</div>
+                <div className="text-[0.8125rem] text-[#AEB4BD] mt-0.5">10 minutes of light stretching for tight muscle groups.</div>
               </div>
               <div className="px-4 py-3.5">
                 <div className="text-[0.9375rem] font-medium text-[#F2F2F0]">Sleep</div>
-                <div className="text-[0.8125rem] text-[#B5B5B5] mt-0.5">Aim for your target sleep duration tonight.</div>
+                <div className="text-[0.8125rem] text-[#AEB4BD] mt-0.5">Aim for your target sleep duration tonight.</div>
               </div>
             </div>
           </div>
@@ -2451,10 +2450,10 @@ export const TrainingTab: React.FC = () => {
                 showToast(next ? 'Rest day logged for today' : 'Rest day unmarked', 'info');
               }}
               className={cn(
-                'w-full h-[48px] rounded-[12px] text-[0.9375rem] font-semibold flex items-center justify-center gap-2 transition-colors',
+                'w-full h-[48px] rounded-[16px] text-[0.9375rem] font-semibold flex items-center justify-center gap-2 glass-press',
                 todayRestLogged
-                  ? 'bg-[#17181A] border border-[#C87533] text-[#C87533]'
-                  : 'bg-[#C87533] text-[#0E0F10]'
+                  ? 'glass !border-[#C87533]/75 text-[#E8964F]'
+                  : 'glass-primary-cta'
               )}
             >
               <Check size={18} />
@@ -2472,9 +2471,9 @@ export const TrainingTab: React.FC = () => {
                   setShowAddModal(true);
                 }
               }}
-              className="w-full h-[48px] rounded-[12px] bg-[#17181A] border border-[#26282C] text-[#F2F2F0] text-[0.9375rem] font-medium flex items-center justify-center gap-2"
+              className={cn(UI_TOKENS.secondaryBtn, 'w-full')}
             >
-              <Plus size={18} />
+              <Plus size={18} className="text-[#E8964F]" />
               {!isPlanRestDay(activePlan, activeDay) ? 'Restore scheduled workout' : 'Start free session'}
             </button>
 
@@ -2485,7 +2484,7 @@ export const TrainingTab: React.FC = () => {
                   haptics.medium();
                   setShowFinishConfirm(true);
                 }}
-                className="hidden lg:flex w-full min-h-[52px] h-[52px] rounded-[12px] bg-[#FF6B6B] text-[#0E0F10] text-[15px] font-semibold items-center justify-center active:scale-[0.98] transition-transform duration-120 ease-out"
+                className="hidden lg:flex w-full min-h-[52px] h-[52px] rounded-[16px] bg-[#FF6B6B] border border-white/25 text-[#0E0F10] text-[15px] font-semibold items-center justify-center glass-press shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_24px_rgba(0,0,0,0.3)]"
               >
                 Finish
               </button>
@@ -2496,9 +2495,9 @@ export const TrainingTab: React.FC = () => {
         <div className="mt-3 pb-2 sm:pb-6 flex flex-col gap-3 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
           <div className="lg:col-span-7 min-w-0">
           {dayExercises.length === 0 && (
-            <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 mb-3 flex flex-col gap-3">
+            <div className="rounded-[20px] glass-card p-4 mb-3 flex flex-col gap-3">
               <p className="text-[1.0625rem] font-semibold text-[#F2F2F0]">Free session</p>
-              <p className="text-[0.8125rem] text-[#B5B5B5]">
+              <p className="text-[0.8125rem] text-[#AEB4BD]">
                 Add exercises below to build your session for {formatSplitDayChipLabel(activeDay)}.
               </p>
               <button
@@ -2512,7 +2511,7 @@ export const TrainingTab: React.FC = () => {
                     // ignore
                   }
                 }}
-                className="h-[48px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.9375rem] font-medium text-[#B5B5B5] hover:text-[#F2F2F0]"
+                className={cn(UI_TOKENS.secondaryBtnNested, 'text-[#AEB4BD] hover:text-[#F2F2F0]')}
               >
                 Back to rest day
               </button>
@@ -2520,11 +2519,11 @@ export const TrainingTab: React.FC = () => {
           )}
 
           {isSupersetSelectMode && (
-            <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 mb-3 space-y-3">
+            <div className="rounded-[20px] glass-card p-4 mb-3 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="text-[0.9375rem] font-semibold text-[#F2F2F0]">Group exercises into superset</div>
-                  <div className="text-[0.8125rem] text-[#B5B5B5]">
+                  <div className="text-[0.8125rem] text-[#AEB4BD]">
                     Select 2 or more exercises below ({supersetSelection.length} selected)
                   </div>
                 </div>
@@ -2535,7 +2534,7 @@ export const TrainingTab: React.FC = () => {
                     setSupersetSelection([]);
                   }}
                   aria-label="Cancel superset selection"
-                  className="w-[44px] h-[44px] rounded-full bg-[#0E0F10] border border-[#26282C] flex items-center justify-center text-[#B5B5B5] hover:text-[#F2F2F0]"
+                  className={cn(UI_TOKENS.iconCircleNested, 'text-[#AEB4BD] hover:text-[#F2F2F0]')}
                 >
                   <X size={20} />
                 </button>
@@ -2547,7 +2546,7 @@ export const TrainingTab: React.FC = () => {
                     setIsSupersetSelectMode(false);
                     setSupersetSelection([]);
                   }}
-                  className="h-[48px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.9375rem] font-medium text-[#F2F2F0]"
+                  className={UI_TOKENS.secondaryBtnNested}
                 >
                   Cancel
                 </button>
@@ -2555,7 +2554,7 @@ export const TrainingTab: React.FC = () => {
                   type="button"
                   disabled={supersetSelection.length < 2}
                   onClick={handleLinkSuperset}
-                  className="h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold disabled:opacity-40"
+                  className={UI_TOKENS.primaryBtn}
                 >
                   Link superset ({supersetSelection.length})
                 </button>
@@ -2618,7 +2617,7 @@ export const TrainingTab: React.FC = () => {
               return (
                 <div
                   key={exercise.id}
-                  className="rounded-[16px] bg-[#17181A] border border-[#26282C] mb-3 overflow-hidden"
+                  className="rounded-[20px] glass-lite mb-3 overflow-hidden"
                 >
                   <div className="flex items-center">
                     {isSupersetSelectMode && (
@@ -2635,10 +2634,10 @@ export const TrainingTab: React.FC = () => {
                         aria-label={`Select ${exercise.name} for superset`}
                         aria-pressed={isSelectedForSuperset}
                         className={cn(
-                          'ml-3 w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0 transition-colors',
+                          'ml-3 w-11 h-11 rounded-[16px] flex items-center justify-center shrink-0 glass-press',
                           isSelectedForSuperset
-                            ? 'bg-[#C87533] text-[#0E0F10]'
-                            : 'bg-[#0E0F10] border border-[#26282C] text-[#B5B5B5]'
+                            ? 'glass-primary-cta'
+                            : 'glass-dense text-[#AEB4BD]'
                         )}
                       >
                         {isSelectedForSuperset ? <Check size={18} strokeWidth={2.5} /> : <Link2 size={16} />}
@@ -2672,15 +2671,15 @@ export const TrainingTab: React.FC = () => {
                           {exercise.name}
                         </div>
                         <div className="mt-0.5 flex items-center gap-1.5 min-w-0">
-                          <span className="text-[12px] text-[#B5B5B5] truncate tabular-nums leading-tight">
+                          <span className="text-[12px] text-[#AEB4BD] truncate tabular-nums leading-tight">
                             {summaryLine}
                           </span>
                           <span
                             className={cn(
                               'px-2 py-0.5 rounded-full border text-[12px] font-semibold leading-tight shrink-0',
                               mediaBadge === 'Video'
-                                ? 'bg-[#C87533]/15 border-[#C87533]/50 text-[#C87533]'
-                                : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5]'
+                                ? 'bg-[#C87533]/18 border-[#C87533]/50 text-[#E8964F]'
+                                : 'bg-white/[0.06] border-white/[0.14] text-[#AEB4BD]'
                             )}
                           >
                             {mediaBadge}
@@ -2691,7 +2690,7 @@ export const TrainingTab: React.FC = () => {
                       {allDone && !isDeleteMode && (
                         <span
                           aria-label="All sets completed"
-                          className="w-6 h-6 rounded-full bg-[#C87533] text-[#0E0F10] flex items-center justify-center shrink-0"
+                          className="w-6 h-6 rounded-full bg-[#C87533] text-[#0E0F10] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] flex items-center justify-center shrink-0"
                         >
                           <Check size={14} strokeWidth={2.5} />
                         </span>
@@ -2708,7 +2707,7 @@ export const TrainingTab: React.FC = () => {
                               : `transform ${ACCORDION_CHEVRON_MS}ms ${MOTION_EASE_CSS}`,
                             willChange: isAnimating ? 'transform' : undefined,
                           }}
-                          className="text-[#B5B5B5] shrink-0"
+                          className="text-[#AEB4BD] shrink-0"
                         />
                       )}
                     </button>
@@ -2720,7 +2719,7 @@ export const TrainingTab: React.FC = () => {
                           onClick={() => handleMoveExercise(exercise.id, -1)}
                           disabled={globalIndex === 0}
                           aria-label={`Move ${exercise.name} up`}
-                          className="w-11 h-11 rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[#F2F2F0] disabled:opacity-30 flex items-center justify-center"
+                          className="w-11 h-11 rounded-[16px] glass-dense glass-press text-[#F2F2F0] disabled:opacity-30 flex items-center justify-center"
                         >
                           <ArrowUp size={15} />
                         </button>
@@ -2729,7 +2728,7 @@ export const TrainingTab: React.FC = () => {
                           onClick={() => handleMoveExercise(exercise.id, 1)}
                           disabled={globalIndex === dayExercises.length - 1}
                           aria-label={`Move ${exercise.name} down`}
-                          className="w-11 h-11 rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[#F2F2F0] disabled:opacity-30 flex items-center justify-center"
+                          className="w-11 h-11 rounded-[16px] glass-dense glass-press text-[#F2F2F0] disabled:opacity-30 flex items-center justify-center"
                         >
                           <ArrowDown size={15} />
                         </button>
@@ -2737,7 +2736,7 @@ export const TrainingTab: React.FC = () => {
                           type="button"
                           onClick={() => setExerciseToDelete(exercise.id)}
                           aria-label={`Remove ${exercise.name}`}
-                          className="w-11 h-11 rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[#C87533] flex items-center justify-center"
+                          className="w-11 h-11 rounded-[16px] glass-dense glass-press text-[#E8964F] flex items-center justify-center"
                         >
                           <X size={16} />
                         </button>
@@ -2745,7 +2744,7 @@ export const TrainingTab: React.FC = () => {
                     )}
                   </div>
 
-                  {/* 6. Accordion expanded area directly inside same flat container */}
+                  {/* 6. Accordion expanded area directly inside same glass container */}
                   <div
                     onTransitionEnd={(e) => {
                       if (e.target === e.currentTarget && e.propertyName === 'grid-template-rows') {
@@ -2778,21 +2777,21 @@ export const TrainingTab: React.FC = () => {
                         !isExpanded && 'pointer-events-none'
                       )}
                     >
-                      <div className="px-4 pb-4 pt-1 border-t border-[#26282C]">
+                      <div className="px-4 pb-4 pt-1 border-t border-white/[0.12]">
                       {(() => {
                         const savedTarget = targets[exercise.id];
                         if (!savedTarget || !(savedTarget.weight > 0)) return null;
                         return (
-                          <div className="flex items-center justify-between py-1.5 text-[0.75rem] text-[#B5B5B5] tabular-nums">
+                          <div className="flex items-center justify-between py-1.5 text-[0.75rem] text-[#AEB4BD] tabular-nums">
                             <span>Next target</span>
-                            <span className="font-semibold text-[#C87533]">
+                            <span className="font-semibold text-[#E8964F]">
                               {savedTarget.weight} kg × {savedTarget.reps}
                             </span>
                           </div>
                         );
                       })()}
                       {exercise.category === 'Warmup' ? (
-                        <p className="py-1.5 text-[0.75rem] text-[#B5B5B5]">
+                        <p className="py-1.5 text-[0.75rem] text-[#AEB4BD]">
                           General warm-up (~5–10 min) before heavy lifts · excluded from working volume
                         </p>
                       ) : rows.some((r) => r.isWarmup) ? (
@@ -2806,7 +2805,7 @@ export const TrainingTab: React.FC = () => {
                             .map((r, i) => (r.isWarmup ? i : -1))
                             .filter((i) => i >= 0);
                           return (
-                            <div className="py-1.5 flex flex-wrap items-center justify-between gap-2 text-[0.75rem] text-[#B5B5B5]">
+                            <div className="py-1.5 flex flex-wrap items-center justify-between gap-2 text-[0.75rem] text-[#AEB4BD]">
                               <span>Warm-up ramp est. (~40% / 60% / 80%) · excluded from volume</span>
                               {refWeight > 0 && (
                                 <button
@@ -2834,7 +2833,7 @@ export const TrainingTab: React.FC = () => {
                                     });
                                     setSetRows((prev) => ({ ...prev, [exercise.id]: nextRows }));
                                   }}
-                                  className="min-h-[32px] px-2.5 rounded-[8px] bg-[#0E0F10] border border-[#26282C] text-[#C87533] font-medium shrink-0"
+                                  className="min-h-[32px] px-2.5 rounded-[12px] glass-dense glass-press text-[#E8964F] font-medium shrink-0"
                                 >
                                   Apply ramp est.
                                 </button>
@@ -2844,7 +2843,7 @@ export const TrainingTab: React.FC = () => {
                         })()
                       ) : null}
                       {/* Header row */}
-                      <div className="flex items-center justify-between gap-2 py-1.5 text-[0.75rem] font-medium uppercase tracking-wider text-[#B5B5B5]">
+                      <div className="flex items-center justify-between gap-2 py-1.5 text-[0.75rem] font-medium uppercase tracking-wider text-[#AEB4BD]">
                         <div className="flex items-center gap-2">
                           <span className="w-[44px] text-center">Set</span>
                           <span>Previous</span>
@@ -2852,7 +2851,7 @@ export const TrainingTab: React.FC = () => {
                         <span className="w-[44px] text-center">Done</span>
                       </div>
 
-                      <div className="divide-y divide-[#26282C]">
+                      <div className="divide-y divide-white/[0.10]">
                         {rows.map((row, rIdx) => {
                           const rowMenuOpen = rowMenuKey === `${exercise.id}:${row.id}`;
                           const rowKey = `${exercise.id}:${row.id}`;
@@ -2877,8 +2876,8 @@ export const TrainingTab: React.FC = () => {
                                 setRowContainerRefs.current[rowKey] = el;
                               }}
                               className={cn(
-                                'py-2 rounded-[12px] transition-colors',
-                                isActiveRow && 'bg-[#0E0F10]/60'
+                                'py-2 rounded-[16px] transition-colors',
+                                isActiveRow && 'bg-white/[0.04]'
                               )}
                             >
                               <div className="min-h-[44px] flex items-center justify-between gap-2">
@@ -2894,19 +2893,15 @@ export const TrainingTab: React.FC = () => {
                                         : `Set ${workSetNumber} options and RPE`
                                     }
                                     className={cn(
-                                      'w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-[12px] text-[0.8125rem] font-semibold tabular-nums flex items-center justify-center bg-[#0E0F10] border border-[#26282C] shrink-0',
-                                      row.isWarmup
-                                        ? 'text-[#C87533]'
-                                        : row.done
-                                        ? 'text-[#C87533]'
-                                        : 'text-[#F2F2F0]'
+                                      'w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-[16px] text-[0.8125rem] font-semibold tabular-nums flex items-center justify-center glass-dense glass-press shrink-0',
+                                      row.isWarmup || row.done ? 'text-[#E8964F]' : 'text-[#F2F2F0]'
                                     )}
                                   >
                                     {row.isWarmup ? 'W' : workSetNumber}
                                   </button>
 
                                   <div className="min-w-0 flex-1 leading-tight">
-                                    <div className="text-[0.8125rem] text-[#B5B5B5] tabular-nums truncate">
+                                    <div className="text-[0.8125rem] text-[#AEB4BD] tabular-nums truncate">
                                       {row.prevWeight !== undefined && row.prevReps !== undefined
                                         ? `${row.prevWeight} × ${row.prevReps}`
                                         : copySource
@@ -2914,7 +2909,7 @@ export const TrainingTab: React.FC = () => {
                                         : '—'}
                                     </div>
                                     {typeof row.rpe === 'number' && (
-                                      <div className="text-[0.75rem] font-medium text-[#B5B5B5] tabular-nums">
+                                      <div className="text-[0.75rem] font-medium text-[#E8964F] tabular-nums">
                                         RPE {row.rpe}
                                       </div>
                                     )}
@@ -2934,7 +2929,7 @@ export const TrainingTab: React.FC = () => {
                                         ? `Copy previous set (${copySource.weight} kg × ${copySource.reps} reps)`
                                         : 'No previous set to copy'
                                     }
-                                    className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[#F2F2F0] hover:text-[#C87533] disabled:opacity-30 inline-flex items-center justify-center shrink-0 active:opacity-80"
+                                    className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-[16px] glass-dense glass-press text-[#F2F2F0] hover:text-[#E8964F] disabled:opacity-30 inline-flex items-center justify-center shrink-0"
                                   >
                                     <Copy size={16} aria-hidden="true" />
                                   </button>
@@ -2953,10 +2948,10 @@ export const TrainingTab: React.FC = () => {
                                 >
                                   <span
                                     className={cn(
-                                      'w-[40px] h-[40px] sm:w-[44px] sm:h-[44px] rounded-full flex items-center justify-center transition-colors',
+                                      'w-[40px] h-[40px] sm:w-[44px] sm:h-[44px] rounded-full flex items-center justify-center transition-colors glass-press',
                                       row.done
-                                        ? 'bg-[#C87533] text-[#0E0F10]'
-                                        : 'border-2 border-[#26282C] bg-transparent text-[#B5B5B5] group-hover:border-[#9A9DA3]'
+                                        ? 'bg-[#C87533] text-[#0E0F10] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]'
+                                        : 'border-2 border-white/[0.22] bg-white/[0.03] text-[#AEB4BD] group-hover:border-white/[0.4]'
                                     )}
                                   >
                                     <Check size={16} strokeWidth={2.5} />
@@ -2966,13 +2961,13 @@ export const TrainingTab: React.FC = () => {
 
                               <div className="mt-1.5 grid grid-cols-2 gap-2">
                                 <div className="flex flex-col gap-0.5 min-w-0">
-                                  <span className="text-[0.75rem] font-medium uppercase tracking-wider text-[#B5B5B5] px-0.5">
+                                  <span className="text-[0.75rem] font-medium uppercase tracking-wider text-[#AEB4BD] px-0.5">
                                     {exercise.category === 'Warmup' ? 'Weight (opt)' : 'Weight (kg)'}
                                   </span>
                                   <div
                                     className={cn(
-                                      'h-[48px] flex items-center bg-[#0E0F10] border rounded-[12px] overflow-hidden',
-                                      row.errorMsg ? 'border-[#C87533]' : 'border-[#26282C]'
+                                      'h-[48px] flex items-center glass-input-opaque rounded-[16px] overflow-hidden',
+                                      row.errorMsg && '!border-[#E8964F]'
                                     )}
                                   >
                                     <button
@@ -2980,7 +2975,7 @@ export const TrainingTab: React.FC = () => {
                                       disabled={isWeightAtMin}
                                       onClick={() => handleStepWeight(exercise.id, rIdx, -2.5)}
                                       aria-label={`Decrease ${exercise.name} set ${rIdx + 1} weight by 2.5 kg`}
-                                      className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center text-[#B5B5B5] hover:text-[#F2F2F0] active:bg-[#17181A] disabled:opacity-30"
+                                      className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center text-[#AEB4BD] hover:text-[#F2F2F0] active:bg-white/[0.06] disabled:opacity-30"
                                     >
                                       <Minus size={16} aria-hidden="true" />
                                     </button>
@@ -3012,13 +3007,13 @@ export const TrainingTab: React.FC = () => {
                                       onChange={(e) =>
                                         handleRowChange(exercise.id, rIdx, 'weight', e.target.value)
                                       }
-                                      className="flex-1 min-w-0 h-[36px] sm:h-[38px] bg-transparent text-[#F2F2F0] placeholder:text-[#B5B5B5]/60 text-center text-[0.9375rem] font-medium tabular-nums focus:outline-none"
+                                      className="flex-1 min-w-0 h-[36px] sm:h-[38px] bg-transparent text-[#F2F2F0] placeholder:text-[#AEB4BD]/70 text-center text-[0.9375rem] font-medium tabular-nums focus:outline-none"
                                     />
                                     <button
                                       type="button"
                                       onClick={() => handleStepWeight(exercise.id, rIdx, 2.5)}
                                       aria-label={`Increase ${exercise.name} set ${rIdx + 1} weight by 2.5 kg`}
-                                      className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center text-[#B5B5B5] hover:text-[#F2F2F0] active:bg-[#17181A]"
+                                      className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center text-[#AEB4BD] hover:text-[#F2F2F0] active:bg-white/[0.06]"
                                     >
                                       <Plus size={16} aria-hidden="true" />
                                     </button>
@@ -3026,13 +3021,13 @@ export const TrainingTab: React.FC = () => {
                                 </div>
 
                                 <div className="flex flex-col gap-0.5 min-w-0">
-                                  <span className="text-[0.75rem] font-medium uppercase tracking-wider text-[#B5B5B5] px-0.5">
+                                  <span className="text-[0.75rem] font-medium uppercase tracking-wider text-[#AEB4BD] px-0.5">
                                     Reps
                                   </span>
                                   <div
                                     className={cn(
-                                      'h-[48px] flex items-center bg-[#0E0F10] border rounded-[12px] overflow-hidden',
-                                      row.errorMsg ? 'border-[#C87533]' : 'border-[#26282C]'
+                                      'h-[48px] flex items-center glass-input-opaque rounded-[16px] overflow-hidden',
+                                      row.errorMsg && '!border-[#E8964F]'
                                     )}
                                   >
                                     <button
@@ -3040,7 +3035,7 @@ export const TrainingTab: React.FC = () => {
                                       disabled={isRepsAtMin}
                                       onClick={() => handleStepReps(exercise.id, rIdx, -1)}
                                       aria-label={`Decrease ${exercise.name} set ${rIdx + 1} reps by 1`}
-                                      className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center text-[#B5B5B5] hover:text-[#F2F2F0] active:bg-[#17181A] disabled:opacity-30"
+                                      className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center text-[#AEB4BD] hover:text-[#F2F2F0] active:bg-white/[0.06] disabled:opacity-30"
                                     >
                                       <Minus size={16} aria-hidden="true" />
                                     </button>
@@ -3065,13 +3060,13 @@ export const TrainingTab: React.FC = () => {
                                       onChange={(e) =>
                                         handleRowChange(exercise.id, rIdx, 'reps', e.target.value)
                                       }
-                                      className="flex-1 min-w-0 h-[36px] sm:h-[38px] bg-transparent text-[#F2F2F0] placeholder:text-[#B5B5B5]/60 text-center text-[0.9375rem] font-medium tabular-nums focus:outline-none"
+                                      className="flex-1 min-w-0 h-[36px] sm:h-[38px] bg-transparent text-[#F2F2F0] placeholder:text-[#AEB4BD]/70 text-center text-[0.9375rem] font-medium tabular-nums focus:outline-none"
                                     />
                                     <button
                                       type="button"
                                       onClick={() => handleStepReps(exercise.id, rIdx, 1)}
                                       aria-label={`Increase ${exercise.name} set ${rIdx + 1} reps by 1`}
-                                      className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center text-[#B5B5B5] hover:text-[#F2F2F0] active:bg-[#17181A]"
+                                      className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center text-[#AEB4BD] hover:text-[#F2F2F0] active:bg-white/[0.06]"
                                     >
                                       <Plus size={16} aria-hidden="true" />
                                     </button>
@@ -3080,23 +3075,23 @@ export const TrainingTab: React.FC = () => {
                               </div>
 
                               {row.errorMsg && (
-                                <div role="alert" className="pt-1.5 text-[0.75rem] text-[#C87533]">
+                                <div role="alert" className="pt-1.5 text-[0.75rem] text-[#E8964F]">
                                   {row.errorMsg}
                                 </div>
                               )}
 
                               {rowMenuOpen && (
-                                <div className="mt-2 pt-2.5 border-t border-[#26282C] space-y-2.5">
+                                <div className="mt-2 pt-2.5 border-t border-white/[0.12] space-y-2.5">
                                   <div className="space-y-1.5">
                                     <div className="flex items-center justify-between">
-                                      <span className="text-[0.75rem] font-medium uppercase tracking-wider text-[#B5B5B5]">
+                                      <span className="text-[0.75rem] font-medium uppercase tracking-wider text-[#AEB4BD]">
                                         RPE (Effort)
                                       </span>
                                       {typeof row.rpe === 'number' && (
                                         <button
                                           type="button"
                                           onClick={() => handleSetRpe(exercise.id, rIdx, undefined)}
-                                          className="min-h-[44px] px-2 text-[0.75rem] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center justify-center"
+                                          className="min-h-[44px] px-2 text-[0.75rem] font-medium text-[#AEB4BD] hover:text-[#F2F2F0] inline-flex items-center justify-center"
                                         >
                                           Clear
                                         </button>
@@ -3112,10 +3107,10 @@ export const TrainingTab: React.FC = () => {
                                             aria-pressed={active}
                                             onClick={() => handleSetRpe(exercise.id, rIdx, val)}
                                             className={cn(
-                                              'min-h-[40px] min-w-[40px] px-2.5 rounded-[12px] text-[0.8125rem] font-semibold tabular-nums transition-colors inline-flex items-center justify-center',
+                                              'min-h-[40px] min-w-[40px] px-2.5 rounded-[16px] text-[0.8125rem] font-semibold tabular-nums glass-press inline-flex items-center justify-center',
                                               active
-                                                ? 'bg-[#C87533] text-[#0E0F10]'
-                                                : 'bg-[#0E0F10] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
+                                                ? 'glass-primary-cta'
+                                                : 'glass-dense text-[#AEB4BD] hover:text-[#F2F2F0]'
                                             )}
                                           >
                                             {val}
@@ -3129,15 +3124,15 @@ export const TrainingTab: React.FC = () => {
                                     <button
                                       type="button"
                                       onClick={() => handleToggleWarmup(exercise.id, rIdx)}
-                                      className="min-h-[40px] px-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1"
+                                      className="min-h-[40px] px-3 rounded-[16px] glass-dense glass-press text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1"
                                     >
-                                      <Flame size={14} className="text-[#C87533]" />
+                                      <Flame size={14} className="text-[#E8964F]" />
                                       {row.isWarmup ? 'Working set' : 'Warm-up'}
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => handleDuplicateSet(exercise.id, rIdx)}
-                                      className="min-h-[40px] px-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1"
+                                      className="min-h-[40px] px-3 rounded-[16px] glass-dense glass-press text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1"
                                     >
                                       <Copy size={14} />
                                       Duplicate
@@ -3146,7 +3141,7 @@ export const TrainingTab: React.FC = () => {
                                       <button
                                         type="button"
                                         onClick={() => handleRemoveSet(exercise.id, rIdx)}
-                                        className="min-h-[40px] px-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.8125rem] font-medium text-[#C87533] inline-flex items-center gap-1"
+                                        className="min-h-[40px] px-3 rounded-[16px] glass-dense glass-press text-[0.8125rem] font-medium text-[#E8964F] inline-flex items-center gap-1"
                                       >
                                         <Trash2 size={14} />
                                         Remove
@@ -3169,8 +3164,8 @@ export const TrainingTab: React.FC = () => {
                         const acceptedMarker = progBucket?.accepted?.[exercise.id];
                         if (typeof acceptedMarker === 'number' && acceptedMarker !== 0) {
                           return (
-                            <div className="mt-3 px-3 py-2.5 rounded-[12px] bg-[#0E0F10] border border-[#C87533]/50 flex items-center justify-between gap-2">
-                              <span className="text-[0.8125rem] font-medium text-[#C87533]">
+                            <div className="mt-3 px-3 py-2.5 rounded-[16px] glass-dense !border-[#C87533]/60 flex items-center justify-between gap-2">
+                              <span className="text-[0.8125rem] font-medium text-[#E8964F]">
                                 Next session target saved
                               </span>
                               <span className="text-[0.8125rem] font-semibold text-[#F2F2F0] tabular-nums">
@@ -3198,7 +3193,7 @@ export const TrainingTab: React.FC = () => {
 
                         const isRepsMode = evaluation.mode === 'reps';
                         return (
-                          <div className="mt-3 p-3 rounded-[12px] bg-[#0E0F10] border border-[#C87533] flex flex-col gap-2">
+                          <div className="mt-3 p-3 rounded-[16px] glass-dense !border-[#C87533]/75 flex flex-col gap-2">
                             <div className="flex items-center justify-between gap-2">
                               <div className="min-w-0">
                                 <span className="text-[0.8125rem] font-semibold text-[#F2F2F0] block">
@@ -3206,7 +3201,7 @@ export const TrainingTab: React.FC = () => {
                                     ? 'Next session: +2 reps'
                                     : `Next session: +${evaluation.incrementKg} kg (ACSM ~2–10%)`}
                                 </span>
-                                <span className="text-[0.75rem] text-[#B5B5B5] tabular-nums">
+                                <span className="text-[0.75rem] text-[#AEB4BD] tabular-nums">
                                   {isRepsMode
                                     ? `2 consecutive sessions hit ${evaluation.targetReps}+ reps · Target ${evaluation.suggestedReps} reps`
                                     : `2 consecutive sessions hit ${evaluation.targetReps}+ reps on all ${evaluation.workingSetCount} working sets · Target ${evaluation.suggestedWeight} kg`}
@@ -3224,7 +3219,7 @@ export const TrainingTab: React.FC = () => {
                                     evaluation.mode!
                                   )
                                 }
-                                className="min-h-[44px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.8125rem] font-semibold flex items-center justify-center gap-1.5"
+                                className="min-h-[44px] rounded-[16px] glass-primary-cta glass-press text-[0.8125rem] font-semibold flex items-center justify-center gap-1.5"
                               >
                                 <Check size={14} strokeWidth={2.5} />
                                 <span>Accept</span>
@@ -3232,7 +3227,7 @@ export const TrainingTab: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleDismissProgression(exercise.id)}
-                                className="min-h-[44px] rounded-[12px] bg-[#17181A] border border-[#26282C] text-[#B5B5B5] text-[0.8125rem] font-medium flex items-center justify-center gap-1.5 hover:text-[#F2F2F0]"
+                                className="min-h-[44px] rounded-[16px] glass-lite glass-press text-[#AEB4BD] text-[0.8125rem] font-medium flex items-center justify-center gap-1.5 hover:text-[#F2F2F0]"
                               >
                                 <X size={14} />
                                 <span>Dismiss</span>
@@ -3249,21 +3244,21 @@ export const TrainingTab: React.FC = () => {
                         }}
                         type="button"
                         onClick={() => handleAddSet(exercise.id)}
-                        className="mt-3 w-full h-[48px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.9375rem] font-medium text-[#F2F2F0] flex items-center justify-center gap-1.5"
+                        className="mt-3 w-full h-[48px] rounded-[16px] glass-dense glass-press text-[0.9375rem] font-medium text-[#F2F2F0] flex items-center justify-center gap-1.5"
                       >
-                        <Plus size={16} className="text-[#C87533]" />
+                        <Plus size={16} className="text-[#E8964F]" />
                         <span>Add set</span>
                       </button>
 
-                      {/* Rest, Note, Details, Plates compact flat buttons */}
+                      {/* Rest, Note, Details, Plates compact glass buttons */}
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() => setRestPopoverExId(showRestPicker ? null : exercise.id)}
                           aria-label={`Rest duration ${formatRestChip(restSec)}`}
-                          className="min-h-[44px] px-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1.5 tabular-nums"
+                          className="min-h-[44px] px-3 rounded-[16px] glass-dense glass-press text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1.5 tabular-nums"
                         >
-                          <Clock size={14} className="text-[#C87533]" />
+                          <Clock size={14} className="text-[#E8964F]" />
                           <span>Rest {formatRestChip(restSec)}</span>
                         </button>
 
@@ -3275,9 +3270,9 @@ export const TrainingTab: React.FC = () => {
                               [exercise.id]: !isNoteOpen,
                             }))
                           }
-                          className="min-h-[44px] px-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1.5"
+                          className="min-h-[44px] px-3 rounded-[16px] glass-dense glass-press text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1.5"
                         >
-                          <FileText size={14} className="text-[#C87533]" />
+                          <FileText size={14} className="text-[#E8964F]" />
                           <span>{exNote ? 'Edit note' : 'Note'}</span>
                         </button>
 
@@ -3287,9 +3282,9 @@ export const TrainingTab: React.FC = () => {
                             haptics.light();
                             setDetailExerciseId(exercise.id);
                           }}
-                          className="min-h-[44px] px-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1.5"
+                          className="min-h-[44px] px-3 rounded-[16px] glass-dense glass-press text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1.5"
                         >
-                          <Info size={14} className="text-[#C87533]" />
+                          <Info size={14} className="text-[#E8964F]" />
                           <span>Details</span>
                         </button>
 
@@ -3302,10 +3297,10 @@ export const TrainingTab: React.FC = () => {
                                 setPlateCalcExId(plateCalcExId === exercise.id ? null : exercise.id)
                               }
                               className={cn(
-                                'min-h-[44px] px-3 rounded-[12px] text-[0.8125rem] font-medium inline-flex items-center',
+                                'min-h-[44px] px-3 rounded-[16px] text-[0.8125rem] font-medium inline-flex items-center glass-press',
                                 plateCalcExId === exercise.id
-                                  ? 'bg-[#C87533] text-[#0E0F10] font-semibold'
-                                  : 'bg-[#0E0F10] border border-[#26282C] text-[#F2F2F0]'
+                                  ? 'glass-primary-cta font-semibold'
+                                  : 'glass-dense text-[#F2F2F0]'
                               )}
                             >
                               Plates
@@ -3321,11 +3316,11 @@ export const TrainingTab: React.FC = () => {
                               type="button"
                               onClick={() => setExerciseRestPref(exercise.id, sec)}
                               className={cn(
-                                'min-h-[40px] h-[40px] min-w-[44px] px-3.5 rounded-full text-[0.8125rem] font-medium tabular-nums inline-flex items-center justify-center',
+                                'min-h-[40px] h-[40px] min-w-[44px] px-3.5 rounded-full text-[0.8125rem] font-medium tabular-nums inline-flex items-center justify-center glass-press',
                                 UI_TOKENS.hitY,
                                 restSec === sec
-                                  ? 'bg-[#C87533] text-[#0E0F10] font-semibold'
-                                  : 'bg-[#0E0F10] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
+                                  ? 'glass-primary-cta font-semibold'
+                                  : 'glass-dense text-[#AEB4BD] hover:text-[#F2F2F0]'
                               )}
                             >
                               {formatRestChip(sec)}
@@ -3335,14 +3330,14 @@ export const TrainingTab: React.FC = () => {
                       )}
 
                       {plateCalcExId === exercise.id && (
-                        <div className="mt-2 pt-2 border-t border-[#26282C]">
+                        <div className="mt-2 pt-2 border-t border-white/[0.12]">
                           <PlateCalculator weight={maxRowWeight} />
                         </div>
                       )}
 
                       {exercise.category !== 'Warmup' && (
-                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#26282C]">
-                          <span className="text-[0.75rem] font-medium uppercase tracking-wider text-[#B5B5B5]">
+                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.12]">
+                          <span className="text-[0.75rem] font-medium uppercase tracking-wider text-[#AEB4BD]">
                             Tempo
                           </span>
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -3362,11 +3357,11 @@ export const TrainingTab: React.FC = () => {
                                     setTempoMap(next);
                                   }}
                                   className={cn(
-                                    'min-h-[40px] h-[40px] min-w-[44px] px-3.5 rounded-full text-[0.8125rem] font-medium tabular-nums inline-flex items-center justify-center',
+                                    'min-h-[40px] h-[40px] min-w-[44px] px-3.5 rounded-full text-[0.8125rem] font-medium tabular-nums inline-flex items-center justify-center glass-press',
                                     UI_TOKENS.hitY,
                                     isSelected
-                                      ? 'bg-[#C87533] text-[#0E0F10] font-semibold'
-                                      : 'bg-[#0E0F10] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
+                                      ? 'glass-primary-cta font-semibold'
+                                      : 'glass-dense text-[#AEB4BD] hover:text-[#F2F2F0]'
                                   )}
                                 >
                                   {opt.code}
@@ -3378,11 +3373,11 @@ export const TrainingTab: React.FC = () => {
                       )}
 
                       {isNoteOpen && (
-                        <div className="mt-2 pt-2 border-t border-[#26282C] space-y-1.5">
+                        <div className="mt-2 pt-2 border-t border-white/[0.12] space-y-1.5">
                           <div className="flex items-center justify-between">
-                            <span className="text-[0.75rem] font-medium text-[#B5B5B5]">Exercise note</span>
+                            <span className="text-[0.75rem] font-medium text-[#AEB4BD]">Exercise note</span>
                             <div className="flex items-center gap-2">
-                              <span className="text-[0.75rem] text-[#B5B5B5] tabular-nums">
+                              <span className="text-[0.75rem] text-[#AEB4BD] tabular-nums">
                                 {exNote.length}/{EXERCISE_NOTE_MAX_LENGTH}
                               </span>
                               {exNote.length > 0 && (
@@ -3395,7 +3390,7 @@ export const TrainingTab: React.FC = () => {
                                       [exercise.id]: false,
                                     }));
                                   }}
-                                  className="min-h-[44px] min-w-[44px] px-2 text-[0.75rem] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center justify-center"
+                                  className="min-h-[44px] min-w-[44px] px-2 text-[0.75rem] font-medium text-[#AEB4BD] hover:text-[#F2F2F0] inline-flex items-center justify-center"
                                 >
                                   Clear
                                 </button>
@@ -3409,7 +3404,7 @@ export const TrainingTab: React.FC = () => {
                             placeholder="Seat pin, grip width, cues..."
                             value={exNote}
                             onChange={(e) => handleExerciseNoteChange(exercise.id, e.target.value)}
-                            className="w-full p-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.9375rem] text-[#F2F2F0] placeholder:text-[#B5B5B5] focus:outline-none focus:border-[#C87533] resize-none"
+                            className="w-full p-3 rounded-[16px] glass-input-opaque text-[0.9375rem] text-[#F2F2F0] placeholder:text-[#AEB4BD] focus:outline-none resize-none"
                           />
                         </div>
                       )}
@@ -3428,14 +3423,14 @@ export const TrainingTab: React.FC = () => {
                     return (
                       <Reveal key={`${block.groupId}-${bIdx}`} index={bIdx} className="mt-0 sm:mt-2">
                         <div className="flex items-center justify-between px-1 mb-1.5">
-                          <span className="text-[12px] font-semibold tracking-widest uppercase text-[#C87533]">
+                          <span className="text-[12px] font-semibold tracking-widest uppercase text-[#E8964F]">
                             SUPERSET
                           </span>
                           <button
                             type="button"
                             onClick={() => handleUngroupSuperset(block.groupId!)}
                             aria-label={`Ungroup ${label}`}
-                            className="min-h-[44px] px-2 text-[12px] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center gap-1 bg-transparent"
+                            className="min-h-[44px] px-2 text-[12px] font-medium text-[#AEB4BD] hover:text-[#F2F2F0] inline-flex items-center gap-1 bg-transparent"
                           >
                             <Unlink size={13} aria-hidden="true" />
                             <span>Ungroup</span>
@@ -3461,13 +3456,13 @@ export const TrainingTab: React.FC = () => {
 
           {/* Workout note editor when opened */}
           {(showWorkoutNoteEditor || workoutNote.length > 0) && dayExercises.length > 0 && (
-            <div className="mt-0 mb-3 sm:mt-3 sm:mb-0 rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 space-y-2">
+            <div className="mt-0 mb-3 sm:mt-3 sm:mb-0 rounded-[20px] glass-card p-4 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="workout-note-input" className="text-[13px] font-medium text-[#B5B5B5]">
+                <label htmlFor="workout-note-input" className="text-[13px] font-medium text-[#AEB4BD]">
                   Workout note
                 </label>
                 <div className="flex items-center gap-3">
-                  <span className="text-[12px] text-[#B5B5B5] tabular-nums">
+                  <span className="text-[12px] text-[#AEB4BD] tabular-nums">
                     {workoutNote.length}/{WORKOUT_NOTE_MAX_LENGTH}
                   </span>
                   <button
@@ -3476,7 +3471,7 @@ export const TrainingTab: React.FC = () => {
                       handleWorkoutNoteChange('');
                       setShowWorkoutNoteEditor(false);
                     }}
-                    className="min-h-[44px] min-w-[44px] px-2 text-[12px] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center justify-center"
+                    className="min-h-[44px] min-w-[44px] px-2 text-[12px] font-medium text-[#AEB4BD] hover:text-[#F2F2F0] inline-flex items-center justify-center"
                   >
                     Clear
                   </button>
@@ -3489,7 +3484,7 @@ export const TrainingTab: React.FC = () => {
                 placeholder="Session focus, fatigue, or adjustments..."
                 value={workoutNote}
                 onChange={(e) => handleWorkoutNoteChange(e.target.value)}
-                className="w-full min-h-[64px] p-3 rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[15px] text-[#F2F2F0] placeholder:text-[#B5B5B5] focus:outline-none focus:border-[#C87533] resize-none"
+                className="w-full min-h-[64px] p-3 rounded-[16px] glass-input-opaque text-[15px] text-[#F2F2F0] placeholder:text-[#AEB4BD] focus:outline-none resize-none"
               />
             </div>
           )}
@@ -3499,37 +3494,37 @@ export const TrainingTab: React.FC = () => {
           <aside className="lg:col-span-5 min-w-0 flex flex-col gap-3 lg:sticky lg:top-[72px]">
             <section
               aria-label="Session summary"
-              className="hidden lg:flex flex-col gap-3 rounded-[16px] bg-[#17181A] border border-[#26282C] p-4"
+              className="hidden lg:flex flex-col gap-3 rounded-[20px] glass-card p-4"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#C87533]">
+                  <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#E8964F]">
                     {hasActiveSession ? 'In progress' : 'Session overview'}
                   </span>
                   <h2 className="text-[1.0625rem] font-semibold text-[#F2F2F0] truncate">
                     {PLAN_LABELS[activePlan]} · {formatSplitDayChipLabel(activeDay)}
                   </h2>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-[#0E0F10] border border-[#26282C] text-[12px] font-semibold text-[#B5B5B5] shrink-0">
+                <span className="px-2.5 py-1 rounded-full glass-lite text-[12px] font-semibold text-[#AEB4BD] shrink-0">
                   Week {activeVariant}
                 </span>
               </div>
 
               <div className="grid grid-cols-3 gap-2">
-                <div className="rounded-[12px] bg-[#0E0F10] border border-[#26282C] p-3">
-                  <div className="text-[12px] text-[#B5B5B5]">Sets</div>
+                <div className="rounded-[16px] glass-dense p-3">
+                  <div className="text-[12px] text-[#AEB4BD]">Sets</div>
                   <div className="text-[1rem] font-semibold text-[#F2F2F0] tabular-nums mt-0.5">
                     {totalDoneSets}/{totalSets}
                   </div>
                 </div>
-                <div className="rounded-[12px] bg-[#0E0F10] border border-[#26282C] p-3">
-                  <div className="text-[12px] text-[#B5B5B5]">Volume</div>
+                <div className="rounded-[16px] glass-dense p-3">
+                  <div className="text-[12px] text-[#AEB4BD]">Volume</div>
                   <div className="text-[1rem] font-semibold text-[#F2F2F0] tabular-nums mt-0.5">
                     {totalSessionVolume.toLocaleString()} kg
                   </div>
                 </div>
-                <div className="rounded-[12px] bg-[#0E0F10] border border-[#26282C] p-3">
-                  <div className="text-[12px] text-[#B5B5B5]">
+                <div className="rounded-[16px] glass-dense p-3">
+                  <div className="text-[12px] text-[#AEB4BD]">
                     {hasActiveSession ? 'Elapsed' : 'Est. time'}
                   </div>
                   <div className="text-[1rem] font-semibold text-[#F2F2F0] tabular-nums mt-0.5">
@@ -3542,12 +3537,12 @@ export const TrainingTab: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => openLastFinishedSummary(lastFinishedSummary)}
-                  className="w-full h-[44px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[#F2F2F0] text-[13px] font-medium flex items-center justify-between px-3"
+                  className="w-full h-[44px] rounded-[16px] glass-lite glass-press text-[#F2F2F0] text-[13px] font-medium flex items-center justify-between px-3"
                 >
                   <span className="truncate">
                     Last summary: {lastFinishedSummary.session.name || 'Workout'}
                   </span>
-                  <span className="text-[#C87533] font-semibold shrink-0 ml-2">View</span>
+                  <span className="text-[#E8964F] font-semibold shrink-0 ml-2">View</span>
                 </button>
               )}
 
@@ -3559,7 +3554,7 @@ export const TrainingTab: React.FC = () => {
                     setHasInProgressEdits(true);
                     startWorkoutTimer();
                   }}
-                  className="w-full min-h-[52px] h-[52px] rounded-[12px] bg-[#FF6B6B] text-[#0E0F10] text-[15px] font-semibold flex items-center justify-center active:scale-[0.98] transition-transform duration-120 ease-out"
+                  className="w-full min-h-[52px] h-[52px] rounded-[16px] bg-[#FF6B6B] border border-white/25 text-[#0E0F10] text-[15px] font-semibold flex items-center justify-center glass-press shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_24px_rgba(0,0,0,0.3)]"
                 >
                   Start Workout
                 </button>
@@ -3570,7 +3565,7 @@ export const TrainingTab: React.FC = () => {
                     haptics.medium();
                     setShowFinishConfirm(true);
                   }}
-                  className="w-full min-h-[52px] h-[52px] rounded-[12px] bg-[#FF6B6B] text-[#0E0F10] text-[15px] font-semibold flex items-center justify-center active:scale-[0.98] transition-transform duration-120 ease-out"
+                  className="w-full min-h-[52px] h-[52px] rounded-[16px] bg-[#FF6B6B] border border-white/25 text-[#0E0F10] text-[15px] font-semibold flex items-center justify-center glass-press shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_24px_rgba(0,0,0,0.3)]"
                 >
                   Finish
                 </button>
@@ -3582,9 +3577,9 @@ export const TrainingTab: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowAddModal(true)}
-                className="h-[48px] px-4 rounded-[12px] bg-[#17181A] border border-[#26282C] text-[15px] font-medium text-[#F2F2F0] inline-flex items-center gap-1.5"
+                className="h-[48px] px-4 rounded-[16px] glass glass-press text-[15px] font-medium text-[#F2F2F0] inline-flex items-center gap-1.5"
               >
-                <Plus size={16} className="text-[#C87533]" />
+                <Plus size={16} className="text-[#E8964F]" />
                 <span>Add exercise</span>
               </button>
 
@@ -3597,10 +3592,10 @@ export const TrainingTab: React.FC = () => {
                   setIsDeleteMode(!isDeleteMode);
                 }}
                 className={cn(
-                  'h-[48px] px-4 rounded-[12px] text-[15px] font-medium inline-flex items-center',
+                  'h-[48px] px-4 rounded-[16px] text-[15px] font-medium inline-flex items-center glass-press',
                   isDeleteMode
-                    ? 'bg-[#C87533] text-[#0E0F10] font-semibold'
-                    : 'bg-[#17181A] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
+                    ? 'glass-primary-cta font-semibold'
+                    : 'glass text-[#AEB4BD] hover:text-[#F2F2F0]'
                 )}
               >
                 {isDeleteMode ? 'Done editing' : 'Manage split'}
@@ -3616,10 +3611,10 @@ export const TrainingTab: React.FC = () => {
                     setIsSupersetSelectMode((v) => !v);
                   }}
                   className={cn(
-                    'h-[48px] px-4 rounded-[12px] text-[15px] font-medium inline-flex items-center gap-1.5',
+                    'h-[48px] px-4 rounded-[16px] text-[15px] font-medium inline-flex items-center gap-1.5 glass-press',
                     isSupersetSelectMode
-                      ? 'bg-[#C87533] text-[#0E0F10] font-semibold'
-                      : 'bg-[#17181A] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
+                      ? 'glass-primary-cta font-semibold'
+                      : 'glass text-[#AEB4BD] hover:text-[#F2F2F0]'
                   )}
                 >
                   <Link2 size={16} aria-hidden="true" />
@@ -3631,7 +3626,7 @@ export const TrainingTab: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowWorkoutNoteEditor(true)}
-                  className="h-[48px] px-4 rounded-[12px] bg-[#17181A] border border-[#26282C] text-[15px] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center gap-1.5"
+                  className="h-[48px] px-4 rounded-[16px] glass glass-press text-[15px] font-medium text-[#AEB4BD] hover:text-[#F2F2F0] inline-flex items-center gap-1.5"
                 >
                   <FileText size={16} aria-hidden="true" />
                   <span>Workout note</span>
@@ -3647,7 +3642,7 @@ export const TrainingTab: React.FC = () => {
                     setLoggedRestDay(todayDateKey, true);
                     showToast(`${formatSplitDayChipLabel(activeDay)} marked as rest day`, 'success');
                   }}
-                  className="h-[48px] px-4 rounded-[12px] bg-[#17181A] border border-[#26282C] text-[15px] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center"
+                  className="h-[48px] px-4 rounded-[16px] glass glass-press text-[15px] font-medium text-[#AEB4BD] hover:text-[#F2F2F0] inline-flex items-center"
                 >
                   Mark rest day
                 </button>
@@ -3656,7 +3651,7 @@ export const TrainingTab: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleDiscardActiveWorkout}
-                  className="h-[48px] px-4 rounded-[12px] bg-[#17181A] border border-[#26282C] text-[15px] font-medium text-[#C87533] inline-flex items-center gap-1.5"
+                  className="h-[48px] px-4 rounded-[16px] glass glass-press text-[15px] font-medium text-[#E8964F] inline-flex items-center gap-1.5"
                 >
                   <Trash2 size={16} aria-hidden="true" />
                   <span>Discard workout</span>
@@ -3665,8 +3660,8 @@ export const TrainingTab: React.FC = () => {
             </div>
 
             {quickLogTiles.length > 0 && (
-              <ScrollFadeStrip fadeColor="#0E0F10" scrollerClassName="flex gap-2 py-0 sm:py-0.5 items-center scroll-smooth">
-                <span className="text-[12px] text-[#B5B5B5] shrink-0">Recent:</span>
+              <ScrollFadeStrip scrollerClassName="flex gap-2 py-0 sm:py-0.5 items-center scroll-smooth">
+                <span className="text-[12px] text-[#AEB4BD] shrink-0">Recent:</span>
                 {quickLogTiles.map((exId) => {
                   const ex = getExerciseById(exId, allExercises);
                   if (!ex) return null;
@@ -3678,9 +3673,7 @@ export const TrainingTab: React.FC = () => {
                         haptics.light();
                         setDetailExerciseId(exId);
                       }}
-                      className={cn(
-                        'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full bg-[#17181A] border border-[#26282C] text-[13px] font-medium text-[#B5B5B5] hover:text-[#F2F2F0] inline-flex items-center justify-center'
-                      )}
+                      className="shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full glass-chip glass-press text-[13px] font-medium text-[#AEB4BD] hover:text-[#F2F2F0] inline-flex items-center justify-center"
                     >
                       {ex.name}
                     </button>
@@ -3694,17 +3687,17 @@ export const TrainingTab: React.FC = () => {
 
       {/* 8. Mobile sticky bottom CTA (above bottom nav / safe-area) */}
       {(!isViewingRestDay || hasActiveSession) && (
-        <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))] z-30 pt-2 pb-2 bg-[#0E0F10] space-y-2 lg:hidden">
+        <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))] z-30 glass-strong rounded-[20px] p-2.5 space-y-2 lg:hidden">
           {!hasActiveSession && lastFinishedSummary && (
             <button
               type="button"
               onClick={() => openLastFinishedSummary(lastFinishedSummary)}
-              className="w-full h-[44px] rounded-[12px] bg-[#17181A] border border-[#26282C] text-[#F2F2F0] text-[13px] font-medium flex items-center justify-between px-3"
+              className="w-full h-[44px] rounded-[16px] glass-lite glass-press text-[#F2F2F0] text-[13px] font-medium flex items-center justify-between px-3"
             >
               <span className="truncate">
                 Last summary: {lastFinishedSummary.session.name || 'Workout'}
               </span>
-              <span className="text-[#C87533] font-semibold shrink-0 ml-2">View</span>
+              <span className="text-[#E8964F] font-semibold shrink-0 ml-2">View</span>
             </button>
           )}
           {!hasActiveSession ? (
@@ -3715,7 +3708,7 @@ export const TrainingTab: React.FC = () => {
                 setHasInProgressEdits(true);
                 startWorkoutTimer();
               }}
-              className="w-full min-h-[52px] h-[52px] rounded-[12px] bg-[#FF6B6B] text-[#0E0F10] text-[15px] font-semibold flex items-center justify-center active:scale-[0.98] transition-transform duration-120 ease-out"
+              className="w-full min-h-[52px] h-[52px] rounded-[16px] bg-[#FF6B6B] border border-white/25 text-[#0E0F10] text-[15px] font-semibold flex items-center justify-center glass-press shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_24px_rgba(0,0,0,0.3)]"
             >
               Start Workout
             </button>
@@ -3727,7 +3720,7 @@ export const TrainingTab: React.FC = () => {
                 haptics.medium();
                 setShowFinishConfirm(true);
               }}
-              className="w-full min-h-[52px] h-[52px] rounded-[12px] bg-[#FF6B6B] text-[#0E0F10] text-[15px] font-semibold flex items-center justify-center active:scale-[0.98] transition-transform duration-120 ease-out"
+              className="w-full min-h-[52px] h-[52px] rounded-[16px] bg-[#FF6B6B] border border-white/25 text-[#0E0F10] text-[15px] font-semibold flex items-center justify-center glass-press shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_24px_rgba(0,0,0,0.3)]"
             >
               Finish
             </button>
@@ -3756,10 +3749,7 @@ export const TrainingTab: React.FC = () => {
                   type="button"
                   onClick={handleImageUpload}
                   aria-label="Upload custom image"
-                  className={cn(
-                    'w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md flex items-center justify-center text-[#F2F2F0] hover:text-white active:scale-[0.98] transition-transform',
-                    EXERCISE_UI.focusRing
-                  )}
+                  className={cn(UI_TOKENS.glassIconBtn, EXERCISE_UI.focusRing)}
                 >
                   <Camera size={18} />
                 </button>
@@ -3768,10 +3758,7 @@ export const TrainingTab: React.FC = () => {
                     type="button"
                     onClick={handleDeleteImage}
                     aria-label="Remove custom image"
-                    className={cn(
-                      'w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md flex items-center justify-center text-[#C87533] active:scale-[0.98] transition-transform',
-                      EXERCISE_UI.focusRing
-                    )}
+                    className={cn(UI_TOKENS.glassIconBtn, 'text-[#E8964F]', EXERCISE_UI.focusRing)}
                   >
                     <Trash2 size={18} />
                   </button>
@@ -3796,11 +3783,11 @@ export const TrainingTab: React.FC = () => {
         {showAddModal && (
           <motion.div
             {...BACKDROP_MOTION_PROPS}
-            className="fixed inset-0 z-[300] bg-black/75 flex flex-col justify-end"
+            className="fixed inset-0 z-[300] bg-black/65 flex flex-col justify-end"
           >
             <motion.div
               {...SHEET_MOTION_PROPS}
-              className="h-[80vh] max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border w-full mx-auto bg-[#17181A] border-t border-[#26282C] rounded-t-[16px] flex flex-col p-4 md:px-6 pt-2 pb-[max(env(safe-area-inset-bottom),16px)] gap-3"
+              className="h-[80vh] max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border w-full mx-auto glass-strong rounded-t-[24px] flex flex-col p-4 md:px-6 pt-2 pb-[max(env(safe-area-inset-bottom),16px)] gap-3"
             >
               <div className={UI_TOKENS.sheetHandle} aria-hidden="true" />
               <div className="flex items-center justify-between gap-2">
@@ -3809,7 +3796,7 @@ export const TrainingTab: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowCustomExerciseModal(true)}
-                    className="h-[48px] px-3.5 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold flex items-center gap-1.5"
+                    className="h-[48px] px-3.5 rounded-[16px] glass-primary-cta glass-press text-[0.9375rem] font-semibold flex items-center gap-1.5"
                   >
                     <Plus size={16} aria-hidden="true" />
                     <span>New custom</span>
@@ -3818,7 +3805,7 @@ export const TrainingTab: React.FC = () => {
                     type="button"
                     onClick={() => setShowAddModal(false)}
                     aria-label="Close"
-                    className="w-[44px] h-[44px] rounded-full bg-[#0E0F10] border border-[#26282C] flex items-center justify-center text-[#F2F2F0]"
+                    className={UI_TOKENS.iconCircleNested}
                   >
                     <X size={20} />
                   </button>
@@ -3826,13 +3813,13 @@ export const TrainingTab: React.FC = () => {
               </div>
 
               <div className="relative">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#B5B5B5]" size={18} />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#AEB4BD]" size={18} />
                 <input
                   type="text"
                   placeholder="Search exercises"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-[48px] bg-[#17181A] border border-[#26282C] focus:border-[#C87533] rounded-[12px] pl-10 pr-4 text-[0.9375rem] text-[#F2F2F0] placeholder:text-[#B5B5B5] focus:outline-none"
+                  className={cn(UI_TOKENS.input, 'w-full pl-10 pr-4 text-[0.9375rem]')}
                 />
               </div>
 
@@ -3843,15 +3830,15 @@ export const TrainingTab: React.FC = () => {
                 return (
                   <>
                     {searchQuery.trim() && (
-                      <div className="text-[12px] text-[#B5B5B5] tabular-nums">
+                      <div className="text-[12px] text-[#AEB4BD] tabular-nums">
                         Showing {filtered.length} of {totalAvailable} exercises
                       </div>
                     )}
-                    <div className="flex-1 overflow-y-auto no-scrollbar divide-y divide-[#26282C] -mx-4">
+                    <div className="flex-1 overflow-y-auto no-scrollbar divide-y divide-white/[0.10] -mx-4">
                       {filtered.length === 0 ? (
                         <div className="p-6 text-center space-y-1">
                           <p className="text-[0.9375rem] font-medium text-[#F2F2F0]">No matching exercises</p>
-                          <p className="text-[0.75rem] text-[#B5B5B5]">Try another search or create a custom exercise.</p>
+                          <p className="text-[0.75rem] text-[#AEB4BD]">Try another search or create a custom exercise.</p>
                         </div>
                       ) : (
                         filtered.map((exercise) => {
@@ -3861,7 +3848,7 @@ export const TrainingTab: React.FC = () => {
                               key={exercise.id}
                               type="button"
                               onClick={() => addExerciseToSplit(exercise.id)}
-                              className="w-full min-h-[76px] px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[#0E0F10]/60 transition-colors text-left"
+                              className="w-full min-h-[76px] px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-white/[0.06] transition-colors text-left"
                             >
                               <div className="flex items-center gap-3 min-w-0 flex-1">
                                 <ExerciseThumbnail
@@ -3872,10 +3859,10 @@ export const TrainingTab: React.FC = () => {
                                   <div className="text-[0.9375rem] font-medium text-[#F2F2F0] leading-tight truncate">
                                     {exercise.name}
                                   </div>
-                                  <div className="mt-0.5 flex items-center gap-1.5 text-[0.75rem] text-[#B5B5B5] min-w-0">
+                                  <div className="mt-0.5 flex items-center gap-1.5 text-[0.75rem] text-[#AEB4BD] min-w-0">
                                     <span className="truncate">{exercise.category} · {exercise.equipment}</span>
                                     {exercise.isCustom && (
-                                      <span className="px-2 py-0.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[12px] font-semibold text-[#C87533] shrink-0">
+                                      <span className="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.14] text-[12px] font-semibold text-[#E8964F] shrink-0">
                                         Custom
                                       </span>
                                     )}
@@ -3883,8 +3870,8 @@ export const TrainingTab: React.FC = () => {
                                       className={cn(
                                         'px-2 py-0.5 rounded-full border text-[12px] font-semibold leading-tight shrink-0',
                                         mediaBadge === 'Video'
-                                          ? 'bg-[#C87533]/15 border-[#C87533]/50 text-[#C87533]'
-                                          : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5]'
+                                          ? 'bg-[#C87533]/18 border-[#C87533]/50 text-[#E8964F]'
+                                          : 'bg-white/[0.06] border-white/[0.14] text-[#AEB4BD]'
                                       )}
                                     >
                                       {mediaBadge}
@@ -3892,7 +3879,7 @@ export const TrainingTab: React.FC = () => {
                                   </div>
                                 </div>
                               </div>
-                              <Plus size={20} className="text-[#C87533] shrink-0" />
+                              <Plus size={20} className="text-[#E8964F] shrink-0" />
                             </button>
                           );
                         })
@@ -3922,42 +3909,42 @@ export const TrainingTab: React.FC = () => {
         {showFinishConfirm && (
           <motion.div
             {...BACKDROP_MOTION_PROPS}
-            className="fixed inset-0 z-[400] bg-black/75 flex items-center justify-center p-4"
+            className="fixed inset-0 z-[400] bg-black/65 flex items-center justify-center p-4"
           >
             <motion.div
               {...SHEET_MOTION_PROPS}
-              className="w-full max-w-sm rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 space-y-3 text-center"
+              className={cn(UI_TOKENS.dialog, 'w-full max-w-sm p-5 space-y-3 text-center')}
             >
               <div className="space-y-2">
                 <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">Finish workout?</h2>
-                <p className="text-[0.8125rem] text-[#B5B5B5]">
+                <p className="text-[0.8125rem] text-[#AEB4BD]">
                   {totalDoneSets > 0
                     ? `Save ${totalDoneSets} completed ${totalDoneSets === 1 ? 'set' : 'sets'} (${totalSessionVolume.toLocaleString()} kg) and stop the timer.`
                     : 'No sets completed yet. End the active workout timer?'}
                 </p>
               </div>
-              <div className="space-y-3 pt-1">
+              <div className="space-y-2.5 pt-1">
                 <button
                   type="button"
                   onClick={() => {
                     setShowFinishConfirm(false);
                     finishWorkout();
                   }}
-                  className="w-full h-[48px] bg-[#C87533] text-[#0E0F10] rounded-[12px] font-semibold text-[0.9375rem]"
+                  className={cn(UI_TOKENS.primaryBtn, 'w-full')}
                 >
                   {totalDoneSets > 0 ? 'Finish and save' : 'End workout'}
                 </button>
                 <button
                   type="button"
                   onClick={handleDiscardActiveWorkout}
-                  className="w-full h-[48px] bg-[#0E0F10] border border-[#26282C] text-[#C87533] rounded-[12px] text-[0.9375rem] font-medium"
+                  className={cn(UI_TOKENS.secondaryBtnNested, 'w-full text-[#E8964F]')}
                 >
                   Discard workout
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowFinishConfirm(false)}
-                  className="w-full h-[48px] bg-[#0E0F10] border border-[#26282C] text-[#F2F2F0] rounded-[12px] text-[0.9375rem] font-medium"
+                  className={cn(UI_TOKENS.secondaryBtnNested, 'w-full')}
                 >
                   Cancel
                 </button>
@@ -3971,30 +3958,30 @@ export const TrainingTab: React.FC = () => {
         {exerciseToDelete && (
           <motion.div
             {...BACKDROP_MOTION_PROPS}
-            className="fixed inset-0 z-[400] bg-black/75 flex items-center justify-center p-4"
+            className="fixed inset-0 z-[400] bg-black/65 flex items-center justify-center p-4"
           >
             <motion.div
               {...SHEET_MOTION_PROPS}
-              className="w-full max-w-sm rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 space-y-3 text-center"
+              className={cn(UI_TOKENS.dialog, 'w-full max-w-sm p-5 space-y-3 text-center')}
             >
               <div className="space-y-2">
                 <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">Remove exercise?</h2>
-                <p className="text-[0.8125rem] text-[#B5B5B5]">
+                <p className="text-[0.8125rem] text-[#AEB4BD]">
                   Remove {resolveExerciseName(exerciseToDelete, undefined, allExercises)} from {formatSplitDayChipLabel(activeDay)}?
                 </p>
               </div>
-              <div className="space-y-3 pt-1">
+              <div className="space-y-2.5 pt-1">
                 <button
                   type="button"
                   onClick={confirmDeleteExercise}
-                  className="w-full h-[48px] bg-[#C87533] text-[#0E0F10] rounded-[12px] font-semibold text-[0.9375rem]"
+                  className={cn(UI_TOKENS.primaryBtn, 'w-full')}
                 >
                   Remove
                 </button>
                 <button
                   type="button"
                   onClick={() => setExerciseToDelete(null)}
-                  className="w-full h-[48px] bg-[#0E0F10] border border-[#26282C] text-[#F2F2F0] rounded-[12px] text-[0.9375rem] font-medium"
+                  className={cn(UI_TOKENS.secondaryBtnNested, 'w-full')}
                 >
                   Cancel
                 </button>
@@ -4020,22 +4007,22 @@ export const TrainingTab: React.FC = () => {
         {showStaleSessionPrompt && (
           <motion.div
             {...BACKDROP_MOTION_PROPS}
-            className="fixed inset-0 z-[450] bg-black/75 flex items-center justify-center p-4"
+            className="fixed inset-0 z-[450] bg-black/65 flex items-center justify-center p-4"
           >
             <motion.div
               {...SHEET_MOTION_PROPS}
-              className="w-full max-w-sm rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 space-y-3 text-center"
+              className={cn(UI_TOKENS.dialog, 'w-full max-w-sm p-5 space-y-3 text-center')}
             >
-              <div className="w-12 h-12 mx-auto rounded-full bg-[#0E0F10] border border-[#26282C] flex items-center justify-center">
-                <Clock size={20} className="text-[#C87533]" />
+              <div className="w-12 h-12 mx-auto rounded-full glass-lite flex items-center justify-center">
+                <Clock size={20} className="text-[#E8964F]" />
               </div>
 
               <div className="space-y-2">
-                <span className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#C87533]">
+                <span className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#E8964F]">
                   Session inactive
                 </span>
                 <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">Resume workout?</h2>
-                <p className="text-[0.8125rem] text-[#B5B5B5]">
+                <p className="text-[0.8125rem] text-[#AEB4BD]">
                   {(() => {
                     const ageHours = staleSessionAgeMsRef.current
                       ? Math.floor(staleSessionAgeMsRef.current / (1000 * 60 * 60))
@@ -4045,18 +4032,18 @@ export const TrainingTab: React.FC = () => {
                 </p>
               </div>
 
-              <div className="space-y-3 pt-1">
+              <div className="space-y-2.5 pt-1">
                 <button
                   type="button"
                   onClick={handleContinueStaleSession}
-                  className="w-full h-[48px] bg-[#C87533] text-[#0E0F10] rounded-[12px] font-semibold text-[0.9375rem]"
+                  className={cn(UI_TOKENS.primaryBtn, 'w-full')}
                 >
                   Continue workout
                 </button>
                 <button
                   type="button"
                   onClick={handleDiscardStaleSession}
-                  className="w-full h-[48px] bg-[#0E0F10] border border-[#26282C] text-[#C87533] rounded-[12px] font-medium text-[0.9375rem]"
+                  className={cn(UI_TOKENS.secondaryBtnNested, 'w-full text-[#E8964F]')}
                 >
                   Discard session
                 </button>

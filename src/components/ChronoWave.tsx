@@ -3,6 +3,7 @@ import { Play, RotateCcw } from 'lucide-react';
 import { haptics } from '../lib/haptics';
 import { useSettings } from '../contexts/SettingsContext';
 import { cn } from '../lib/utils';
+import { UI_TOKENS } from '../lib/uiTokens';
 
 interface ChronoWaveProps {
   isActive?: boolean;
@@ -42,12 +43,12 @@ export const ChronoWave: React.FC<ChronoWaveProps> = ({
 
   if (compact) {
     return (
-      <div className="relative w-full h-full flex items-center justify-center overflow-hidden rounded-[12px] bg-[#0E0F10] border border-[#26282C]">
+      <div className="relative w-full h-full flex items-center justify-center overflow-hidden rounded-[14px] glass-dense">
         {isActive && (
           <div
             className={cn(
               'absolute inset-0 transition-opacity duration-300',
-              phase === 'descent' ? 'bg-[#C87533]/20' : 'bg-[#0E0F10]'
+              phase === 'descent' ? 'bg-[#C87533]/20' : 'bg-transparent'
             )}
           />
         )}
@@ -59,15 +60,15 @@ export const ChronoWave: React.FC<ChronoWaveProps> = ({
   }
 
   return (
-    <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex flex-col items-center gap-3">
+    <div className={cn(UI_TOKENS.card, 'p-4 flex flex-col items-center gap-3')}>
       <div className="text-center">
-        <h3 className="text-[0.75rem] font-semibold tracking-[0.14em] uppercase text-[#B5B5B5] mb-1">Rep tempo guide</h3>
+        <h3 className="text-[0.75rem] font-semibold tracking-[0.14em] uppercase text-[#AEB4BD] mb-1">Rep tempo guide</h3>
         <div className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] tabular-nums">
           {isActive ? (phase === 'descent' ? 'Lower (eccentric)' : 'Lift (concentric)') : 'Ready'}
         </div>
       </div>
 
-      <div className="relative w-full h-24 flex items-center justify-center overflow-hidden rounded-[12px] bg-[#0E0F10] border border-[#26282C]">
+      <div className="relative w-full h-24 flex items-center justify-center overflow-hidden rounded-[16px] glass-dense">
         {isActive && (
           <div
             className={cn(
@@ -87,10 +88,10 @@ export const ChronoWave: React.FC<ChronoWaveProps> = ({
         type="button"
         onClick={() => setInternalActive(!internalActive)}
         className={cn(
-          'w-full h-[48px] rounded-[12px] font-semibold text-[0.9375rem] flex items-center justify-center gap-2 transition-colors',
+          'w-full',
           isActive
-            ? 'bg-[#17181A] border border-[#C87533] text-[#C87533]'
-            : 'bg-[#C87533] text-[#0E0F10]'
+            ? cn(UI_TOKENS.secondaryBtnNested, 'border-[#E8964F]/55 text-[#E8964F] font-semibold')
+            : UI_TOKENS.primaryBtn
         )}
       >
         {isActive ? <RotateCcw size={18} /> : <Play size={18} />}

@@ -211,12 +211,12 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
       : 0;
 
   return (
-    <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto bg-[#0E0F10] px-4 md:px-6 pt-2 pb-[calc(164px+env(safe-area-inset-bottom))] flex flex-col gap-2.5 no-scrollbar">
+    <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto px-4 md:px-6 pt-2 pb-[calc(164px+env(safe-area-inset-bottom))] flex flex-col gap-2.5 no-scrollbar">
       <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="text-[16px] hidden" />
 
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[12px] font-normal text-[#B5B5B5] truncate tabular-nums">
+          <p className="text-[12px] font-normal text-[#AEB4BD] truncate tabular-nums">
             {hasActiveFilter
               ? `${filtered.length} of ${exercises.length} exercises`
               : `${exercises.length} exercises${customCount > 0 ? ` · ${customCount} custom` : ''}`}
@@ -224,7 +224,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
         </div>
 
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#B5B5B5]" size={16} aria-hidden="true" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#AEB4BD] z-10 pointer-events-none" size={16} aria-hidden="true" />
           <input
             type="text"
             aria-label="Search exercises"
@@ -234,7 +234,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
               const sanitized = e.target.value.replace(/[<>"{}$]/g, '').substring(0, 100);
               setSearch(sanitized);
             }}
-            className="w-full h-[48px] min-h-[48px] rounded-[12px] bg-[#17181A] border border-[#26282C] pl-10 pr-4 focus:outline-none focus:border-[#C87533] text-[15px] text-[#F2F2F0] placeholder:text-[#B5B5B5]"
+            className="w-full h-[48px] min-h-[48px] glass-input pl-10 pr-4 focus:outline-none text-[15px] text-[#F2F2F0] placeholder:text-[#AEB4BD]"
           />
         </div>
 
@@ -243,10 +243,10 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
             type="button"
             onClick={() => { haptics.light(); setActiveCategory(null); }}
             className={cn(
-              'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-medium border transition-colors flex items-center justify-center snap-start',
+              'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-medium flex items-center justify-center snap-start glass-press cursor-pointer',
               !activeCategory
-                ? 'bg-[#C87533] text-[#0E0F10] font-semibold border-[#C87533]'
-                : 'bg-[#17181A] text-[#B5B5B5] border-[#26282C] hover:text-[#F2F2F0]'
+                ? 'glass-primary-cta rounded-full font-semibold'
+                : 'glass-chip text-[#AEB4BD] hover:text-[#F2F2F0]'
             )}
           >
             All
@@ -255,10 +255,10 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
             type="button"
             onClick={() => { haptics.light(); setActiveCategory('__custom__'); }}
             className={cn(
-              'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-medium border transition-colors flex items-center justify-center snap-start',
+              'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-medium flex items-center justify-center snap-start glass-press cursor-pointer',
               activeCategory === '__custom__'
-                ? 'bg-[#C87533] text-[#0E0F10] font-semibold border-[#C87533]'
-                : 'bg-[#17181A] text-[#B5B5B5] border-[#26282C] hover:text-[#F2F2F0]'
+                ? 'glass-primary-cta rounded-full font-semibold'
+                : 'glass-chip text-[#AEB4BD] hover:text-[#F2F2F0]'
             )}
           >
             Custom{customCount > 0 ? ` (${customCount})` : ''}
@@ -269,10 +269,10 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
               type="button"
               onClick={() => { haptics.light(); setActiveCategory(cat); }}
               className={cn(
-                'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-medium border transition-colors flex items-center justify-center snap-start',
+                'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-medium flex items-center justify-center snap-start glass-press cursor-pointer',
                 activeCategory === cat
-                  ? 'bg-[#C87533] text-[#0E0F10] font-semibold border-[#C87533]'
-                  : 'bg-[#17181A] text-[#B5B5B5] border-[#26282C] hover:text-[#F2F2F0]'
+                  ? 'glass-primary-cta rounded-full font-semibold'
+                  : 'glass-chip text-[#AEB4BD] hover:text-[#F2F2F0]'
               )}
             >
               {cat}
@@ -282,7 +282,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
       </div>
 
       {!selectedExercise && activeCategory && activeCategory !== '__custom__' && (
-        <div className="relative w-full h-[100px] max-h-[112px] md:h-[144px] md:max-h-[160px] rounded-[16px] overflow-hidden border border-[#26282C] bg-[#17181A] shrink-0">
+        <div className="relative w-full h-[100px] max-h-[112px] md:h-[144px] md:max-h-[160px] glass-card overflow-hidden shrink-0">
           {categoryAssets[activeCategory]?.customAnatomyImage ? (
             <>
               <img
@@ -304,11 +304,11 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
               </div>
             </>
           ) : (
-            <div className="w-full h-full flex flex-col justify-center px-4 pr-24 bg-[#17181A]">
+            <div className="w-full h-full flex flex-col justify-center px-4 pr-24">
               <div className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight truncate tabular-nums">
                 {activeCategory} · {activeCategoryCount} {activeCategoryCount === 1 ? 'exercise' : 'exercises'}
               </div>
-              <div className="mt-1 text-[0.8125rem] text-[#B5B5B5] truncate">
+              <div className="mt-1 text-[0.8125rem] text-[#AEB4BD] truncate">
                 {getCategoryMuscles(activeCategory).join(' · ') || 'Category overview'}
               </div>
             </div>
@@ -328,7 +328,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
               <button
                 type="button"
                 onClick={handleDeleteCategoryImage}
-                className={cn(UI_TOKENS.glassIconBtn, 'min-h-[44px] min-w-[44px] text-[#C87533] border-[#C87533]/60')}
+                className={cn(UI_TOKENS.glassIconBtn, 'min-h-[44px] min-w-[44px] text-[#E8964F] border-[#C87533]/60')}
                 aria-label="Remove category image"
               >
                 <Trash2 size={18} />
@@ -339,14 +339,14 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
       )}
 
       {filtered.length === 0 ? (
-        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 text-center space-y-2.5">
+        <div className="glass-card p-4 text-center space-y-2.5">
           <div className="space-y-1">
             <p className="text-[0.9375rem] font-medium text-[#F2F2F0]">
               {activeCategory === '__custom__' && customCount === 0
                 ? 'No custom exercises yet'
                 : 'No exercises match your search'}
             </p>
-            <p className="text-[0.8125rem] text-[#B5B5B5]">
+            <p className="text-[0.8125rem] text-[#AEB4BD]">
               {activeCategory === '__custom__' && customCount === 0
                 ? 'Create your own movements with custom muscle targets and equipment.'
                 : 'Try clearing your search or switching category.'}
@@ -360,14 +360,14 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
                 setEditingCustom(null);
                 setShowCustomModal(true);
               }}
-              className="w-full h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold"
+              className="w-full h-[48px] glass-primary-cta glass-press text-[0.9375rem] font-semibold cursor-pointer"
             >
               Create custom exercise
             </button>
           )}
         </div>
       ) : (
-        <div className="rounded-[16px] bg-[#17181A] border border-[#26282C] divide-y divide-[#26282C] overflow-hidden lg:grid lg:grid-cols-2 lg:divide-y-0 lg:gap-4 lg:bg-transparent lg:border-0 lg:overflow-visible">
+        <div className="glass-lite divide-y divide-white/[0.12] overflow-hidden lg:grid lg:grid-cols-2 lg:divide-y-0 lg:gap-4 lg:bg-transparent lg:bg-none lg:border-0 lg:shadow-none lg:overflow-visible">
           {filtered.map((exercise, idx) => {
             const thumbSrc = exercise.customAnatomyImage || EXERCISE_MEDIA[exercise.id]?.muscleImage;
             const mediaBadge = getExerciseMediaBadge(exercise.id);
@@ -383,7 +383,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
                   setSelectedExercise(exercise);
                   onSelectExerciseId?.(exercise.id);
                 }}
-                className="w-full min-h-[76px] py-2.5 px-4 flex items-center justify-between gap-3 text-left hover:bg-[#0E0F10]/60 transition-colors rounded-[16px] lg:bg-[#17181A] lg:border lg:border-[#26282C]"
+                className="w-full min-h-[76px] py-2.5 px-4 flex items-center justify-between gap-3 text-left hover:bg-white/[0.04] transition-colors rounded-[20px] lg:glass-lite lg:glass-press cursor-pointer"
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <ExerciseThumbnail exercise={exercise} src={thumbSrc} />
@@ -393,12 +393,12 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
                         {exercise.name}
                       </span>
                       {exercise.isCustom && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[12px] font-semibold text-[#C87533] shrink-0">
+                        <span className="px-2 py-0.5 rounded-full glass-chip text-[12px] font-semibold text-[#E8964F] shrink-0">
                           Custom
                         </span>
                       )}
                     </div>
-                    <div className="text-[12px] text-[#B5B5B5] leading-tight mt-0.5 truncate">
+                    <div className="text-[12px] text-[#AEB4BD] leading-tight mt-0.5 truncate">
                       {metaLine}
                     </div>
                   </div>
@@ -408,13 +408,13 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
                     className={cn(
                       'px-2 py-0.5 rounded-full border text-[12px] font-semibold leading-tight shrink-0',
                       mediaBadge === 'Video'
-                        ? 'bg-[#C87533]/15 border-[#C87533]/50 text-[#C87533]'
-                        : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5]'
+                        ? 'bg-[#C87533]/18 border-[#C87533]/50 text-[#F0A35E]'
+                        : 'glass-chip text-[#AEB4BD]'
                     )}
                   >
                     {mediaBadge}
                   </span>
-                  <ChevronRight className="text-[#B5B5B5] shrink-0" size={18} aria-hidden="true" />
+                  <ChevronRight className="text-[#AEB4BD] shrink-0" size={18} aria-hidden="true" />
                 </div>
               </button>
               </Reveal>
@@ -452,10 +452,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
                       setShowCustomModal(true);
                     }}
                     aria-label={`Edit ${selectedExercise.name}`}
-                    className={cn(
-                      'w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md flex items-center justify-center text-[#F2F2F0] hover:text-white active:scale-[0.98] transition-transform',
-                      EXERCISE_UI.focusRing
-                    )}
+                    className={cn(UI_TOKENS.glassIconBtn, EXERCISE_UI.focusRing)}
                   >
                     <Pencil size={18} />
                   </button>
@@ -463,10 +460,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
                     type="button"
                     onClick={() => requestDeleteCustom(selectedExercise)}
                     aria-label={`Delete ${selectedExercise.name}`}
-                    className={cn(
-                      'w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md flex items-center justify-center text-[#C87533] active:scale-[0.98] transition-transform',
-                      EXERCISE_UI.focusRing
-                    )}
+                    className={cn(UI_TOKENS.glassIconBtn, 'text-[#E8964F]', EXERCISE_UI.focusRing)}
                   >
                     <Trash2 size={18} />
                   </button>
@@ -479,10 +473,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
                     onClick={() => triggerUpload('exercise')}
                     disabled={isUploading}
                     aria-label="Upload custom anatomy image"
-                    className={cn(
-                      'w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md flex items-center justify-center text-[#F2F2F0] hover:text-white active:scale-[0.98] transition-transform disabled:opacity-40',
-                      EXERCISE_UI.focusRing
-                    )}
+                    className={cn(UI_TOKENS.glassIconBtn, EXERCISE_UI.focusRing)}
                   >
                     {isUploading ? <Loader2 className="animate-spin motion-reduce:animate-none" size={18} /> : <Camera size={18} />}
                   </button>
@@ -491,10 +482,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
                       type="button"
                       onClick={handleDeleteImage}
                       aria-label="Remove custom anatomy image"
-                      className={cn(
-                        'w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full bg-black/40 border border-white/15 backdrop-blur-md flex items-center justify-center text-[#C87533] active:scale-[0.98] transition-transform',
-                        EXERCISE_UI.focusRing
-                      )}
+                      className={cn(UI_TOKENS.glassIconBtn, 'text-[#E8964F]', EXERCISE_UI.focusRing)}
                     >
                       <Trash2 size={18} />
                     </button>
@@ -529,16 +517,16 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
           aria-label="Confirm custom exercise deletion"
           className="fixed inset-0 z-[550] bg-black/80 flex items-center justify-center p-4 animate-backdrop-fade"
         >
-          <div className="w-full max-w-sm bg-[#17181A] border border-[#26282C] rounded-[16px] p-4 space-y-3 animate-sheet-slide-up">
+          <div className="w-full max-w-sm glass-strong rounded-[24px] p-4 space-y-3 animate-sheet-slide-up">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#0E0F10] border border-[#C87533]/60 flex items-center justify-center text-[#C87533] shrink-0">
+              <div className="w-10 h-10 rounded-full glass-lite border-[#C87533]/60 flex items-center justify-center text-[#E8964F] shrink-0">
                 <AlertTriangle size={20} aria-hidden="true" />
               </div>
               <div className="space-y-1 min-w-0">
                 <h2 className="text-[1.0625rem] font-semibold text-[#F2F2F0]">
                   Delete “{deleteTarget.exercise.name}”?
                 </h2>
-                <p className="text-[0.8125rem] text-[#B5B5B5]">
+                <p className="text-[0.8125rem] text-[#AEB4BD]">
                   {deleteTarget.workoutCount > 0
                     ? `Used in ${deleteTarget.workoutCount} logged ${deleteTarget.workoutCount === 1 ? 'workout' : 'workouts'}. Your past workout logs will keep the exercise name.`
                     : 'This removes the exercise from your custom library.'}
@@ -550,7 +538,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
                 type="button"
                 onClick={() => setDeleteTarget(null)}
                 disabled={isDeleting}
-                className="h-[48px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.9375rem] font-medium text-[#F2F2F0]"
+                className="h-[48px] rounded-[16px] glass-lite glass-press text-[0.9375rem] font-medium text-[#F2F2F0] cursor-pointer"
               >
                 Cancel
               </button>
@@ -558,7 +546,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
                 type="button"
                 onClick={confirmDeleteCustom}
                 disabled={isDeleting}
-                className="h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold disabled:opacity-40"
+                className="h-[48px] glass-primary-cta glass-press text-[0.9375rem] font-semibold disabled:opacity-40 cursor-pointer"
               >
                 {isDeleting ? 'Deleting...' : 'Delete'}
               </button>
@@ -576,7 +564,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
                 setEditingCustom(null);
                 setShowCustomModal(true);
               }}
-              className="w-full h-[48px] px-4 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[15px] font-semibold flex items-center justify-center gap-1.5 focus:outline-none active:scale-[0.98] transition-transform duration-120 ease-out"
+              className="w-full h-[48px] px-4 glass-primary-cta glass-press text-[15px] font-semibold flex items-center justify-center gap-1.5 focus:outline-none cursor-pointer"
             >
               <Plus size={16} aria-hidden="true" />
               <span>New custom</span>

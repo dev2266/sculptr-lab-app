@@ -267,19 +267,19 @@ export const BodyMeasurementsSection: React.FC = () => {
   const bmiCategory = bmiValue !== null ? getAdultBMICategory(bmiValue) : null;
 
   return (
-    <section className="w-full rounded-[16px] bg-[#17181A] border border-[#26282C] p-4 flex flex-col gap-3">
+    <section className="w-full rounded-[20px] glass-card p-4 flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] flex items-center gap-2">
-            <Ruler size={18} className="text-[#C87533]" />
+            <Ruler size={18} className="text-[#E8964F]" />
             Body measurements
           </h2>
-          <p className="text-[0.75rem] text-[#B5B5B5] mt-0.5">
+          <p className="text-[0.75rem] text-[#AEB4BD] mt-0.5">
             Track circumference ({unit === 'cm' ? 'centimetres' : 'inches → saved as cm'})
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <div className="inline-flex rounded-full bg-[#0E0F10] border border-[#26282C] p-0.5" role="group" aria-label="Measurement unit">
+          <div className="inline-flex rounded-full glass-lite p-0.5" role="group" aria-label="Measurement unit">
             {(['cm', 'in'] as const).map((u) => (
               <button
                 key={u}
@@ -287,8 +287,8 @@ export const BodyMeasurementsSection: React.FC = () => {
                 aria-pressed={unit === u}
                 onClick={() => handleUnitToggle(u)}
                 className={cn(
-                  'min-h-[32px] px-2.5 rounded-full text-[0.75rem] font-semibold transition-colors',
-                  unit === u ? 'bg-[#C87533] text-[#0E0F10]' : 'text-[#B5B5B5] hover:text-[#F2F2F0]'
+                  'min-h-[32px] px-2.5 rounded-full text-[0.75rem] font-semibold glass-press',
+                  unit === u ? 'glass-primary-cta' : 'text-[#AEB4BD] hover:text-[#F2F2F0]'
                 )}
               >
                 {u}
@@ -299,10 +299,10 @@ export const BodyMeasurementsSection: React.FC = () => {
             role="status"
             aria-live="polite"
             className={cn(
-              'h-[28px] px-2.5 rounded-full border text-[0.75rem] font-medium inline-flex items-center shrink-0 tabular-nums',
+              'h-[28px] px-2.5 rounded-full text-[0.75rem] font-medium inline-flex items-center shrink-0 tabular-nums glass-lite',
               saveState === 'unsaved' || saveState === 'saving' || saveState === 'error'
-                ? 'bg-[#0E0F10] border-[#C87533] text-[#C87533]'
-                : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5]'
+                ? '!border-[#C87533]/75 text-[#E8964F]'
+                : 'text-[#AEB4BD]'
             )}
           >
             {saveState === 'saving'
@@ -319,9 +319,9 @@ export const BodyMeasurementsSection: React.FC = () => {
       </div>
 
       {/* Height & WHO Adult BMI reference */}
-      <div className="rounded-[12px] bg-[#0E0F10] border border-[#26282C] p-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-[16px] glass-dense p-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-[140px]">
-          <label htmlFor="body-height-input" className="text-[0.8125rem] font-medium text-[#B5B5B5] shrink-0">
+          <label htmlFor="body-height-input" className="text-[0.8125rem] font-medium text-[#AEB4BD] shrink-0">
             Height ({unit})
           </label>
           <input
@@ -332,14 +332,14 @@ export const BodyMeasurementsSection: React.FC = () => {
             value={heightInput}
             onChange={(e) => setHeightInput(e.target.value)}
             onBlur={handleHeightBlur}
-            className="w-[76px] h-[36px] px-2 rounded-[10px] bg-[#17181A] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-center text-[0.875rem] font-semibold tabular-nums text-[#F2F2F0]"
+            className="w-[76px] h-[36px] px-2 rounded-[12px] glass-input-opaque focus:outline-none text-center text-[0.875rem] font-semibold tabular-nums text-[#F2F2F0]"
           />
         </div>
         <div className="text-right ml-auto">
           <div className="text-[0.8125rem] font-semibold text-[#F2F2F0] tabular-nums">
             BMI: {bmiValue !== null ? `${bmiValue} (${bmiCategory})` : '—'}
           </div>
-          <div className="text-[0.75rem] text-[#B5B5B5]">
+          <div className="text-[0.75rem] text-[#AEB4BD]">
             WHO adult BMI · does not distinguish muscle from fat
           </div>
         </div>
@@ -347,7 +347,7 @@ export const BodyMeasurementsSection: React.FC = () => {
 
       <form onSubmit={handleSubmit} noValidate className="space-y-3">
         <div className="space-y-1.5">
-          <label htmlFor="measurement-date" className="text-[0.8125rem] font-medium text-[#B5B5B5] block">
+          <label htmlFor="measurement-date" className="text-[0.8125rem] font-medium text-[#AEB4BD] block">
             Date
           </label>
           <input
@@ -361,10 +361,10 @@ export const BodyMeasurementsSection: React.FC = () => {
               setFieldErrors((prev) => ({ ...prev, date: undefined }));
               setSaveState('unsaved');
             }}
-            className="w-full h-[48px] px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] focus:border-[#C87533] focus:outline-none text-[0.9375rem] text-[#F2F2F0]"
+            className={cn(UI_TOKENS.inputOpaque, 'w-full')}
           />
           {fieldErrors.date && (
-            <p role="alert" className="text-[0.75rem] text-[#C87533]">
+            <p role="alert" className="text-[0.75rem] text-[#E8964F]">
               {fieldErrors.date}
             </p>
           )}
@@ -373,7 +373,7 @@ export const BodyMeasurementsSection: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {MEASUREMENT_SITES.map((site) => (
             <div key={site.key} className="space-y-1">
-              <label htmlFor={`measure-${site.key}`} className="text-[0.8125rem] font-medium text-[#B5B5B5] block">
+              <label htmlFor={`measure-${site.key}`} className="text-[0.8125rem] font-medium text-[#AEB4BD] block">
                 {site.label}
               </label>
               <div className="relative">
@@ -391,18 +391,17 @@ export const BodyMeasurementsSection: React.FC = () => {
                     setSaveState('unsaved');
                   }}
                   className={cn(
-                    'w-full h-[48px] pl-3 pr-12 rounded-[12px] bg-[#17181A] border text-[0.9375rem] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#B5B5B5] focus:outline-none',
-                    fieldErrors[site.key]
-                      ? 'border-[#C87533]'
-                      : 'border-[#26282C] focus:border-[#C87533]'
+                    UI_TOKENS.inputOpaque,
+                    'w-full pl-3 pr-12 font-semibold tabular-nums',
+                    fieldErrors[site.key] && '!border-[#E8964F]'
                   )}
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[0.8125rem] font-medium text-[#B5B5B5] pointer-events-none">
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[0.8125rem] font-medium text-[#AEB4BD] pointer-events-none">
                   {unit}
                 </span>
               </div>
               {fieldErrors[site.key] && (
-                <p role="alert" className="text-[0.75rem] text-[#C87533]">
+                <p role="alert" className="text-[0.75rem] text-[#E8964F]">
                   {fieldErrors[site.key]}
                 </p>
               )}
@@ -413,7 +412,7 @@ export const BodyMeasurementsSection: React.FC = () => {
         {formError && (
           <div
             role="alert"
-            className="p-3 rounded-[12px] bg-[#0E0F10] border border-[#C87533] text-[0.8125rem] text-[#C87533]"
+            className="p-3 rounded-[16px] glass-dense !border-[#E8964F] text-[0.8125rem] text-[#E8964F]"
           >
             {formError}
           </div>
@@ -424,14 +423,14 @@ export const BodyMeasurementsSection: React.FC = () => {
             <button
               type="button"
               onClick={resetForm}
-              className="h-[48px] rounded-[12px] bg-[#0E0F10] border border-[#26282C] text-[0.9375rem] font-medium text-[#F2F2F0]"
+              className={UI_TOKENS.secondaryBtnNested}
             >
               Cancel edit
             </button>
           )}
           <button
             type="submit"
-            className="h-[48px] rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold"
+            className={UI_TOKENS.primaryBtn}
           >
             {editingEntry ? 'Update measurement' : 'Save measurement'}
           </button>
@@ -439,10 +438,10 @@ export const BodyMeasurementsSection: React.FC = () => {
       </form>
 
       {entries.length > 0 && (
-      <Reveal delay={0} className="border-t border-[#26282C] pt-3 space-y-2.5">
+      <Reveal delay={0} className="border-t border-white/[0.12] pt-3 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[0.9375rem] font-semibold text-[#F2F2F0] flex items-center gap-1.5">
-            <TrendingUp size={16} className="text-[#C87533]" />
+            <TrendingUp size={16} className="text-[#E8964F]" />
             Trend ({selectedSiteMeta.label}, cm)
           </span>
           {chartData.length >= 2 && (
@@ -452,9 +451,9 @@ export const BodyMeasurementsSection: React.FC = () => {
                 haptics.light();
                 setShowTableView((prev) => !prev);
               }}
-              className="min-h-[44px] h-[44px] px-3.5 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center justify-center gap-1.5"
+              className="min-h-[44px] h-[44px] px-3.5 rounded-full glass-chip glass-press text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center justify-center gap-1.5"
             >
-              <TableIcon size={14} className="text-[#C87533]" />
+              <TableIcon size={14} className="text-[#E8964F]" />
               {showTableView ? 'View chart' : 'View table'}
             </button>
           )}
@@ -462,7 +461,6 @@ export const BodyMeasurementsSection: React.FC = () => {
 
         {chartData.length >= 2 && (
           <ScrollFadeStrip
-            fadeColor="#17181A"
             role="tablist"
             ariaLabel="Measurement site selector"
             scrollerClassName="flex gap-2 px-0 py-1 scroll-smooth snap-x"
@@ -480,10 +478,10 @@ export const BodyMeasurementsSection: React.FC = () => {
                     setSelectedSite(site.key);
                   }}
                   className={cn(
-                    'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-semibold border transition-colors inline-flex items-center justify-center snap-start active:scale-[0.98]',
+                    'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-semibold glass-press inline-flex items-center justify-center snap-start',
                     active
-                      ? 'bg-[#C87533] border-[#C87533] text-[#0E0F10]'
-                      : 'bg-[#0E0F10] border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0]'
+                      ? 'glass-primary-cta'
+                      : 'glass-chip text-[#AEB4BD] hover:text-[#F2F2F0]'
                   )}
                 >
                   {site.label}
@@ -495,57 +493,58 @@ export const BodyMeasurementsSection: React.FC = () => {
 
         {chartData.length < 2 ? (
           <div className="py-2">
-            <p className="text-[0.8125rem] text-[#B5B5B5]">
+            <p className="text-[0.8125rem] text-[#AEB4BD]">
               Log at least 2 entries for {selectedSiteMeta.label} to view its cm trend.
             </p>
           </div>
         ) : showTableView ? (
-          <div className="rounded-[12px] bg-[#0E0F10] border border-[#26282C] overflow-x-auto max-w-full">
+          <div className="rounded-[16px] glass-dense overflow-x-auto max-w-full">
             <table className="w-full text-left text-[0.8125rem]">
-              <thead className="border-b border-[#26282C] text-[#B5B5B5]">
+              <thead className="border-b border-white/[0.12] text-[#AEB4BD]">
                 <tr>
                   <th className="py-2 px-3 font-medium">Date</th>
                   <th className="py-2 px-3 font-medium text-right">{selectedSiteMeta.label} (cm)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#26282C] tabular-nums">
+              <tbody className="divide-y divide-white/[0.08] tabular-nums">
                 {chartData.map((row) => (
                   <tr key={row.id}>
                     <td className="py-2 px-3 text-[#F2F2F0]">{row.date}</td>
-                    <td className="py-2 px-3 text-right font-semibold text-[#C87533]">{row.value} cm</td>
+                    <td className="py-2 px-3 text-right font-semibold text-[#E8964F]">{row.value} cm</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <div className="h-[200px] w-full rounded-[12px] bg-[#0E0F10] border border-[#26282C] p-2.5">
+          <div className="h-[200px] w-full rounded-[16px] glass-dense p-2.5">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
-                <CartesianGrid stroke="#26282C" strokeDasharray="3 3" />
+                <CartesianGrid stroke="rgba(255,255,255,0.08)" strokeDasharray="3 3" />
                 <XAxis
                   dataKey="shortDate"
-                  stroke="#9A9DA3"
-                  tick={{ fill: '#9A9DA3', fontSize: 12 }}
+                  stroke="#AEB4BD"
+                  tick={{ fill: '#AEB4BD', fontSize: 12 }}
                   tickLine={false}
                 />
                 <YAxis
                   domain={['auto', 'auto']}
-                  stroke="#9A9DA3"
-                  tick={{ fill: '#9A9DA3', fontSize: 12 }}
+                  stroke="#AEB4BD"
+                  tick={{ fill: '#AEB4BD', fontSize: 12 }}
                   tickLine={false}
                   width={48}
                   unit=" cm"
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#17181A',
-                    borderColor: '#26282C',
-                    borderRadius: '12px',
+                    backgroundColor: 'rgba(14, 14, 18, 0.92)',
+                    borderColor: 'rgba(255, 255, 255, 0.18)',
+                    borderRadius: '16px',
+                    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.45)',
                     color: '#F2F2F0',
                     fontSize: '0.75rem',
                   }}
-                  labelStyle={{ color: '#9A9DA3' }}
+                  labelStyle={{ color: '#AEB4BD' }}
                   formatter={(value: any) => [`${value} cm`, selectedSiteMeta.label]}
                   labelFormatter={(label: any, payload: any[]) =>
                     payload?.[0]?.payload?.date || String(label)
@@ -556,8 +555,8 @@ export const BodyMeasurementsSection: React.FC = () => {
                   dataKey="value"
                   stroke="#C87533"
                   strokeWidth={2}
-                  dot={{ r: 4, fill: '#C87533', stroke: '#0E0F10', strokeWidth: 1 }}
-                  activeDot={{ r: 6, fill: '#C87533' }}
+                  dot={{ r: 4, fill: '#E8964F', stroke: '#0E0F10', strokeWidth: 1 }}
+                  activeDot={{ r: 6, fill: '#E8964F' }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -566,16 +565,16 @@ export const BodyMeasurementsSection: React.FC = () => {
       </Reveal>
       )}
 
-      <div className="border-t border-[#26282C] pt-3 space-y-2">
+      <div className="border-t border-white/[0.12] pt-3 space-y-2">
         <h3 className="text-[0.9375rem] font-semibold text-[#F2F2F0]">
           History ({entries.length})
         </h3>
         {entries.length === 0 ? (
-          <p className="text-[0.8125rem] text-[#B5B5B5]">
+          <p className="text-[0.8125rem] text-[#AEB4BD]">
             No data — no body measurements logged yet.
           </p>
         ) : (
-          <div className="divide-y divide-[#26282C] border-t border-[#26282C]">
+          <div className="divide-y divide-white/[0.10] border-t border-white/[0.10]">
             {entries.map((entry, idx) => (
               <Reveal
                 key={entry.id}
@@ -591,7 +590,7 @@ export const BodyMeasurementsSection: React.FC = () => {
                       type="button"
                       onClick={() => startEdit(entry)}
                       aria-label={`Edit measurement for ${entry.date}`}
-                      className="w-[44px] h-[44px] rounded-full bg-[#0E0F10] border border-[#26282C] text-[#B5B5B5] hover:text-[#F2F2F0] flex items-center justify-center"
+                      className={cn(UI_TOKENS.iconCircleNested, 'text-[#AEB4BD] hover:text-[#F2F2F0]')}
                     >
                       <Pencil size={18} />
                     </button>
@@ -601,7 +600,7 @@ export const BodyMeasurementsSection: React.FC = () => {
                         setConfirmDeleteId(confirmDeleteId === entry.id ? null : entry.id)
                       }
                       aria-label={`Delete measurement for ${entry.date}`}
-                      className="w-[44px] h-[44px] rounded-full bg-[#0E0F10] border border-[#26282C] text-[#B5B5B5] hover:text-[#C87533] flex items-center justify-center"
+                      className={cn(UI_TOKENS.iconCircleNested, 'text-[#AEB4BD] hover:text-[#E8964F]')}
                     >
                       <Trash2 size={18} />
                     </button>
@@ -620,31 +619,31 @@ export const BodyMeasurementsSection: React.FC = () => {
                     return (
                       <span
                         key={site.key}
-                        className="px-2.5 py-1 rounded-full bg-[#0E0F10] border border-[#26282C] text-[0.75rem] tabular-nums text-[#F2F2F0]"
+                        className="px-2.5 py-1 rounded-full glass-lite text-[0.75rem] tabular-nums text-[#F2F2F0]"
                       >
-                        <span className="text-[#B5B5B5]">{site.label}: </span>
-                        <span className="font-semibold text-[#C87533]">{val} cm</span>
-                        {deltaStr && <span className="text-[#B5B5B5]">{deltaStr}</span>}
+                        <span className="text-[#AEB4BD]">{site.label}: </span>
+                        <span className="font-semibold text-[#E8964F]">{val} cm</span>
+                        {deltaStr && <span className="text-[#AEB4BD]">{deltaStr}</span>}
                       </span>
                     );
                   })}
                 </div>
 
                 {confirmDeleteId === entry.id && (
-                  <div className="p-3 rounded-[12px] bg-[#0E0F10] border border-[#C87533] flex items-center justify-between gap-2">
+                  <div className="p-3 rounded-[16px] glass-dense !border-[#C87533]/75 flex items-center justify-between gap-2">
                     <span className="text-[0.8125rem] text-[#F2F2F0]">Delete this measurement?</span>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
-                        className="h-[48px] px-3 rounded-[12px] bg-[#17181A] border border-[#26282C] text-[0.9375rem] text-[#F2F2F0] inline-flex items-center justify-center"
+                        className={cn(UI_TOKENS.secondaryBtnNested, 'px-3')}
                       >
                         Cancel
                       </button>
                       <button
                         type="button"
                         onClick={() => handleConfirmDelete(entry.id)}
-                        className="h-[48px] px-3 rounded-[12px] bg-[#C87533] text-[#0E0F10] text-[0.9375rem] font-semibold inline-flex items-center justify-center"
+                        className={cn(UI_TOKENS.primaryBtn, 'px-3')}
                       >
                         Delete
                       </button>

@@ -7,6 +7,8 @@ import { Share } from '@capacitor/share';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { useToast } from '../contexts/ToastContext';
 import { toLocalDateKey } from '../lib/splitTemplates';
+import { cn } from '../lib/utils';
+import { UI_TOKENS } from '../lib/uiTokens';
 
 interface PumpModeProps {
   onClose: () => void;
@@ -106,9 +108,11 @@ export const PumpMode: React.FC<PumpModeProps> = ({ onClose }) => {
 
   return (
     <div className="fixed inset-0 z-[100] bg-[#0E0F10] flex flex-col">
-      <div className="px-4 h-[56px] pt-[env(safe-area-inset-top)] border-b border-[#26282C] flex justify-between items-center bg-[#0E0F10] shrink-0">
+      <div aria-hidden="true" className="app-ambient-backdrop" />
+
+      <div className="relative z-10 px-4 h-[56px] pt-[env(safe-area-inset-top)] glass-strong rounded-none border-x-0 border-t-0 flex justify-between items-center shrink-0">
         <div className="min-w-0">
-          <span className="text-[0.75rem] font-semibold tracking-[0.2em] uppercase text-[#B5B5B5] block leading-none">
+          <span className="text-[0.75rem] font-semibold tracking-[0.2em] uppercase text-[#AEB4BD] block leading-none">
             SCULPTR LAB
           </span>
           <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight mt-0.5">Progress photo</h2>
@@ -117,21 +121,21 @@ export const PumpMode: React.FC<PumpModeProps> = ({ onClose }) => {
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="w-[44px] h-[44px] bg-[#17181A] border border-[#26282C] rounded-full flex items-center justify-center text-[#F2F2F0]"
+          className={UI_TOKENS.iconCircleNested}
         >
           <X size={20} />
         </button>
       </div>
 
-      <div className="flex-1 relative overflow-hidden flex items-center justify-center p-4">
+      <div className="relative z-10 flex-1 overflow-hidden flex items-center justify-center p-4">
         {!capturedImage ? (
-          <div className="flex flex-col items-center gap-4 text-center">
-            <div className="w-20 h-20 rounded-[16px] bg-[#17181A] border border-[#26282C] flex items-center justify-center">
-              <CameraIcon size={32} className="text-[#B5B5B5]" />
+          <div className={cn(UI_TOKENS.card, 'p-6 flex flex-col items-center gap-4 text-center max-w-xs w-full')}>
+            <div className="w-20 h-20 rounded-[18px] bg-white/[0.06] border border-white/[0.14] flex items-center justify-center">
+              <CameraIcon size={32} className="text-[#AEB4BD]" />
             </div>
             <div>
               <p className="text-[0.9375rem] font-medium text-[#F2F2F0]">Take a progress photo</p>
-              <p className="text-[0.8125rem] text-[#B5B5B5] mt-1">Stored locally with your training logs</p>
+              <p className="text-[0.8125rem] text-[#AEB4BD] mt-1">Stored locally with your training logs</p>
             </div>
           </div>
         ) : (
@@ -139,20 +143,20 @@ export const PumpMode: React.FC<PumpModeProps> = ({ onClose }) => {
             src={capturedImage}
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-contain rounded-[16px]"
+            className="w-full h-full object-contain rounded-[20px]"
             alt="Captured check-in"
           />
         )}
       </div>
 
-      <div className="px-4 pt-3 pb-[max(env(safe-area-inset-bottom),16px)] bg-[#17181A] border-t border-[#26282C] flex justify-around items-center shrink-0">
+      <div className="relative z-10 px-4 pt-3 pb-[max(env(safe-area-inset-bottom),16px)] glass-strong rounded-none border-x-0 border-b-0 flex justify-around items-center shrink-0">
         {!capturedImage ? (
           <>
             <button
               type="button"
               onClick={toggleCamera}
               aria-label="Switch camera"
-              className="w-12 h-12 bg-[#17181A] border border-[#26282C] rounded-full flex items-center justify-center text-[#F2F2F0]"
+              className="w-12 h-12 glass-lite glass-press rounded-full flex items-center justify-center text-[#F2F2F0] cursor-pointer"
             >
               <RefreshCw size={20} />
             </button>
@@ -160,7 +164,7 @@ export const PumpMode: React.FC<PumpModeProps> = ({ onClose }) => {
               type="button"
               onClick={capturePhoto}
               aria-label="Capture photo"
-              className="w-16 h-16 bg-[#C87533] rounded-full flex items-center justify-center"
+              className="w-16 h-16 glass-primary-cta glass-press rounded-full flex items-center justify-center cursor-pointer"
             >
               <CameraIcon size={24} className="text-[#0E0F10]" />
             </button>
@@ -172,7 +176,7 @@ export const PumpMode: React.FC<PumpModeProps> = ({ onClose }) => {
               <button
                 type="button"
                 onClick={() => setCapturedImage(null)}
-                className="h-[48px] rounded-[12px] bg-[#17181A] border border-[#26282C] flex items-center justify-center gap-2 text-[0.9375rem] font-medium text-[#F2F2F0]"
+                className={UI_TOKENS.secondaryBtnNested}
               >
                 <RefreshCw size={16} />
                 Retake
@@ -180,7 +184,7 @@ export const PumpMode: React.FC<PumpModeProps> = ({ onClose }) => {
               <button
                 type="button"
                 onClick={downloadPhoto}
-                className="h-[48px] rounded-[12px] bg-[#17181A] border border-[#26282C] flex items-center justify-center gap-2 text-[0.9375rem] font-medium text-[#F2F2F0]"
+                className={UI_TOKENS.secondaryBtnNested}
               >
                 <Download size={16} />
                 Save
@@ -188,7 +192,7 @@ export const PumpMode: React.FC<PumpModeProps> = ({ onClose }) => {
               <button
                 type="button"
                 onClick={sharePhoto}
-                className="h-[48px] rounded-[12px] bg-[#17181A] border border-[#26282C] flex items-center justify-center gap-2 text-[0.9375rem] font-medium text-[#F2F2F0]"
+                className={UI_TOKENS.secondaryBtnNested}
               >
                 <Share2 size={16} />
                 Share
@@ -197,7 +201,7 @@ export const PumpMode: React.FC<PumpModeProps> = ({ onClose }) => {
             <button
               type="button"
               onClick={onClose}
-              className="w-full h-[48px] bg-[#C87533] text-[#0E0F10] rounded-[12px] font-semibold text-[0.9375rem]"
+              className={cn(UI_TOKENS.primaryBtn, 'w-full')}
             >
               Done
             </button>
