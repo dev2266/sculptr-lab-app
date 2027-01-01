@@ -12,8 +12,9 @@ import { SettingsDashboard } from './settings/SettingsDashboard';
 
 import { PrivacyPage } from './settings/PrivacyPage';
 import { TermsPage } from './settings/TermsPage';
+import { AboutPage } from './settings/AboutPage';
 
-type SettingsView = 'main' | 'profile' | 'privacy' | 'notifications' | 'vault' | 'privacy-policy' | 'terms';
+type SettingsView = 'main' | 'profile' | 'privacy' | 'notifications' | 'vault' | 'privacy-policy' | 'terms' | 'about';
 
 interface SettingsOverlayProps {
   onClose: () => void;
@@ -29,6 +30,7 @@ const VIEW_TITLES: Record<SettingsView, string> = {
   vault: 'Storage details',
   'privacy-policy': 'Privacy',
   terms: 'Terms',
+  about: 'About',
 };
 
 export const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
@@ -97,6 +99,7 @@ export const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
           {activeView === 'vault' && <VaultDetails onClose={() => setActiveView('main')} />}
           {activeView === 'privacy-policy' && <PrivacyPage onBack={() => setActiveView('main')} />}
           {activeView === 'terms' && <TermsPage onBack={() => setActiveView('main')} />}
+          {activeView === 'about' && <AboutPage onBack={() => setActiveView('main')} />}
         </div>
       )}
     </motion.div>

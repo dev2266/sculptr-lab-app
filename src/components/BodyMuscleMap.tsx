@@ -1,9 +1,14 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { SubMuscleId, SubMuscleStatus } from '../lib/subMuscles';
 import { SUB_MUSCLE_DIVIDERS, SUB_MUSCLE_FACES, SubMuscleFaceSpec } from '../lib/subMuscleGeometry';
 import { cn } from '../lib/utils';
-import { Settings, Play } from 'lucide-react';
+import { Settings, Play, RotateCcw } from 'lucide-react';
 import { useScrollContainerRef } from './Layout';
+import { usePrefersReducedMotion } from './Reveal';
+
+const LazyEcorche3DViewer = React.lazy(() =>
+  import('./Ecorche3DViewer').then((m) => ({ default: m.Ecorche3DViewer }))
+);
 
 type MapView = 'front' | 'back';
 
@@ -18,6 +23,7 @@ interface BodyMuscleMapProps {
   startLabel?: string;
   startAriaLabel?: string;
   onStartToday?: () => void;
+  variant?: 'home' | 'body';
 }
 
 const VIEWBOX_HALF_WIDTH = 600;
@@ -40,16 +46,37 @@ const SNAP_TRANSITION_EASING = 'cubic-bezier(0.22,1,0.36,1)';
 const DIRECTION_DOMINANCE_RATIO = 1.2;
 const MOBILE_BREAKPOINT_PX = 640;
 const EXCLUDED_DRAG_SELECTOR =
-  'button, input, textarea, select, a, [role="button"], nav, [role="dialog"], [role="alertdialog"], [aria-modal="true"], [data-hero-control="true"]';
+  'button, input, textarea, select, a, [role="button"], nav, [role="dialog"], [role="alertdialog"], [aria-modal="true"], [data-hero-control="true"], [data-ecorche-canvas="true"]';
 
 function isExcludedDragTarget(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
+  // Let 3D OrbitControls own canvas pointer drags cleanly without triggering hero sheet resize.
+  if (target.closest('[data-ecorche-canvas="true"]')) {
+    return true;
+  }
   // Interactive SVG muscle paths carry role="button" for tap/keyboard access,
-  // but dragging vertically on the figure must still resize the hero while taps select the muscle.
+  // but dragging vertically on the 2D figure must still resize the hero while taps select the muscle.
   if (target.closest('[data-muscle-face="true"]')) {
     return false;
   }
   return Boolean(target.closest(EXCLUDED_DRAG_SELECTOR));
+}
+
+function checkWebGLSupport(): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+  if (!('WebGLRenderingContext' in window)) return false;
+  try {
+    const canvas = document.createElement('canvas');
+    const gl =
+      canvas.getContext('webgl2') ||
+      canvas.getContext('webgl') ||
+      canvas.getContext('experimental-webgl');
+    if (!gl) return false;
+    (gl as WebGLRenderingContext).getExtension('WEBGL_lose_context')?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function isMobileViewport(): boolean {
@@ -130,12 +157,17 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
   startLabel,
   startAriaLabel,
   onStartToday,
+  variant = 'home',
 }) => {
   const [view, setView] = useState<MapView>('front');
   const [expanded, setExpanded] = useState(false);
   const [hoveredSubId, setHoveredSubId] = useState<SubMuscleId | null>(null);
   const [dragOffsetPx, setDragOffsetPx] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+  const [isNearViewport, setIsNearViewport] = useState(false);
+  const [is3DReady, setIs3DReady] = useState(false);
+  const [fallbackReason, setFallbackReason] = useState<string | null>(null);
+  const [resetSignal, setResetSignal] = useState(0);
 
   const scrollContainerRef = useScrollContainerRef();
   const sectionRef = useRef<HTMLElement>(null);
@@ -203,9 +235,43 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
     };
   }, []);
 
-  const prefersReducedMotion =
-    typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const isDataSaver = useMemo(() => {
+    if (typeof navigator === 'undefined') return false;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    return Boolean(conn?.saveData);
+  }, []);
+  const hasWebGL = useMemo(() => checkWebGLSupport(), []);
+  const shouldUse2DFallback =
+    prefersReducedMotion || isDataSaver || !hasWebGL || fallbackReason !== null;
+  const shouldLoad3D = isNearViewport && !shouldUse2DFallback;
+  const showing3D = shouldLoad3D && is3DReady;
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || shouldUse2DFallback) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setIsNearViewport(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setIsNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '200px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldUse2DFallback]);
+
+  useEffect(() => {
+    if (shouldUse2DFallback) {
+      setIs3DReady(false);
+    }
+  }, [shouldUse2DFallback]);
 
   const handleViewChange = (next: MapView) => {
     setView(next);
@@ -353,6 +419,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
 
   // Home vertical drag gesture (expand 62vh -> 82vh, collapse 82vh -> 62vh) on mobile & desktop hero
   useEffect(() => {
+    if (variant !== 'home') return;
     const getScrollEl = (): HTMLElement | null => {
       if (scrollContainerRef.current) return scrollContainerRef.current;
       const closest = sectionRef.current?.closest('.overflow-y-auto');
@@ -670,13 +737,15 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
       clearSnapCleanup();
       clearHeroInlineStyles();
     };
-  }, [scrollContainerRef]);
+  }, [scrollContainerRef, variant]);
 
-  // Hero-only horizontal Front/Back swipe gesture (preserved across mobile & desktop)
+  // Vertical drag only runs on Home hero (not compact Body panel)
+  // Hero-only horizontal Front/Back swipe gesture (only active in 2D fallback/placeholder; 3D uses OrbitControls)
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (showing3D) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     const target = event.target as Element | null;
-    if (target?.closest?.('[data-hero-control="true"]')) return;
+    if (target?.closest?.('[data-hero-control="true"]') || target?.closest?.('[data-ecorche-canvas="true"]')) return;
 
     horizontalGestureRef.current = {
       pointerId: event.pointerId,
@@ -812,8 +881,8 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
     return (
       <div
         role="tabpanel"
-        id={`body-map-panel-${slideView}`}
-        aria-labelledby={`body-map-tab-${slideView}`}
+        id={`body-map-panel-${slideView}-${variant}`}
+        aria-labelledby={`body-map-tab-${slideView}-${variant}`}
         className={cn(
           'relative w-1/2 h-full shrink-0 flex items-center justify-center bg-[#0B0C0E] bg-[radial-gradient(68%_56%_at_22%_18%,rgba(232,150,79,0.12)_0%,transparent_66%),radial-gradient(64%_54%_at_80%_24%,rgba(139,92,246,0.09)_0%,transparent_66%)]',
           !prefersReducedMotion &&
@@ -991,17 +1060,24 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
   };
 
   const baseTranslatePercent = view === 'front' ? '0%' : '-50%';
+  const hasBottomBar = Boolean(todayWorkoutName || onStartToday);
 
   return (
     <section
       ref={sectionRef}
       aria-label="Muscle recovery map"
       data-expanded={expanded ? 'true' : 'false'}
+      data-map-mode={showing3D ? '3d' : '2d'}
       className={cn(
-        'relative w-full min-h-[440px] sm:max-w-2xl sm:mx-auto sm:rounded-[20px] sm:border sm:border-white/[0.16] sm:shadow-[0_12px_32px_rgba(0,0,0,0.35)] lg:max-w-none lg:mx-0 bg-[#0B0C0E] overflow-hidden select-none',
+        'relative w-full min-h-[440px] bg-[#0B0C0E] overflow-hidden select-none',
+        variant === 'home'
+          ? 'sm:max-w-2xl sm:mx-auto sm:rounded-[20px] sm:border sm:border-white/[0.16] sm:shadow-[0_12px_32px_rgba(0,0,0,0.35)] lg:max-w-none lg:mx-0'
+          : 'rounded-[20px] border border-white/[0.16] shadow-[0_12px_32px_rgba(0,0,0,0.35)] h-[500px] sm:h-[530px] lg:h-[600px]',
         !prefersReducedMotion &&
+          variant === 'home' &&
           'transition-[height] duration-[280ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]',
-        expanded ? 'h-[78svh] max-h-[82svh] lg:h-[680px] lg:max-h-[760px]' : 'h-[62svh] max-h-[62svh] lg:h-[640px] lg:max-h-[640px]'
+        variant === 'home' &&
+          (expanded ? 'h-[78svh] max-h-[82svh] lg:h-[680px] lg:max-h-[760px]' : 'h-[62svh] max-h-[62svh] lg:h-[640px] lg:max-h-[640px]')
       )}
     >
       <div
@@ -1013,7 +1089,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
         onLostPointerCapture={handlePointerCancel}
         className={cn(
           'relative w-full h-full bg-[#0B0C0E] overflow-hidden touch-pan-y overscroll-y-contain select-none',
-          isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          !showing3D && (isDragging ? 'cursor-grabbing' : 'cursor-grab')
         )}
       >
         {/* Subtle top & bottom contrast scrims + ambient vignette inside hero */}
@@ -1027,107 +1103,176 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
             'pointer-events-none absolute bottom-0 inset-x-0 bg-gradient-to-t z-10',
             !prefersReducedMotion &&
               'transition-[height,opacity] duration-[280ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]',
-            expanded
-              ? 'h-36 from-[#0B0C0E]/90 via-[#0B0C0E]/35 to-transparent'
-              : 'h-44 from-[#0B0C0E]/92 via-[#0B0C0E]/55 to-transparent'
+            !hasBottomBar
+              ? 'h-24 from-[#0B0C0E]/88 via-[#0B0C0E]/35 to-transparent'
+              : expanded
+                ? 'h-36 from-[#0B0C0E]/90 via-[#0B0C0E]/35 to-transparent'
+                : 'h-44 from-[#0B0C0E]/92 via-[#0B0C0E]/55 to-transparent'
           )}
         />
 
-        {/* 1. Top-left: 'SCULPTR LAB' wordmark text only — no box, no background pill */}
+        {/* 1. Top-left eyebrow */}
         <div className="pointer-events-none absolute top-[max(env(safe-area-inset-top),14px)] left-4 sm:top-5 sm:left-5 z-20 flex items-center select-none">
           <span className="text-[0.75rem] font-semibold tracking-[0.22em] uppercase text-white/95 leading-none">
-            SCULPTR LAB
+            {variant === 'home' ? 'SCULPTR LAB' : showing3D ? '3D ANATOMY' : 'ANATOMY'}
           </span>
         </div>
 
-        {/* 2 & 3. Top-right: settings glass circle + Front/Back toggle glass pill directly below */}
+        {/* 2 & 3. Top-right: settings/reset row and Front/Back toggle pill */}
         <div
           className="absolute top-[max(env(safe-area-inset-top),12px)] right-4 sm:top-4 sm:right-5 z-30 flex flex-col items-end gap-2 pointer-events-auto select-none"
         >
           {onOpenSettings && (
-            <button
-              type="button"
-              data-hero-control="true"
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpenSettings();
-              }}
-              aria-label="Open settings"
-              className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full glass glass-press flex items-center justify-center text-white/95 hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533] cursor-pointer"
-            >
-              <Settings size={18} strokeWidth={1.8} />
-            </button>
+            <div className="flex items-center gap-2">
+              {showing3D && (
+                <button
+                  type="button"
+                  data-hero-control="true"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setResetSignal((n) => n + 1);
+                  }}
+                  aria-label="Reset 3D camera"
+                  title="Reset 3D view (or double-tap model)"
+                  className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full glass glass-press flex items-center justify-center text-white/90 hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533] cursor-pointer"
+                >
+                  <RotateCcw size={16} />
+                </button>
+              )}
+              <button
+                type="button"
+                data-hero-control="true"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenSettings();
+                }}
+                aria-label="Open settings"
+                className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full glass glass-press flex items-center justify-center text-white/95 hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533] cursor-pointer"
+              >
+                <Settings size={18} strokeWidth={1.8} />
+              </button>
+            </div>
           )}
 
-          <div
-            role="tablist"
-            data-hero-control="true"
-            aria-label="Body map view"
-            onKeyDown={handleTabKeyDown}
-            onPointerDown={(e) => e.stopPropagation()}
-            onPointerMove={(e) => e.stopPropagation()}
-            onPointerUp={(e) => e.stopPropagation()}
-            onTouchStart={(e) => e.stopPropagation()}
-            onClick={(e) => e.stopPropagation()}
-            className="min-h-[44px] h-[44px] p-1 gap-1 rounded-full glass inline-flex items-center"
-          >
-            <button
-              ref={frontTabRef}
-              role="tab"
-              id="body-map-tab-front"
-              type="button"
-              aria-selected={view === 'front'}
-              aria-controls="body-map-panel-front"
-              tabIndex={view === 'front' ? 0 : -1}
-              onClick={() => handleViewChange('front')}
-              className={cn(
-                'h-full min-w-[44px] px-3 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533]',
-                view === 'front'
-                  ? 'glass-primary-cta rounded-full border-transparent'
-                  : 'bg-transparent text-white/85 hover:text-white'
-              )}
+          <div className="flex items-center gap-1.5">
+            {showing3D && !onOpenSettings && (
+              <button
+                type="button"
+                data-hero-control="true"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setResetSignal((n) => n + 1);
+                }}
+                aria-label="Reset 3D camera"
+                title="Reset 3D view (or double-tap model)"
+                className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full glass glass-press flex items-center justify-center text-white/90 hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533] cursor-pointer"
+              >
+                <RotateCcw size={16} />
+              </button>
+            )}
+
+            <div
+              role="tablist"
+              data-hero-control="true"
+              aria-label="Body map view"
+              onKeyDown={handleTabKeyDown}
+              onPointerDown={(e) => e.stopPropagation()}
+              onPointerMove={(e) => e.stopPropagation()}
+              onPointerUp={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
+              className="min-h-[44px] h-[44px] p-1 gap-1 rounded-full glass inline-flex items-center"
             >
-              Front
-            </button>
-            <button
-              ref={backTabRef}
-              role="tab"
-              id="body-map-tab-back"
-              type="button"
-              aria-selected={view === 'back'}
-              aria-controls="body-map-panel-back"
-              tabIndex={view === 'back' ? 0 : -1}
-              onClick={() => handleViewChange('back')}
-              className={cn(
-                'h-full min-w-[44px] px-3 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533]',
-                view === 'back'
-                  ? 'glass-primary-cta rounded-full border-transparent'
-                  : 'bg-transparent text-white/85 hover:text-white'
-              )}
-            >
-              Back
-            </button>
+              <button
+                ref={frontTabRef}
+                role="tab"
+                id={`body-map-tab-front-${variant}`}
+                type="button"
+                aria-selected={view === 'front'}
+                aria-controls={`body-map-panel-front-${variant}`}
+                tabIndex={view === 'front' ? 0 : -1}
+                onClick={() => handleViewChange('front')}
+                className={cn(
+                  'h-full min-w-[44px] px-3 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533]',
+                  view === 'front'
+                    ? 'glass-primary-cta rounded-full border-transparent'
+                    : 'bg-transparent text-white/85 hover:text-white'
+                )}
+              >
+                Front
+              </button>
+              <button
+                ref={backTabRef}
+                role="tab"
+                id={`body-map-tab-back-${variant}`}
+                type="button"
+                aria-selected={view === 'back'}
+                aria-controls={`body-map-panel-back-${variant}`}
+                tabIndex={view === 'back' ? 0 : -1}
+                onClick={() => handleViewChange('back')}
+                className={cn(
+                  'h-full min-w-[44px] px-3 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533]',
+                  view === 'back'
+                    ? 'glass-primary-cta rounded-full border-transparent'
+                    : 'bg-transparent text-white/85 hover:text-white'
+                )}
+              >
+                Back
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Slide carousel with Front & Back interactive anatomical SVG & image */}
+        {/* 2D anatomical placeholder + full fallback when 3D disabled/unavailable/failed */}
         <div
+          aria-hidden={showing3D}
           style={{
             transform: `translate3d(calc(${baseTranslatePercent} + ${dragOffsetPx}px), 0, 0)`,
           }}
           className={cn(
-            'absolute top-0 left-0 flex w-[200%] h-full will-change-transform',
+            'absolute top-0 left-0 flex w-[200%] h-full will-change-transform transition-opacity duration-300',
+            showing3D ? 'opacity-0 pointer-events-none' : 'opacity-100',
             isDragging || prefersReducedMotion
-              ? 'transition-none'
-              : 'transition-transform duration-300 ease-out'
+              ? ''
+              : 'transition-[transform,opacity] duration-300 ease-out'
           )}
         >
           {renderSlide('front')}
           {renderSlide('back')}
         </div>
 
-        {/* 5. Muscle status legend: clean 3+2 grid on mobile, auto-width wrapping pills on sm+, 12px above TODAY bar */}
-        <div className="pointer-events-none absolute inset-x-3 sm:inset-x-4 bottom-[80px] sm:bottom-[84px] z-20 select-none">
+        {/* Lazy-loaded 3D muscular écorché viewer (Home + Body only, mounted on near-viewport) */}
+        {shouldLoad3D && (
+          <div
+            className={cn(
+              'absolute inset-0 z-[12] bg-[radial-gradient(68%_56%_at_22%_18%,rgba(232,150,79,0.12)_0%,transparent_66%),radial-gradient(64%_54%_at_80%_24%,rgba(139,92,246,0.09)_0%,transparent_66%)]',
+              !is3DReady && 'pointer-events-none bg-transparent'
+            )}
+          >
+            <Suspense fallback={null}>
+              <LazyEcorche3DViewer
+                view={view}
+                statuses={statuses}
+                selectedSubMuscleId={selectedSubMuscleId}
+                onSelectSubMuscle={onSelectSubMuscle}
+                onViewChangeFromDrag={setView}
+                onReady={() => setIs3DReady(true)}
+                onFallbackRequired={(reason) => setFallbackReason(reason)}
+                isExpanded={expanded}
+                variant={variant}
+                resetSignal={resetSignal}
+              />
+            </Suspense>
+          </div>
+        )}
+
+        {/* 5. Muscle status legend */}
+        <div
+          className={cn(
+            'pointer-events-none absolute inset-x-3 sm:inset-x-4 z-20 select-none',
+            hasBottomBar ? 'bottom-[80px] sm:bottom-[84px]' : 'bottom-3 sm:bottom-4'
+          )}
+        >
           <div
             aria-label="Muscle status legend"
             className="grid grid-cols-3 sm:flex sm:flex-wrap sm:justify-center gap-1.5"
@@ -1170,8 +1315,8 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
           </div>
         </div>
 
-        {/* 4. Bottom overlay INSIDE the figure: glass bar */}
-        {(todayWorkoutName || onStartToday) && (
+        {/* 4. Bottom overlay INSIDE the figure: glass bar (Home only) */}
+        {hasBottomBar && (
           <div
             className="absolute bottom-3 sm:bottom-4 inset-x-3 sm:inset-x-4 z-30 h-[56px] px-3.5 sm:px-4 rounded-[14px] glass flex items-center justify-between gap-2.5 pointer-events-auto select-none"
           >

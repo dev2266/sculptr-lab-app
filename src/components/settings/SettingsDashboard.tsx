@@ -133,7 +133,7 @@ const SettingsRow: React.FC<SettingsRowProps> = ({
 );
 
 interface SettingsDashboardProps {
-  onNavigate: (view: 'profile' | 'privacy' | 'notifications' | 'vault' | 'privacy-policy' | 'terms') => void;
+  onNavigate: (view: 'profile' | 'privacy' | 'notifications' | 'vault' | 'privacy-policy' | 'terms' | 'about') => void;
   onReplaySetup?: () => void;
   onLocalDataCleared?: () => void;
 }
@@ -564,19 +564,16 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
               setShowHelpSheet(true);
             }}
           />
-          <div className="w-full flex items-center px-4 py-2 min-h-[56px]">
-            <div className="w-9 h-9 rounded-[12px] mr-3 flex items-center justify-center bg-white/[0.06] border border-white/[0.14] text-[#E8964F] shrink-0">
-              <Info size={20} />
-            </div>
-            <div className="flex-1 min-w-0 pr-2">
-              <div className="text-[0.9375rem] font-medium text-[#F2F2F0] leading-tight truncate">
-                App version
-              </div>
-            </div>
-            <span className="text-[0.8125rem] font-semibold text-[#AEB4BD] tabular-nums shrink-0">
-              {APP_VERSION}
-            </span>
-          </div>
+          <SettingsRow
+            icon={Info}
+            title="About"
+            description="3D anatomy model credits &amp; version"
+            value={APP_VERSION}
+            onClick={() => {
+              haptics.light();
+              onNavigate('about');
+            }}
+          />
         </div>
       </Reveal>
       </div>

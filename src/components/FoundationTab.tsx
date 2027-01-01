@@ -1,13 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Activity, Moon, Beef, Weight, Camera, Cloud, Shield, FileText, ChevronRight, Trash2, X, Upload, Info } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { dbService } from '../lib/db';
-import { WorkoutLog } from '../types';
+import { Exercise, WorkoutLog } from '../types';
 import { Reorder } from 'motion/react';
 import { jsPDF } from 'jspdf';
 import { PumpMode } from './PumpMode';
 import { haptics } from '../lib/haptics';
-import { resolveExerciseName } from '../lib/customExercises';
+import { getAllExercises, resolveExerciseName } from '../lib/customExercises';
 import { Share } from '@capacitor/share';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { useToast } from '../contexts/ToastContext';
@@ -19,6 +19,10 @@ import { useSettings } from '../contexts/SettingsContext';
 import { computeBodyRecoveryScore } from '../lib/calculations';
 import { MetricSourceData, buildRecoveryScoreSource } from '../lib/metricSources';
 import { MetricSourceSheet } from './MetricSourceSheet';
+import { BodyMuscleMap } from './BodyMuscleMap';
+import { MuscleDetailSheet } from './MuscleDetailSheet';
+import { UnifiedExerciseDetailModal } from './ExerciseDetailView';
+import { deriveSubMuscleStatuses, SubMuscleId } from '../lib/subMuscles';
 import {
   FirstSaveExportReminder,
   LastExportedBadge,
@@ -56,11 +60,16 @@ export const FoundationTab: React.FC = () => {
   const [showPumpMode, setShowPumpMode] = useState(false);
   const [recoveryScore, setRecoveryScore] = useState<number | null>(null);
   const [latestWorkout, setLatestWorkout] = useState<WorkoutLog | null>(null);
+  const [workouts, setWorkouts] = useState<WorkoutLog[]>([]);
+  const [allExercises, setAllExercises] = useState<Exercise[]>(() => getAllExercises());
+  const [customAssets, setCustomAssets] = useState<Record<string, { customAnatomyImage?: string }>>({});
+  const [selectedSubMuscleId, setSelectedSubMuscleId] = useState<SubMuscleId | null>(null);
+  const [selectedDetailExercise, setSelectedDetailExercise] = useState<Exercise | null>(null);
   const [hoursSinceLastWorkout, setHoursSinceLastWorkout] = useState<number | null>(null);
   const [activeSource, setActiveSource] = useState<MetricSourceData | null>(null);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const { user, isGuest } = useAuth();
-  const { stopTimer, stopWorkoutTimer } = useTimer();
+  const { stopTimer, stopWorkoutTimer, startTimer } = useTimer();
   const { refreshSettings, resetSettingsLocal } = useSettings();
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [pendingImport, setPendingImport] = useState<{
@@ -130,14 +139,21 @@ export const FoundationTab: React.FC = () => {
       date: data?.date || today,
     });
 
-    const workouts = await dbService.getWorkouts();
-    const sortedWorkouts = [...workouts].sort(
+    const [allWorkouts, customList, assets] = await Promise.all([
+      dbService.getWorkouts(),
+      dbService.getCustomExercises(),
+      dbService.getAllCustomAssets(),
+    ]);
+    const sortedWorkouts = [...allWorkouts].sort(
       (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
     );
     const hoursSince =
       sortedWorkouts.length > 0
         ? Math.max(0, (Date.now() - new Date(sortedWorkouts[0].date).getTime()) / (1000 * 60 * 60))
         : null;
+    setWorkouts(sortedWorkouts);
+    setAllExercises(getAllExercises(customList));
+    setCustomAssets(assets);
     setLatestWorkout(sortedWorkouts[0] || null);
     setHoursSinceLastWorkout(hoursSince);
 
@@ -155,6 +171,15 @@ export const FoundationTab: React.FC = () => {
     );
     setIsLoading(false);
   };
+
+  const subMuscleStatuses = useMemo(
+    () => deriveSubMuscleStatuses(workouts, allExercises),
+    [workouts, allExercises]
+  );
+
+  const selectedSubMuscleStatus = selectedSubMuscleId
+    ? subMuscleStatuses[selectedSubMuscleId]
+    : null;
 
   useEffect(() => {
     loadData();
@@ -466,8 +491,20 @@ export const FoundationTab: React.FC = () => {
         actionLabel="Backup & export"
       />
 
-      <div className="w-full space-y-4 lg:grid lg:grid-cols-2 lg:gap-5 lg:items-stretch lg:space-y-0">
-        <div className="flex flex-col gap-4 h-full">
+      <div className="w-full space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:items-start lg:space-y-0">
+        <div className="lg:col-span-5 lg:sticky lg:top-4">
+          <BodyMuscleMap
+            variant="body"
+            statuses={subMuscleStatuses}
+            selectedSubMuscleId={selectedSubMuscleId}
+            onSelectSubMuscle={(subId) => {
+              haptics.light();
+              setSelectedSubMuscleId(subId);
+            }}
+          />
+        </div>
+
+        <div className="lg:col-span-7 flex flex-col gap-4">
           <Reveal as="section" delay={0} className="w-full rounded-[20px] glass-card overflow-hidden">
             {isLoading ? (
               <div className="p-4 lg:p-5 flex flex-col gap-2" aria-busy="true" aria-label="Loading recovery score">
@@ -645,9 +682,6 @@ export const FoundationTab: React.FC = () => {
               </span>
             </button>
           </Reveal>
-        </div>
-
-        <div className="h-full flex flex-col">
           <BodyMeasurementsSection />
         </div>
       </div>
@@ -855,6 +889,41 @@ export const FoundationTab: React.FC = () => {
 
       {showPumpMode && <PumpMode onClose={() => setShowPumpMode(false)} />}
       <MetricSourceSheet source={activeSource} onClose={() => setActiveSource(null)} />
+      {selectedSubMuscleStatus && (
+        <MuscleDetailSheet
+          subMuscleStatus={selectedSubMuscleStatus}
+          allExercises={allExercises}
+          customAssets={customAssets}
+          disableEscapeClose={Boolean(selectedDetailExercise)}
+          onClose={() => {
+            haptics.light();
+            setSelectedSubMuscleId(null);
+          }}
+          onSelectExercise={(exercise) => {
+            haptics.medium();
+            setSelectedDetailExercise(exercise);
+          }}
+        />
+      )}
+      {selectedDetailExercise && (
+        <UnifiedExerciseDetailModal
+          exercise={selectedDetailExercise}
+          customMuscleImage={
+            selectedDetailExercise.id !== 'lateral-raise'
+              ? customAssets[selectedDetailExercise.id]?.customAnatomyImage ||
+                selectedDetailExercise.customAnatomyImage
+              : undefined
+          }
+          onClose={() => {
+            haptics.light();
+            setSelectedDetailExercise(null);
+          }}
+          onStartRest={(sec) => {
+            haptics.medium();
+            startTimer(sec, selectedDetailExercise.name);
+          }}
+        />
+      )}
     </div>
   );
 };
