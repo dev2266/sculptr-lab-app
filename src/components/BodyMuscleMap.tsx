@@ -176,8 +176,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
   const [view, setView] = useState<MapView>('front');
   const [isNearViewport, setIsNearViewport] = useState(false);
   const [is3DReady, setIs3DReady] = useState(false);
-  const [placeholderMounted, setPlaceholderMounted] = useState(true);
-  const [loadProgress, setLoadProgress] = useState(0);
+  const [overlayMounted, setOverlayMounted] = useState(true);
   const [fallbackReason, setFallbackReason] = useState<string | null>(null);
   const [retryKey, setRetryKey] = useState(0);
   const [resetSignal, setResetSignal] = useState(0);
@@ -218,21 +217,23 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
     return () => observer.disconnect();
   }, [isUnavailable]);
 
-  // Keep placeholder mounted during the 260ms canvas cross-fade, then unmount it completely.
+  // Keep the static figure overlay mounted during the 300ms opacity crossfade, then unmount it.
   useEffect(() => {
     if (showing3D) {
-      const delay = prefersReducedMotion ? 0 : 280;
-      const timer = window.setTimeout(() => setPlaceholderMounted(false), delay);
+      if (prefersReducedMotion) {
+        setOverlayMounted(false);
+        return;
+      }
+      const timer = window.setTimeout(() => setOverlayMounted(false), 320);
       return () => window.clearTimeout(timer);
     }
-    setPlaceholderMounted(true);
+    setOverlayMounted(true);
   }, [showing3D, prefersReducedMotion]);
 
   const handleRetry3D = () => {
     setFallbackReason(null);
     setIs3DReady(false);
-    setPlaceholderMounted(true);
-    setLoadProgress(0);
+    setOverlayMounted(true);
     setIsNearViewport(true);
     setRetryKey((k) => k + 1);
   };
@@ -253,6 +254,13 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
 
   const hasBottomBar = Boolean(todayWorkoutName || onStartToday);
   const canRetry = fallbackReason !== null && hasWebGL && !isDataSaver;
+  const overlaySrc = heroReveal
+    ? view === 'back'
+      ? '/assets/ecorche-home-back.webp'
+      : '/assets/ecorche-home-front.webp'
+    : view === 'back'
+      ? '/assets/ecorche-body-back.webp'
+      : '/assets/ecorche-body-front.webp';
 
   return (
     <section
@@ -408,76 +416,52 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
           </div>
         </div>
 
-        {/* Exact-sized glass skeleton placeholder shown from first paint until 3D renders (never any 2D image) */}
-        {placeholderMounted && !(prefersReducedMotion && showing3D) && (
+        {/* Subtle top-area loading icon ONLY (no text, clear of the figure) */}
+        {!showing3D && (
           <div
-            data-ecorche-placeholder="true"
-            aria-busy={!isUnavailable}
-            aria-live="polite"
-            className={cn(
-              'absolute inset-0 z-[8] flex items-center justify-center px-6',
-              hasBottomBar && !heroReveal ? 'pt-14 pb-36' : 'pt-14 pb-24'
-            )}
+            role="status"
+            aria-label={
+              isUnavailable
+                ? !hasWebGL
+                  ? '3D preview unavailable on this device'
+                  : isDataSaver
+                    ? '3D preview paused in data saver mode'
+                    : '3D figure failed to load'
+                : 'Loading 3D figure'
+            }
+            data-ecorche-loading-icon="true"
+            className="pointer-events-auto absolute top-[max(env(safe-area-inset-top),14px)] left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 select-none"
           >
-            <div className="relative w-full max-w-[230px] h-full max-h-[340px] rounded-[20px] border border-white/[0.12] bg-white/[0.04] backdrop-blur-[12px] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] flex flex-col items-center justify-center gap-3 overflow-hidden">
-              {!isUnavailable && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_42%,rgba(232,150,79,0.08)_0%,rgba(139,92,246,0.05)_48%,transparent_80%)] animate-pulse"
-                />
-              )}
-
-              {!isUnavailable ? (
-                <div className="relative z-10 flex flex-col items-center gap-2.5 text-center px-4">
-                  <Loader2
-                    className="w-5 h-5 text-[#E8964F] animate-spin"
-                    strokeWidth={2}
-                    aria-hidden="true"
-                  />
-                  <span className="text-[13px] font-medium text-[#C9CED6] leading-snug tabular-nums">
-                    {loadProgress > 0 && loadProgress < 100
-                      ? `Loading 3D ${loadProgress}%`
-                      : 'Loading 3D…'}
-                  </span>
-                </div>
-              ) : (
-                <div className="relative z-10 flex flex-col items-center gap-3 text-center px-4">
-                  <span className="text-[13px] font-medium text-[#C9CED6] leading-snug">
-                    {!hasWebGL
-                      ? '3D preview unavailable on this device'
-                      : isDataSaver
-                        ? '3D preview paused in data saver mode'
-                        : 'Couldn’t load 3D figure'}
-                  </span>
-                  {canRetry && (
-                    <button
-                      type="button"
-                      onClick={handleRetry3D}
-                      className="h-[36px] px-4 rounded-full glass-lite glass-press text-[13px] font-medium text-[#F2F2F0] cursor-pointer"
-                    >
-                      Retry 3D
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
+            {!isUnavailable ? (
+              <Loader2
+                className="w-4 h-4 text-[#E8964F]/90 animate-spin pointer-events-none"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+            ) : canRetry ? (
+              <button
+                type="button"
+                onClick={handleRetry3D}
+                aria-label="Retry loading 3D figure"
+                title="Retry 3D"
+                className="w-8 h-8 rounded-full glass glass-press flex items-center justify-center text-[#E8964F] hover:text-white cursor-pointer"
+              >
+                <RotateCcw size={14} />
+              </button>
+            ) : null}
           </div>
         )}
 
-        {/* Outer layer receives direct 1:1 scroll translate3d (NO CSS transition, NO scale change) */}
-        {shouldLoad3D && (
-          <div
-            ref={modelLayerRef}
-            data-ecorche-model-layer="true"
-            className={cn('absolute inset-0 z-[12]', !prefersReducedMotion && 'will-change-transform')}
-          >
-            <div
-              className={cn(
-                'w-full h-full',
-                !prefersReducedMotion && 'transition-opacity duration-[260ms] ease-out',
-                is3DReady ? 'opacity-100' : 'opacity-0 pointer-events-none'
-              )}
-            >
+        {/* Shared model layer receives direct 1:1 scroll translate3d (NO CSS transition, NO scale change).
+            Exact Front/Back static figure overlay shares this exact inset-0 box (0px bbox diff vs canvas),
+            sits above canvas while crossfading out, and remains below all controls & glass overlays. */}
+        <div
+          ref={modelLayerRef}
+          data-ecorche-model-layer="true"
+          className={cn('absolute inset-0 z-[12]', !prefersReducedMotion && 'will-change-transform')}
+        >
+          {shouldLoad3D && (
+            <div className="w-full h-full">
               <Suspense fallback={null}>
                 <LazyEcorche3DViewer
                   key={retryKey}
@@ -488,7 +472,6 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                   onClearSelection={onClearSelection}
                   onViewChangeFromDrag={setView}
                   onReady={() => setIs3DReady(true)}
-                  onLoadProgress={setLoadProgress}
                   onFallbackRequired={(reason) => setFallbackReason(reason)}
                   isExpanded={false}
                   variant={variant}
@@ -499,8 +482,30 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                 />
               </Suspense>
             </div>
-          </div>
-        )}
+          )}
+
+          {overlayMounted && !(prefersReducedMotion && showing3D) && (
+            <div
+              data-ecorche-loading-overlay="true"
+              aria-hidden="true"
+              className={cn(
+                'pointer-events-none select-none absolute inset-0 w-full h-full z-[14]',
+                !prefersReducedMotion && 'transition-opacity duration-[300ms] ease-out',
+                showing3D ? 'opacity-0' : 'opacity-100'
+              )}
+            >
+              <img
+                src={overlaySrc}
+                alt=""
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
+                draggable={false}
+                className="block w-full h-full object-cover object-center pointer-events-none select-none"
+              />
+            </div>
+          )}
+        </div>
 
         {/* Desktop Home frosted glass overlay covering knees & below at scroll 0, translating down on scroll */}
         {heroReveal && hasBottomBar && !prefersReducedMotion && (

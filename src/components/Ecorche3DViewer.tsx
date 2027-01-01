@@ -45,7 +45,10 @@ const LOAD_TIMEOUT_MS = 25_000;
 const MIDLINE_X_EPS = 0.000015;
 const SEL_FADE_IN_DURATION_S = 0.22;
 const SEL_FADE_OUT_DURATION_S = 0.24;
-const HOV_FADE_DURATION_S = 0.16;
+const HOV_FADE_DURATION_S = 0.17;
+const HOV_SWITCH_DEBOUNCE_MS = 45;
+const HOV_CLEAR_DEBOUNCE_MS = 70;
+const HOV_JITTER_PX = 1.5;
 
 function easeOutCubic(t: number): number {
   const c = Math.max(0, Math.min(1, t));
@@ -323,10 +326,14 @@ function attachMuscleRegionShader(
   selCurrAlphaUniform: { value: number },
   selPrevGroupUniform: { value: number },
   selPrevAlphaUniform: { value: number },
-  hoveredGroupUniform: { value: number },
-  hoveredAlphaUniform: { value: number }
+  hovCurrIdxUniform: { value: number },
+  hovCurrSideUniform: { value: number },
+  hovCurrAlphaUniform: { value: number },
+  hovPrevIdxUniform: { value: number },
+  hovPrevSideUniform: { value: number },
+  hovPrevAlphaUniform: { value: number }
 ): void {
-  mat.customProgramCacheKey = () => 'ecorche-muscle-shader-v3';
+  mat.customProgramCacheKey = () => 'ecorche-muscle-shader-v4';
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uRegCenter = { value: regCenterUniform };
     shader.uniforms.uRegRadii = { value: regRadiiUniform };
@@ -337,8 +344,12 @@ function attachMuscleRegionShader(
     shader.uniforms.uSelCurrAlpha = selCurrAlphaUniform;
     shader.uniforms.uSelPrevGroup = selPrevGroupUniform;
     shader.uniforms.uSelPrevAlpha = selPrevAlphaUniform;
-    shader.uniforms.uHoveredGroup = hoveredGroupUniform;
-    shader.uniforms.uHoveredAlpha = hoveredAlphaUniform;
+    shader.uniforms.uHovCurrIdx = hovCurrIdxUniform;
+    shader.uniforms.uHovCurrSide = hovCurrSideUniform;
+    shader.uniforms.uHovCurrAlpha = hovCurrAlphaUniform;
+    shader.uniforms.uHovPrevIdx = hovPrevIdxUniform;
+    shader.uniforms.uHovPrevSide = hovPrevSideUniform;
+    shader.uniforms.uHovPrevAlpha = hovPrevAlphaUniform;
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -370,8 +381,12 @@ uniform float uSelCurrGroup;
 uniform float uSelCurrAlpha;
 uniform float uSelPrevGroup;
 uniform float uSelPrevAlpha;
-uniform float uHoveredGroup;
-uniform float uHoveredAlpha;`
+uniform float uHovCurrIdx;
+uniform float uHovCurrSide;
+uniform float uHovCurrAlpha;
+uniform float uHovPrevIdx;
+uniform float uHovPrevSide;
+uniform float uHovPrevAlpha;`
       )
       .replace(
         '#include <color_fragment>',
@@ -385,12 +400,15 @@ float ecoSelCurrSelf = 1e5;
 float ecoSelCurrOther = 1e5;
 float ecoSelPrevSelf = 1e5;
 float ecoSelPrevOther = 1e5;
-float ecoHovSelf = 1e5;
-float ecoHovOther = 1e5;
+float ecoHovCurrSelf = 1e5;
+float ecoHovCurrOther = 1e5;
+float ecoHovPrevSelf = 1e5;
+float ecoHovPrevOther = 1e5;
 
-bool ecoTrackCurr = (uSelCurrGroup >= -0.5 && uSelCurrAlpha > 0.003);
-bool ecoTrackPrev = (uSelPrevGroup >= -0.5 && uSelPrevAlpha > 0.003);
-bool ecoTrackHov  = (uHoveredGroup >= -0.5 && uHoveredAlpha > 0.003);
+bool ecoTrackCurr    = (uSelCurrGroup >= -0.5 && uSelCurrAlpha > 0.003);
+bool ecoTrackPrev    = (uSelPrevGroup >= -0.5 && uSelPrevAlpha > 0.003);
+bool ecoTrackHovCurr = (uHovCurrIdx >= -0.5 && uHovCurrAlpha > 0.003);
+bool ecoTrackHovPrev = (uHovPrevIdx >= -0.5 && uHovPrevAlpha > 0.003);
 
 vec3 ecoP = vec3(abs(vEcorchePos.x), vEcorchePos.y, vEcorchePos.z);
 vec3 ecoN = normalize(vEcorcheNorm);
@@ -440,12 +458,16 @@ for (int i = 0; i < ECO_COUNT; i++) {
     if (abs(fg - uSelPrevGroup) < 0.25) ecoSelPrevSelf = min(ecoSelPrevSelf, d);
     else ecoSelPrevOther = min(ecoSelPrevOther, d);
   }
-  if (ecoTrackHov) {
-    if (abs(fg - uHoveredGroup) < 0.25) ecoHovSelf = min(ecoHovSelf, d);
-    else ecoHovOther = min(ecoHovOther, d);
+  float fi = float(i);
+  if (ecoTrackHovCurr) {
+    if (abs(fi - uHovCurrIdx) < 0.25) ecoHovCurrSelf = min(ecoHovCurrSelf, d);
+    else ecoHovCurrOther = min(ecoHovCurrOther, d);
+  }
+  if (ecoTrackHovPrev) {
+    if (abs(fi - uHovPrevIdx) < 0.25) ecoHovPrevSelf = min(ecoHovPrevSelf, d);
+    else ecoHovPrevOther = min(ecoHovPrevOther, d);
   }
 
-  float fi = float(i);
   if (d < ecoD1) {
     ecoD2 = ecoD1;
     ecoD1 = d;
@@ -475,8 +497,10 @@ float ecoD1Clamped = clamp(ecoD1, -0.25, 0.25);
 float ecoSeamDGlobal = 0.5 * clamp(ecoD2 - ecoD1, 0.0, 0.25);
 float ecoFwOuter = clamp(fwidth(ecoD1Clamped), 0.00016, 0.005);
 float ecoFwSeam  = clamp(fwidth(ecoSeamDGlobal), 0.00016, 0.005);
-float ecoHovDGlobal  = clamp(max(ecoHovSelf - 0.002, 0.5 * (ecoHovSelf - ecoHovOther)), -0.25, 0.25);
-float ecoFwH = clamp(fwidth(ecoHovDGlobal), 0.00018, 0.005);
+float ecoHovCurrDGlobal = clamp(max(ecoHovCurrSelf - 0.002, 0.5 * (ecoHovCurrSelf - ecoHovCurrOther)), -0.25, 0.25);
+float ecoFwHC = clamp(fwidth(ecoHovCurrDGlobal), 0.00018, 0.005);
+float ecoHovPrevDGlobal = clamp(max(ecoHovPrevSelf - 0.002, 0.5 * (ecoHovPrevSelf - ecoHovPrevOther)), -0.25, 0.25);
+float ecoFwHP = clamp(fwidth(ecoHovPrevDGlobal), 0.00018, 0.005);
 float ecoPrevDGlobal = clamp(max(ecoSelPrevSelf - 0.002, 0.5 * (ecoSelPrevSelf - ecoSelPrevOther)), -0.25, 0.25);
 float ecoFwP = clamp(fwidth(ecoPrevDGlobal), 0.00018, 0.005);
 float ecoCurrDGlobal = clamp(max(ecoSelCurrSelf - 0.002, 0.5 * (ecoSelCurrSelf - ecoSelCurrOther)), -0.25, 0.25);
@@ -495,15 +519,23 @@ if (ecoBestIdx >= -0.5 && ecoD1 < 0.003) {
   gl_FragColor.rgb = mix(gl_FragColor.rgb, hairColor, hairMask * 0.22);
 }
 
-// 2) Hover: subtle luminous cyan sheen + crisp rim
-if (ecoTrackHov && ecoHovSelf < 0.045) {
-  float hD = ecoHovDGlobal;
-  float hGrazing = smoothstep(0.02, 0.16, abs(vNormal.z));
-  float hInside = (1.0 - smoothstep(-ecoFwH, ecoFwH, hD)) * hGrazing;
-  float hRim = (1.0 - smoothstep(0.0, 1.3 * ecoFwH, abs(hD))) * hGrazing;
-  float hWeight = uHoveredAlpha;
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.24, 0.83, 1.00), hInside * 0.16 * hWeight);
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.68, 0.96, 1.00), hRim * 0.48 * hWeight);
+// 2) Desktop Hover: exact sub-muscle & hovered side ONLY (no group, no siblings, no mirror)
+float ecoHovGrazing = smoothstep(0.02, 0.16, abs(vNormal.z));
+if (ecoTrackHovPrev && ecoHovPrevSelf < 0.045) {
+  float hpSide = smoothstep(-0.004, 0.004, vEcorchePos.x * uHovPrevSide);
+  float hpInside = (1.0 - smoothstep(-ecoFwHP, ecoFwHP, ecoHovPrevDGlobal)) * ecoHovGrazing * hpSide;
+  float hpRim = (1.0 - smoothstep(0.0, 1.35 * ecoFwHP, abs(ecoHovPrevDGlobal))) * ecoHovGrazing * hpSide;
+  float hpWeight = uHovPrevAlpha;
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.24, 0.83, 1.00), hpInside * 0.24 * hpWeight);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.72, 0.97, 1.00), hpRim * 0.62 * hpWeight);
+}
+if (ecoTrackHovCurr && ecoHovCurrSelf < 0.045) {
+  float hcSide = smoothstep(-0.004, 0.004, vEcorchePos.x * uHovCurrSide);
+  float hcInside = (1.0 - smoothstep(-ecoFwHC, ecoFwHC, ecoHovCurrDGlobal)) * ecoHovGrazing * hcSide;
+  float hcRim = (1.0 - smoothstep(0.0, 1.35 * ecoFwHC, abs(ecoHovCurrDGlobal))) * ecoHovGrazing * hcSide;
+  float hcWeight = uHovCurrAlpha;
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.24, 0.83, 1.00), hcInside * 0.24 * hcWeight);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.72, 0.97, 1.00), hcRim * 0.62 * hcWeight);
 }
 
 // 3) Selection neon glow: exact Voronoi-clipped group-union bilateral light-blue neon
@@ -605,8 +637,12 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
     selCurrAlpha: { value: number };
     selPrevGroup: { value: number };
     selPrevAlpha: { value: number };
-    hoveredGroup: { value: number };
-    hoveredAlpha: { value: number };
+    hovCurrIdx: { value: number };
+    hovCurrSide: { value: number };
+    hovCurrAlpha: { value: number };
+    hovPrevIdx: { value: number };
+    hovPrevSide: { value: number };
+    hovPrevAlpha: { value: number };
   } | null>(null);
 
   // Linear animation progress state [0..1] for smooth eased fade-in / cross-fade / fade-out
@@ -616,9 +652,12 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
     currRaw: 0,
     prevGroup: -1,
     prevRaw: 0,
-    hovGroup: -1,
-    hovRaw: 0,
-    hovTarget: 0,
+    hovCurrIdx: -1,
+    hovCurrSide: 0,
+    hovCurrRaw: 0,
+    hovPrevIdx: -1,
+    hovPrevSide: 0,
+    hovPrevRaw: 0,
   });
 
   if (!shaderUniformsRef.current) {
@@ -634,8 +673,12 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       selCurrAlpha: { value: 0 },
       selPrevGroup: { value: -1 },
       selPrevAlpha: { value: 0 },
-      hoveredGroup: { value: -1 },
-      hoveredAlpha: { value: 0 },
+      hovCurrIdx: { value: -1 },
+      hovCurrSide: { value: 0 },
+      hovCurrAlpha: { value: 0 },
+      hovPrevIdx: { value: -1 },
+      hovPrevSide: { value: 0 },
+      hovPrevAlpha: { value: 0 },
     };
   }
 
@@ -786,7 +829,23 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
     let readyNotified = false;
     let lastTelemetryAz = NaN;
     let lastTelemetryDist = NaN;
+    let lastHoverKey: string | null = null;
     let lastHoverSubId: SubMuscleId | null = null;
+    let readyRaf1 = 0;
+    let readyRaf2 = 0;
+    let hoverRaf = 0;
+    let hoverDebounceTimer = 0;
+    const pendingHoverPtr = { x: -9999, y: -9999 };
+    const lastHoverPtr = { x: -9999, y: -9999 };
+    let pendingHoverKey: string | null = null;
+
+    const getReducedMotion = () =>
+      typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+
+    const isHoverCapable = () =>
+      typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches);
 
     const meshesForRaycast: THREE.Mesh[] = [];
     const scene = new THREE.Scene();
@@ -1008,8 +1067,10 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       const f = fadeStateRef.current;
       let active = false;
 
+      const rm = getReducedMotion();
+
       if (f.currGroup >= 0 && f.currRaw < 1) {
-        f.currRaw = isReducedMotion ? 1 : Math.min(1, f.currRaw + dt / SEL_FADE_IN_DURATION_S);
+        f.currRaw = rm ? 1 : Math.min(1, f.currRaw + dt / SEL_FADE_IN_DURATION_S);
         u.selCurrAlpha.value = easeOutCubic(f.currRaw);
         if (f.currRaw < 1) active = true;
       } else if (f.currGroup < 0 && f.currRaw !== 0) {
@@ -1018,7 +1079,7 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       }
 
       if (f.prevGroup >= 0 && f.prevRaw > 0) {
-        f.prevRaw = isReducedMotion ? 0 : Math.max(0, f.prevRaw - dt / SEL_FADE_OUT_DURATION_S);
+        f.prevRaw = rm ? 0 : Math.max(0, f.prevRaw - dt / SEL_FADE_OUT_DURATION_S);
         u.selPrevAlpha.value = easeOutCubic(f.prevRaw);
         if (f.prevRaw <= 0.001) {
           f.prevGroup = -1;
@@ -1030,15 +1091,27 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
         }
       }
 
-      if (Math.abs(f.hovRaw - f.hovTarget) > 0.005) {
-        const dir = f.hovTarget > f.hovRaw ? 1 : -1;
-        f.hovRaw = isReducedMotion
-          ? f.hovTarget
-          : Math.max(0, Math.min(1, f.hovRaw + (dir * dt) / HOV_FADE_DURATION_S));
-        u.hoveredAlpha.value = easeOutCubic(f.hovRaw);
-        if (f.hovRaw === 0 && f.hovTarget === 0) {
-          f.hovGroup = -1;
-          u.hoveredGroup.value = -1;
+      // Hover current sub-muscle fade in
+      if (f.hovCurrIdx >= 0 && f.hovCurrRaw < 1) {
+        f.hovCurrRaw = rm ? 1 : Math.min(1, f.hovCurrRaw + dt / HOV_FADE_DURATION_S);
+        u.hovCurrAlpha.value = easeOutCubic(f.hovCurrRaw);
+        if (f.hovCurrRaw < 1) active = true;
+      } else if (f.hovCurrIdx < 0 && f.hovCurrRaw !== 0) {
+        f.hovCurrRaw = 0;
+        u.hovCurrAlpha.value = 0;
+      }
+
+      // Hover previous sub-muscle fade out (smooth boundary crossfade)
+      if (f.hovPrevIdx >= 0 && f.hovPrevRaw > 0) {
+        f.hovPrevRaw = rm ? 0 : Math.max(0, f.hovPrevRaw - dt / HOV_FADE_DURATION_S);
+        u.hovPrevAlpha.value = easeOutCubic(f.hovPrevRaw);
+        if (f.hovPrevRaw <= 0.001) {
+          f.hovPrevIdx = -1;
+          f.hovPrevSide = 0;
+          f.hovPrevRaw = 0;
+          u.hovPrevIdx.value = -1;
+          u.hovPrevSide.value = 0;
+          u.hovPrevAlpha.value = 0;
         } else {
           active = true;
         }
@@ -1049,6 +1122,8 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       canvas.dataset.selGroupId = f.currGroup >= 0 ? String(f.currGroup) : '';
       canvas.dataset.selCurrAlpha = u.selCurrAlpha.value.toFixed(2);
       canvas.dataset.selPrevAlpha = u.selPrevAlpha.value.toFixed(2);
+      canvas.dataset.hovCurrAlpha = u.hovCurrAlpha.value.toFixed(2);
+      canvas.dataset.hovPrevAlpha = u.hovPrevAlpha.value.toFixed(2);
 
       return active;
     };
@@ -1093,16 +1168,26 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
 
       renderer.render(scene, camera);
 
-      if (!readyNotified) {
+      const triggerReadyCheck = !readyNotified;
+      if (triggerReadyCheck) {
         readyNotified = true;
-        setIsModelReady(true);
-        onReadyRef.current?.();
       }
 
       afterDraw(() => {
         isDrawing = false;
         lastDrawDone = performance.now();
         if (disposed) return;
+        if (triggerReadyCheck) {
+          // Wait double rAF after first presented WebGL frame so the crossfade reveals real pixels
+          readyRaf1 = requestAnimationFrame(() => {
+            if (disposed) return;
+            readyRaf2 = requestAnimationFrame(() => {
+              if (disposed) return;
+              setIsModelReady(true);
+              onReadyRef.current?.();
+            });
+          });
+        }
         if (snapActive || fadeActive || controlsMoved || needsRender) {
           requestRender();
         }
@@ -1201,8 +1286,12 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
                         u.selCurrAlpha,
                         u.selPrevGroup,
                         u.selPrevAlpha,
-                        u.hoveredGroup,
-                        u.hoveredAlpha
+                        u.hovCurrIdx,
+                        u.hovCurrSide,
+                        u.hovCurrAlpha,
+                        u.hovPrevIdx,
+                        u.hovPrevSide,
+                        u.hovPrevAlpha
                       );
                     }
                     mat.needsUpdate = true;
@@ -1268,8 +1357,9 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
             u.selPrevGroup.value = -1;
             u.selPrevAlpha.value = 0;
 
-            // Set initial azimuth cleanly to active view (`front` or `back`)
+            // Set initial azimuth cleanly to active view (`front` or `back`) without snap animation
             const startAz = viewRef.current === 'front' ? FRONT_AZIMUTH : BACK_AZIMUTH;
+            cameraSnapRef.current = { active: false, azimuth: startAz, distance: defaultDistance };
             _tmpSpherical.set(defaultDistance, DEFAULT_POLAR, startAz);
             _tmpOffset.setFromSpherical(_tmpSpherical);
             if (controls) {
@@ -1303,7 +1393,13 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
 
     // Direct mesh raycast classification (same region SDF as shader)
     const pointerRaycaster = new THREE.Raycaster();
-    const classifyPointerEvent = (clientX: number, clientY: number): SubMuscleId | null => {
+    interface PointerHitRegion {
+      subId: SubMuscleId;
+      idx: number;
+      side: -1 | 1;
+    }
+
+    const classifyPointerHit = (clientX: number, clientY: number): PointerHitRegion | null => {
       if (meshesForRaycast.length === 0 || !muscleBodyMesh) return null;
       const rect = canvas.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return null;
@@ -1340,34 +1436,101 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
         _tmpNorm.y,
         _tmpNorm.z
       );
-      return classified?.subId ?? null;
+      if (!classified) return null;
+
+      return {
+        subId: classified.subId,
+        idx: classified.index,
+        side: _tmpVecA.x >= 0 ? 1 : -1,
+      };
     };
 
     const pointerDownPos = { x: 0, y: 0, time: 0, active: false };
-    let lastHoverCheckTime = 0;
 
-    const updateHoverState = (nextSubId: SubMuscleId | null) => {
-      if (lastHoverSubId === nextSubId) return;
-      lastHoverSubId = nextSubId;
+    const commitHover = (hit: PointerHitRegion | null) => {
+      const nextKey = hit ? `${hit.subId}:${hit.side}` : null;
+      if (lastHoverKey === nextKey) return;
+
       const f = fadeStateRef.current;
-      const nextGroup =
-        nextSubId && nextSubId in REGION_GROUP_BY_SUB_ID
-          ? REGION_GROUP_BY_SUB_ID[nextSubId]
-          : -1;
-      if (nextGroup >= 0) {
-        f.hovGroup = nextGroup;
-        u.hoveredGroup.value = nextGroup;
-        f.hovTarget = 1;
+      const rm = getReducedMotion();
+
+      // Crossfade previous hovered sub-muscle out while fading the new sub-muscle in
+      if (f.hovCurrIdx >= 0 && f.hovCurrRaw > 0.01 && !rm) {
+        f.hovPrevIdx = f.hovCurrIdx;
+        f.hovPrevSide = f.hovCurrSide;
+        f.hovPrevRaw = f.hovCurrRaw;
+        u.hovPrevIdx.value = f.hovPrevIdx;
+        u.hovPrevSide.value = f.hovPrevSide;
+        u.hovPrevAlpha.value = easeOutCubic(f.hovPrevRaw);
       } else {
-        f.hovTarget = 0;
+        f.hovPrevIdx = -1;
+        f.hovPrevSide = 0;
+        f.hovPrevRaw = 0;
+        u.hovPrevIdx.value = -1;
+        u.hovPrevSide.value = 0;
+        u.hovPrevAlpha.value = 0;
       }
-      canvas.style.cursor = nextSubId ? 'pointer' : 'grab';
-      if (nextSubId) {
-        canvas.dataset.hoveredMuscle = nextSubId;
+
+      lastHoverKey = nextKey;
+      lastHoverSubId = hit?.subId ?? null;
+
+      if (hit) {
+        f.hovCurrIdx = hit.idx;
+        f.hovCurrSide = hit.side;
+        f.hovCurrRaw = rm ? 1 : 0;
+        u.hovCurrIdx.value = hit.idx;
+        u.hovCurrSide.value = hit.side;
+        u.hovCurrAlpha.value = rm ? 1 : 0;
+        canvas.style.cursor = 'pointer';
+        canvas.dataset.hoveredMuscle = hit.subId;
+        canvas.dataset.hoveredSide = hit.side > 0 ? 'right' : 'left';
+        canvas.dataset.hoveredIdx = String(hit.idx);
       } else {
+        f.hovCurrIdx = -1;
+        f.hovCurrSide = 0;
+        f.hovCurrRaw = 0;
+        u.hovCurrIdx.value = -1;
+        u.hovCurrSide.value = 0;
+        u.hovCurrAlpha.value = 0;
+        canvas.style.cursor = 'grab';
         delete canvas.dataset.hoveredMuscle;
+        delete canvas.dataset.hoveredSide;
+        delete canvas.dataset.hoveredIdx;
       }
+
       requestRender();
+    };
+
+    const scheduleHoverCandidate = (hit: PointerHitRegion | null, immediateClear = false) => {
+      const nextKey = hit ? `${hit.subId}:${hit.side}` : null;
+      if (nextKey === lastHoverKey) {
+        if (hoverDebounceTimer) {
+          window.clearTimeout(hoverDebounceTimer);
+          hoverDebounceTimer = 0;
+        }
+        pendingHoverKey = null;
+        return;
+      }
+
+      if (immediateClear || lastHoverKey === null) {
+        if (hoverDebounceTimer) {
+          window.clearTimeout(hoverDebounceTimer);
+          hoverDebounceTimer = 0;
+        }
+        pendingHoverKey = null;
+        commitHover(hit);
+        return;
+      }
+
+      if (pendingHoverKey === nextKey && hoverDebounceTimer) return;
+      if (hoverDebounceTimer) window.clearTimeout(hoverDebounceTimer);
+      pendingHoverKey = nextKey;
+      const delayMs = hit ? HOV_SWITCH_DEBOUNCE_MS : HOV_CLEAR_DEBOUNCE_MS;
+      hoverDebounceTimer = window.setTimeout(() => {
+        hoverDebounceTimer = 0;
+        pendingHoverKey = null;
+        if (!disposed) commitHover(hit);
+      }, delayMs);
     };
 
     const onPointerDownCanvas = (ev: PointerEvent) => {
@@ -1377,19 +1540,41 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       pointerDownPos.time = performance.now();
       pointerDownPos.active = true;
       canvas.style.cursor = 'grabbing';
+      if (ev.pointerType !== 'mouse' || !isHoverCapable()) {
+        if (hoverDebounceTimer) {
+          window.clearTimeout(hoverDebounceTimer);
+          hoverDebounceTimer = 0;
+        }
+        pendingHoverKey = null;
+      }
     };
 
     const onPointerMoveCanvas = (ev: PointerEvent) => {
-      if (pointerDownPos.active || ev.pointerType !== 'mouse') return;
-      const now = performance.now();
-      if (now - lastHoverCheckTime < 32) return;
-      lastHoverCheckTime = now;
-      updateHoverState(classifyPointerEvent(ev.clientX, ev.clientY));
+      if (pointerDownPos.active || ev.pointerType !== 'mouse' || !isHoverCapable()) return;
+      if (Math.hypot(ev.clientX - lastHoverPtr.x, ev.clientY - lastHoverPtr.y) < HOV_JITTER_PX) {
+        return;
+      }
+      pendingHoverPtr.x = ev.clientX;
+      pendingHoverPtr.y = ev.clientY;
+      if (hoverRaf) return;
+      hoverRaf = requestAnimationFrame(() => {
+        hoverRaf = 0;
+        if (disposed || pointerDownPos.active) return;
+        lastHoverPtr.x = pendingHoverPtr.x;
+        lastHoverPtr.y = pendingHoverPtr.y;
+        scheduleHoverCandidate(classifyPointerHit(pendingHoverPtr.x, pendingHoverPtr.y));
+      });
     };
 
     const onPointerLeaveCanvas = () => {
       pointerDownPos.active = false;
-      updateHoverState(null);
+      if (hoverRaf) {
+        cancelAnimationFrame(hoverRaf);
+        hoverRaf = 0;
+      }
+      lastHoverPtr.x = -9999;
+      lastHoverPtr.y = -9999;
+      scheduleHoverCandidate(null, true);
     };
 
     const onPointerUpCanvas = (ev: PointerEvent) => {
@@ -1402,12 +1587,13 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       const dt = performance.now() - pointerDownPos.time;
       if (dist > 6 || dt > 340) return;
 
-      const hitSubId = classifyPointerEvent(ev.clientX, ev.clientY);
-      if (!hitSubId) {
+      const hit = classifyPointerHit(ev.clientX, ev.clientY);
+      if (!hit) {
         if (selectedIdRef.current) onClearRef.current?.();
         return;
       }
-      onSelectRef.current(hitSubId);
+      // Tap/click selection preserved EXACTLY: triggers the same bilateral group neon + sheet
+      onSelectRef.current(hit.subId);
     };
 
     canvas.addEventListener('pointerdown', onPointerDownCanvas);
@@ -1445,6 +1631,10 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
       disposed = true;
       window.clearTimeout(loadTimeoutId);
       if (rafId) cancelAnimationFrame(rafId);
+      if (readyRaf1) cancelAnimationFrame(readyRaf1);
+      if (readyRaf2) cancelAnimationFrame(readyRaf2);
+      if (hoverRaf) cancelAnimationFrame(hoverRaf);
+      if (hoverDebounceTimer) window.clearTimeout(hoverDebounceTimer);
       if (cooldownTimer) window.clearTimeout(cooldownTimer);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
@@ -1491,7 +1681,7 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
         role="img"
         aria-label="Interactive 3D muscular anatomy — drag horizontally to rotate left or right, tap any muscle region for details"
         className={cn(
-          'block w-full h-full touch-pan-y focus:outline-none transition-opacity duration-300',
+          'block w-full h-full touch-pan-y focus:outline-none',
           isModelReady ? 'opacity-100 cursor-grab active:cursor-grabbing' : 'opacity-0'
         )}
       />
