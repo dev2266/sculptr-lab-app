@@ -499,8 +499,9 @@ export const FoundationTab: React.FC = () => {
             selectedSubMuscleId={selectedSubMuscleId}
             onSelectSubMuscle={(subId) => {
               haptics.light();
-              setSelectedSubMuscleId(subId);
+              setSelectedSubMuscleId((prev) => (prev === subId ? null : subId));
             }}
+            onClearSelection={() => setSelectedSubMuscleId(null)}
           />
         </div>
 

@@ -359,8 +359,9 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
           selectedSubMuscleId={selectedSubMuscleId}
           onSelectSubMuscle={(subId) => {
             haptics.light();
-            setSelectedSubMuscleId(subId);
+            setSelectedSubMuscleId((prev) => (prev === subId ? null : subId));
           }}
+          onClearSelection={() => setSelectedSubMuscleId(null)}
           onOpenSettings={openSettings}
           todayWorkoutName={todayIsRest ? 'Rest day' : todayFocusLabel || 'Upper body'}
           isRestDay={todayIsRest}

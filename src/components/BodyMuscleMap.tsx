@@ -16,6 +16,7 @@ interface BodyMuscleMapProps {
   statuses: Record<SubMuscleId, SubMuscleStatus>;
   selectedSubMuscleId: SubMuscleId | null;
   onSelectSubMuscle: (subId: SubMuscleId) => void;
+  onClearSelection?: () => void;
   onOpenSettings?: () => void;
   todayWorkoutName?: string;
   isRestDay?: boolean;
@@ -151,6 +152,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
   statuses,
   selectedSubMuscleId,
   onSelectSubMuscle,
+  onClearSelection,
   onOpenSettings,
   todayWorkoutName,
   weekCountText,
@@ -168,6 +170,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
   const [is3DReady, setIs3DReady] = useState(false);
   const [fallbackReason, setFallbackReason] = useState<string | null>(null);
   const [resetSignal, setResetSignal] = useState(0);
+  const [viewSnapSignal, setViewSnapSignal] = useState(0);
 
   const scrollContainerRef = useScrollContainerRef();
   const sectionRef = useRef<HTMLElement>(null);
@@ -275,6 +278,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
 
   const handleViewChange = (next: MapView) => {
     setView(next);
+    setViewSnapSignal((n) => n + 1);
     setDragOffsetPx(0);
     setIsDragging(false);
   };
@@ -1255,12 +1259,14 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                 statuses={statuses}
                 selectedSubMuscleId={selectedSubMuscleId}
                 onSelectSubMuscle={onSelectSubMuscle}
+                onClearSelection={onClearSelection}
                 onViewChangeFromDrag={setView}
                 onReady={() => setIs3DReady(true)}
                 onFallbackRequired={(reason) => setFallbackReason(reason)}
                 isExpanded={expanded}
                 variant={variant}
                 resetSignal={resetSignal}
+                viewSnapSignal={viewSnapSignal}
               />
             </Suspense>
           </div>

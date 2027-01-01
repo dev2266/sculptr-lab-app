@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, test } from 'bun:test';
 import {
   ECORCHE_REGION_DEFS,
   classifySurfacePoint,
@@ -6,7 +6,7 @@ import {
 import { SUB_MUSCLES } from '../subMuscles';
 
 describe('ecorcheRegions 3D anatomical classification', () => {
-  it('covers all 31 SubMuscleId entries cleanly without duplicates', () => {
+  test('covers all 31 SubMuscleId entries cleanly without duplicates', () => {
     const ids = new Set(ECORCHE_REGION_DEFS.map((r) => r.subId));
     expect(ECORCHE_REGION_DEFS.length).toBe(SUB_MUSCLES.length);
     expect(ids.size).toBe(SUB_MUSCLES.length);
@@ -15,7 +15,7 @@ describe('ecorcheRegions 3D anatomical classification', () => {
     }
   });
 
-  it('classifies every region center on +X and mirrors identically to -X', () => {
+  test('classifies every region center on +X and mirrors identically to -X', () => {
     for (const reg of ECORCHE_REGION_DEFS) {
       const nz = reg.nzDir >= 0 ? 0.92 : -0.92;
       const nx = reg.nxMin > 0 ? 0.65 : 0.25;
@@ -26,10 +26,10 @@ describe('ecorcheRegions 3D anatomical classification', () => {
     }
   });
 
-  it('prevents front muscles from bleeding onto back surface and vice versa', () => {
+  test('prevents front muscles from bleeding onto back surface and vice versa', () => {
     // Chest center sampled on posterior spine side must not resolve as chest
     const chestBack = classifySurfacePoint(0.08, 0.46, -0.11, 0, 0, -1);
-    expect(chestBack?.subId).not.toMatch(/^chest-/);
+    expect(chestBack?.subId?.startsWith('chest-') ?? false).toBe(false);
     expect(chestBack?.subId).toBe('traps-mid');
 
     // Glutes center sampled on anterior pelvis must not resolve as glutes
@@ -37,7 +37,7 @@ describe('ecorcheRegions 3D anatomical classification', () => {
     expect(gluteFront).toBeNull();
   });
 
-  it('separates side view deltoid/arm/thigh cleanly by surface normal and Z', () => {
+  test('separates side view deltoid/arm/thigh cleanly by surface normal and Z', () => {
     const sideDelt = classifySurfacePoint(0.24, 0.505, -0.035, 1, 0, 0);
     expect(sideDelt?.subId).toBe('delt-side');
 
@@ -48,7 +48,7 @@ describe('ecorcheRegions 3D anatomical classification', () => {
     expect(outerHam?.subId).toBe('ham-bf');
   });
 
-  it('rejects non-muscle areas such as head, hands, and feet', () => {
+  test('rejects non-muscle areas such as head, hands, and feet', () => {
     expect(classifySurfacePoint(0.0, 0.78, 0.08, 0, 0, 1)).toBeNull(); // Head
     expect(classifySurfacePoint(0.32, -0.06, -0.04, 0, 0, 1)).toBeNull(); // Hand
     expect(classifySurfacePoint(0.12, -0.86, 0.02, 0, 0, 1)).toBeNull(); // Foot
