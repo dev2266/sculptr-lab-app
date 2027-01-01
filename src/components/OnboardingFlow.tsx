@@ -206,7 +206,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
       <div className="relative z-10 w-full max-w-md mx-auto flex flex-col flex-1 min-h-0 px-4">
         {/* Top bar: optional Back, 3 progress dots, Skip */}
-        <div className="h-[56px] shrink-0 flex items-center justify-between gap-2">
+        <div className="h-[52px] sm:h-[56px] shrink-0 flex items-center justify-between gap-2">
           <div className="w-[44px] flex items-center justify-start">
             {step > 0 && (
               <button
@@ -270,7 +270,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                   <p className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#E8964F]">
                     Step 1 of 3
                   </p>
-                  <h1 className="text-[1.375rem] font-semibold tracking-[-0.02em] leading-[1.2] text-[#F2F2F0]">
+                  <h1 className="text-[1.25rem] sm:text-[1.375rem] font-semibold tracking-[-0.02em] leading-[1.2] text-[#F2F2F0]">
                     What&apos;s your main goal?
                   </h1>
                   <p className="text-[0.8125rem] text-[#AEB4BD]">
@@ -292,7 +292,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           setGoal(opt.id);
                         }}
                         className={cn(
-                          'w-full min-h-[56px] px-4 rounded-[20px] flex items-center justify-between gap-3 text-left transition-colors glass-press cursor-pointer',
+                          'w-full min-h-[50px] sm:min-h-[56px] px-3.5 sm:px-4 rounded-[18px] sm:rounded-[20px] flex items-center justify-between gap-3 text-left transition-colors glass-press cursor-pointer',
                           selected
                             ? 'glass-card border-[#E8964F] bg-[#C87533]/18 text-[#F2F2F0]'
                             : 'glass-card text-[#F2F2F0]'
@@ -323,7 +323,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                   <p className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#E8964F]">
                     Step 2 of 3
                   </p>
-                  <h1 className="text-[1.375rem] font-semibold tracking-[-0.02em] leading-[1.2] text-[#F2F2F0]">
+                  <h1 className="text-[1.25rem] sm:text-[1.375rem] font-semibold tracking-[-0.02em] leading-[1.2] text-[#F2F2F0]">
                     How many days per week can you train?
                   </h1>
                   <p className="text-[0.8125rem] text-[#AEB4BD]">
@@ -346,7 +346,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           setDaysPerWeek(days);
                         }}
                         className={cn(
-                          'w-full min-h-[60px] px-4 py-3 rounded-[20px] flex items-center justify-between gap-3 text-left transition-colors glass-press cursor-pointer',
+                          'w-full min-h-[54px] sm:min-h-[60px] px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-[18px] sm:rounded-[20px] flex items-center justify-between gap-3 text-left transition-colors glass-press cursor-pointer',
                           selected
                             ? 'glass-card border-[#E8964F] bg-[#C87533]/18 text-[#F2F2F0]'
                             : 'glass-card text-[#F2F2F0]'

@@ -2658,7 +2658,7 @@ export const TrainingTab: React.FC = () => {
                         }
                         toggleExerciseExpanded(exercise.id);
                       }}
-                      className="flex-1 min-w-0 min-h-[82px] py-3 px-4 flex items-center gap-3.5 text-left bg-transparent focus:outline-none"
+                      className="flex-1 min-w-0 min-h-[64px] sm:min-h-[82px] py-2.5 sm:py-3 px-3.5 sm:px-4 flex items-center gap-3 sm:gap-3.5 text-left bg-transparent focus:outline-none"
                     >
                       <ExerciseThumbnail
                         exercise={exercise}
@@ -3856,7 +3856,7 @@ export const TrainingTab: React.FC = () => {
                               key={exercise.id}
                               type="button"
                               onClick={() => addExerciseToSplit(exercise.id)}
-                              className="w-full min-h-[76px] px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-white/[0.06] transition-colors text-left"
+                              className="w-full min-h-[60px] sm:min-h-[76px] px-3.5 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-3 hover:bg-white/[0.06] transition-colors text-left"
                             >
                               <div className="flex items-center gap-3 min-w-0 flex-1">
                                 <ExerciseThumbnail
@@ -3921,7 +3921,7 @@ export const TrainingTab: React.FC = () => {
           >
             <motion.div
               {...SHEET_MOTION_PROPS}
-              className={cn(UI_TOKENS.dialog, 'w-full max-w-sm p-5 space-y-3 text-center')}
+              className={cn(UI_TOKENS.dialog, 'w-full max-w-sm p-4 sm:p-5 space-y-3 text-center')}
             >
               <div className="space-y-2">
                 <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">Finish workout?</h2>
@@ -3970,7 +3970,7 @@ export const TrainingTab: React.FC = () => {
           >
             <motion.div
               {...SHEET_MOTION_PROPS}
-              className={cn(UI_TOKENS.dialog, 'w-full max-w-sm p-5 space-y-3 text-center')}
+              className={cn(UI_TOKENS.dialog, 'w-full max-w-sm p-4 sm:p-5 space-y-3 text-center')}
             >
               <div className="space-y-2">
                 <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">Remove exercise?</h2>
@@ -4019,7 +4019,7 @@ export const TrainingTab: React.FC = () => {
           >
             <motion.div
               {...SHEET_MOTION_PROPS}
-              className={cn(UI_TOKENS.dialog, 'w-full max-w-sm p-5 space-y-3 text-center')}
+              className={cn(UI_TOKENS.dialog, 'w-full max-w-sm p-4 sm:p-5 space-y-3 text-center')}
             >
               <div className="w-12 h-12 mx-auto rounded-full glass-lite flex items-center justify-center">
                 <Clock size={20} className="text-[#E8964F]" />

@@ -64,7 +64,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({ onClose }) => {
       <div className="flex-1 space-y-3">
         <div className="flex flex-col items-center">
           <div className="relative">
-            <div className={cn(UI_TOKENS.card, 'w-28 h-28 flex items-center justify-center text-[#E8964F] font-semibold text-[1.375rem] overflow-hidden')}>
+            <div className={cn(UI_TOKENS.card, 'w-20 h-20 sm:w-28 sm:h-28 flex items-center justify-center text-[#E8964F] font-semibold text-[1.25rem] sm:text-[1.375rem] overflow-hidden')}>
               {photoURL ? (
                 <img
                   src={photoURL}
@@ -88,9 +88,9 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({ onClose }) => {
               onClick={handlePhoto}
               disabled={photoLoading}
               aria-label="Change photo"
-              className="absolute -bottom-2 -right-2 w-[44px] h-[44px] flex items-center justify-center glass-primary-cta glass-press rounded-full disabled:opacity-40 cursor-pointer"
+              className="absolute -bottom-1.5 -right-1.5 sm:-bottom-2 sm:-right-2 w-[40px] h-[40px] sm:w-[44px] sm:h-[44px] flex items-center justify-center glass-primary-cta glass-press rounded-full disabled:opacity-40 cursor-pointer"
             >
-              <Camera size={20} />
+              <Camera size={18} className="sm:w-[20px] sm:h-[20px]" />
             </button>
           </div>
           <span className="mt-3 text-[0.8125rem] text-[#AEB4BD]">Profile photo</span>

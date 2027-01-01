@@ -54,6 +54,7 @@
 
   body {
     font-family: var(--font-sans);
+    font-size: 14px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
@@ -61,10 +62,16 @@
     line-height: 1.5;
   }
 
+  @media (min-width: 640px) {
+    body {
+      font-size: 15px;
+    }
+  }
+
   h1, h2, h3, h4 {
     font-family: var(--font-sans);
     letter-spacing: -0.02em;
-    line-height: 1.35;
+    line-height: 1.3;
   }
 }
 
@@ -393,21 +400,6 @@ input[type="number"] {
   animation: pulse 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-/* Home BodyMuscleMap hero whole-outline multicolour rim pulse */
-@keyframes heroSilhouettePulse {
-  from {
-    opacity: 0.85;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.hero-silhouette-rim {
-  will-change: opacity;
-  animation: heroSilhouettePulse 3s ease-in-out infinite alternate;
-}
-
 /* Fallback when backdrop-filter is unavailable: solid #17171c with matching border/radius/shadow */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass,
@@ -459,10 +451,5 @@ input[type="number"] {
     animation: none !important;
     transform: none !important;
     opacity: 1 !important;
-  }
-
-  .hero-silhouette-rim {
-    animation: none !important;
-    opacity: 0.85 !important;
   }
 }

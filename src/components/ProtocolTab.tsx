@@ -672,8 +672,8 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
           </div>
           <div className="divide-y divide-white/[0.12]">
             {[1, 2].map((idx) => (
-              <div key={idx} className="min-h-[76px] px-4 py-2.5 flex items-center gap-3">
-                <div className="w-[56px] h-[56px] rounded-[12px] bg-white/10 animate-pulse shrink-0" />
+              <div key={idx} className="min-h-[60px] sm:min-h-[76px] px-3.5 sm:px-4 py-2 sm:py-2.5 flex items-center gap-3">
+                <div className="w-[44px] h-[44px] sm:w-[56px] sm:h-[56px] rounded-[12px] bg-white/10 animate-pulse shrink-0" />
                 <div className="flex-1 space-y-1.5 min-w-0">
                   <div className="h-3.5 w-2/5 rounded bg-white/10 animate-pulse" />
                   <div className="h-3 w-3/5 rounded bg-white/10 animate-pulse" />
@@ -722,7 +722,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                     haptics.light();
                     setSelectedWorkout(w);
                   }}
-                  className="w-full min-h-[76px] px-4 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.04] transition-colors cursor-pointer"
+                  className="w-full min-h-[60px] sm:min-h-[76px] px-3.5 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.04] transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <ExerciseThumbnail
@@ -797,7 +797,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
                     year: 'numeric',
                   })}
                 </p>
-                <h3 className="text-[1.375rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] mt-1">
+                <h3 className="text-[1.25rem] sm:text-[1.375rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] mt-1">
                   Workout details
                 </h3>
               </div>

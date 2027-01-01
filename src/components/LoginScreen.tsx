@@ -11,16 +11,16 @@ export const LoginScreen: React.FC = () => {
     <div className="relative min-h-[100dvh] bg-[#0E0F10] flex flex-col items-center justify-center p-4 text-center overflow-hidden">
       <div aria-hidden="true" className="app-ambient-backdrop" />
 
-      <div className={cn(UI_TOKENS.card, 'relative z-10 w-full max-w-sm p-5 space-y-4')}>
+      <div className={cn(UI_TOKENS.card, 'relative z-10 w-full max-w-sm p-4 sm:p-5 space-y-3.5 sm:space-y-4')}>
         <div className="space-y-3">
-          <div className="w-16 h-16 mx-auto rounded-[18px] bg-white/[0.06] border border-white/[0.14] flex items-center justify-center">
-            <Dumbbell size={28} className="text-[#E8964F]" />
+          <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-[16px] sm:rounded-[18px] bg-white/[0.06] border border-white/[0.14] flex items-center justify-center">
+            <Dumbbell size={24} className="text-[#E8964F] sm:w-[28px] sm:h-[28px]" />
           </div>
           <div className="space-y-1">
-            <span className="text-[0.75rem] font-semibold tracking-[0.22em] uppercase text-[#AEB4BD] block">
+            <span className="text-[11px] sm:text-[0.75rem] font-semibold tracking-[0.22em] uppercase text-[#AEB4BD] block">
               SCULPTR LAB
             </span>
-            <h1 className="text-[1.375rem] leading-[1.2] font-semibold tracking-[-0.02em] text-[#F2F2F0]">Sign in</h1>
+            <h1 className="text-[1.25rem] sm:text-[1.375rem] leading-[1.2] font-semibold tracking-[-0.02em] text-[#F2F2F0]">Sign in</h1>
           </div>
           <p className="text-[0.8125rem] text-[#AEB4BD] leading-relaxed">
             Sign in to sync your workouts across devices, or continue in guest mode. All features are free.

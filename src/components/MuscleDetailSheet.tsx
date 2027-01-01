@@ -156,23 +156,23 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
       />
 
       <div className={cn(UI_TOKENS.sheet, 'pointer-events-auto relative w-full max-w-md lg:max-w-[390px] max-h-[44vh] lg:max-h-[78vh] flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom)] animate-sheet-slide-up')}>
-        <div className="px-4 pt-2.5 pb-3 border-b border-white/[0.12] shrink-0">
-          <div className={cn(UI_TOKENS.sheetHandle, 'mt-0 mb-2 sm:hidden')} aria-hidden="true" />
-          <div className="flex items-start justify-between gap-3">
+        <div className="px-3.5 sm:px-4 pt-2 sm:pt-2.5 pb-2.5 sm:pb-3 border-b border-white/[0.12] shrink-0">
+          <div className={cn(UI_TOKENS.sheetHandle, 'mt-0 mb-1.5 sm:mb-2 sm:hidden')} aria-hidden="true" />
+          <div className="flex items-start justify-between gap-2.5 sm:gap-3">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <h2 className="text-[15px] sm:text-[17px] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight">
                   {subMuscleStatus.label}
                 </h2>
-                <span className="inline-flex items-center gap-1.5 h-[32px] px-3 rounded-full glass-lite text-[0.8125rem] font-medium">
+                <span className="inline-flex items-center gap-1.5 h-[26px] sm:h-[32px] px-2.5 sm:px-3 rounded-full glass-lite text-[12px] sm:text-[13px] font-medium">
                   <span
-                    className={cn('w-2.5 h-2.5 rounded-full border shrink-0', badgeStyle.dotClass)}
+                    className={cn('w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full border shrink-0', badgeStyle.dotClass)}
                     aria-hidden="true"
                   />
                   <span className={badgeStyle.textClass}>{badgeLabel}</span>
                 </span>
               </div>
-              <p className="text-[0.75rem] text-[#AEB4BD] mt-1">
+              <p className="text-[12px] text-[#AEB4BD] mt-1 leading-snug">
                 Primary fills full · secondary shows lighter violet
               </p>
             </div>
@@ -182,31 +182,31 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
               aria-label="Close muscle details"
               className={cn(UI_TOKENS.iconCircleNested, 'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8964F] shrink-0')}
             >
-              <X size={20} />
+              <X size={18} />
             </button>
           </div>
 
-          <div className="grid grid-cols-2 divide-x divide-white/[0.12] border-t border-white/[0.12] mt-2.5 pt-2.5">
+          <div className="grid grid-cols-2 divide-x divide-white/[0.12] border-t border-white/[0.12] mt-2 sm:mt-2.5 pt-2 sm:pt-2.5">
             <div className="pr-3">
-              <div className="text-[0.75rem] font-medium text-[#AEB4BD]">Last trained</div>
+              <div className="text-[12px] font-medium text-[#AEB4BD]">Last trained</div>
               <div
                 className={cn(
-                  'text-[1.0625rem] font-semibold mt-0.5 tabular-nums',
+                  'text-[15px] sm:text-[17px] font-semibold mt-0.5 tabular-nums',
                   subMuscleStatus.status === 'no-data' ? 'text-[#AEB4BD]' : 'text-[#F2F2F0]'
                 )}
               >
                 {lastTrained.primary}
               </div>
-              <div className="text-[0.75rem] text-[#AEB4BD] mt-0.5 tabular-nums">
+              <div className="text-[12px] text-[#AEB4BD] mt-0.5 tabular-nums">
                 {lastTrained.secondary}
               </div>
             </div>
             <div className="pl-3">
-              <div className="text-[0.75rem] font-medium text-[#AEB4BD]">Weekly sets</div>
-              <div className="text-[1.0625rem] font-semibold text-[#F2F2F0] mt-0.5 tabular-nums">
+              <div className="text-[12px] font-medium text-[#AEB4BD]">Weekly sets</div>
+              <div className="text-[15px] sm:text-[17px] font-semibold text-[#F2F2F0] mt-0.5 tabular-nums">
                 {subMuscleStatus.weeklySets}
               </div>
-              <div className="text-[0.75rem] text-[#AEB4BD] mt-0.5 tabular-nums">
+              <div className="text-[12px] text-[#AEB4BD] mt-0.5 tabular-nums">
                 Mon–Sun primary
                 {subMuscleStatus.secondaryWeeklySets > 0
                   ? ` · +${subMuscleStatus.secondaryWeeklySets} secondary`
@@ -251,18 +251,18 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
                   key={exercise.id}
                   type="button"
                   onClick={() => onSelectExercise(exercise)}
-                  className="w-full min-h-[76px] py-2.5 px-4 hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E8964F] flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
+                  className="w-full min-h-[56px] sm:min-h-[76px] py-2 sm:py-2.5 px-3.5 sm:px-4 hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E8964F] flex items-center justify-between gap-2.5 sm:gap-3 text-left transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                     <ExerciseThumbnail exercise={exercise} customImage={customImg} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="text-[0.9375rem] font-medium text-[#F2F2F0] leading-tight truncate">
+                        <span className="text-[14px] sm:text-[15px] font-medium text-[#F2F2F0] leading-tight truncate">
                           {exercise.name}
                         </span>
                         <span
                           className={cn(
-                            'px-2 py-0.5 rounded-full border text-[0.75rem] font-medium leading-none shrink-0',
+                            'px-1.5 sm:px-2 py-0.5 rounded-full border text-[11px] sm:text-[12px] font-medium leading-none shrink-0',
                             role === 'primary'
                               ? 'bg-[#C87533]/18 border-[#E8964F]/45 text-[#E8964F]'
                               : 'bg-white/[0.06] border-white/[0.14] text-[#AEB4BD]'
@@ -271,12 +271,12 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
                           {role === 'primary' ? 'Primary' : 'Secondary'}
                         </span>
                         {exercise.isCustom && (
-                          <span className="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.14] text-[0.75rem] font-semibold text-[#E8964F] leading-none shrink-0">
+                          <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.14] text-[11px] sm:text-[12px] font-semibold text-[#E8964F] leading-none shrink-0">
                             Custom
                           </span>
                         )}
                       </div>
-                      <div className="text-[0.8125rem] text-[#AEB4BD] mt-0.5 leading-tight truncate tabular-nums">
+                      <div className="text-[12px] sm:text-[13px] text-[#AEB4BD] mt-0.5 leading-tight truncate tabular-nums">
                         {exercise.equipment} · {exercise.difficulty}
                         {typeof loggedSets === 'number' && loggedSets > 0
                           ? ` · ${loggedSets} ${loggedSets === 1 ? 'set' : 'sets'} logged`

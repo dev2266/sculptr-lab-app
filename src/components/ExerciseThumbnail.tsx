@@ -52,8 +52,8 @@ export const ExerciseThumbnail: React.FC<ExerciseThumbnailProps> = ({
       className={cn(
         'relative aspect-square shrink-0 rounded-[14px] overflow-hidden bg-[#17171c] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] select-none box-border',
         size === 'lg'
-          ? 'w-[64px] h-[64px] min-w-[64px] min-h-[64px] max-w-[64px] max-h-[64px]'
-          : 'w-[56px] h-[56px] min-w-[56px] min-h-[56px] max-w-[56px] max-h-[56px]',
+          ? 'w-[52px] h-[52px] min-w-[52px] min-h-[52px] max-w-[52px] max-h-[52px] sm:w-[64px] sm:h-[64px] sm:min-w-[64px] sm:min-h-[64px] sm:max-w-[64px] sm:max-h-[64px]'
+          : 'w-[44px] h-[44px] min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px] sm:w-[56px] sm:h-[56px] sm:min-w-[56px] sm:min-h-[56px] sm:max-w-[56px] sm:max-h-[56px]',
         className
       )}
     >

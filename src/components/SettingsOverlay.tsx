@@ -48,7 +48,7 @@ export const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
       <div aria-hidden="true" className="app-ambient-backdrop" />
 
       <div className="relative z-10 glass-strong rounded-none border-x-0 border-t-0 shrink-0">
-        <div className="flex items-center justify-between gap-2 px-4 md:px-6 h-[56px] max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto w-full">
+        <div className="flex items-center justify-between gap-2 px-4 md:px-6 h-[52px] sm:h-[56px] max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto w-full">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             {activeView !== 'main' && (
               <button
@@ -61,10 +61,10 @@ export const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
               </button>
             )}
             <div className="min-w-0 flex-1">
-              <div className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-[#AEB4BD] leading-none">
+              <div className="text-[11px] sm:text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-[#AEB4BD] leading-none">
                 Sculptr Lab
               </div>
-              <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-[#F2F2F0] leading-tight truncate mt-0.5">
+              <h2 className="text-[15px] sm:text-[1.0625rem] font-semibold tracking-[-0.01em] text-[#F2F2F0] leading-tight truncate mt-0.5">
                 {VIEW_TITLES[activeView]}
               </h2>
             </div>

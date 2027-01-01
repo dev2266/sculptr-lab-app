@@ -591,8 +591,8 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
           </div>
           <div className="glass-lite divide-y divide-white/[0.12] overflow-hidden lg:grid lg:grid-cols-2 lg:divide-y-0 lg:gap-3 lg:bg-transparent lg:bg-none lg:border-0 lg:shadow-none lg:overflow-visible">
             {[1, 2, 3, 4, 5, 6].map((idx) => (
-              <div key={idx} className="min-h-[76px] px-4 py-2.5 flex items-center gap-3 rounded-[20px] lg:glass-lite">
-                <div className="w-[56px] h-[56px] rounded-[12px] bg-white/10 animate-pulse shrink-0" />
+              <div key={idx} className="min-h-[60px] sm:min-h-[76px] px-3.5 sm:px-4 py-2 sm:py-2.5 flex items-center gap-3 rounded-[20px] lg:glass-lite">
+                <div className="w-[44px] h-[44px] sm:w-[56px] sm:h-[56px] rounded-[12px] bg-white/10 animate-pulse shrink-0" />
                 <div className="flex-1 space-y-1.5 min-w-0">
                   <div className="h-3.5 w-32 rounded bg-white/10 animate-pulse" />
                   <div className="h-3 w-20 rounded bg-white/10 animate-pulse" />

@@ -22,6 +22,7 @@ interface Ecorche3DViewerProps {
   onClearSelection?: () => void;
   onViewChangeFromDrag?: (view: EcorcheView) => void;
   onReady?: () => void;
+  onLoadProgress?: (percent: number) => void;
   onFallbackRequired?: (reason: string) => void;
   isExpanded?: boolean;
   variant?: 'home' | 'body';
@@ -555,6 +556,7 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
   onClearSelection,
   onViewChangeFromDrag,
   onReady,
+  onLoadProgress,
   onFallbackRequired,
   isExpanded = false,
   variant = 'home',
@@ -566,7 +568,6 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const [loadProgress, setLoadProgress] = useState(0);
   const [isModelReady, setIsModelReady] = useState(false);
 
   // Latest prop refs for synchronous Three.js callbacks without tearing down renderer
@@ -576,6 +577,8 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
   selectedIdRef.current = selectedSubMuscleId;
   const viewRef = useRef<EcorcheView>(view);
   const onSelectRef = useRef(onSelectSubMuscle);
+  const onProgressRef = useRef(onLoadProgress);
+  onProgressRef.current = onLoadProgress;
   onSelectRef.current = onSelectSubMuscle;
   const onClearRef = useRef(onClearSelection);
   onClearRef.current = onClearSelection;
@@ -1271,14 +1274,14 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
               syncViewAndTelemetry();
             }
 
-            setLoadProgress(100);
+            onProgressRef.current?.(100);
             requestRender();
           },
           (progressEvt) => {
             if (disposed || aborted) return;
             if (progressEvt.lengthComputable && progressEvt.total > 0) {
               const pct = Math.min(99, Math.round((progressEvt.loaded / progressEvt.total) * 100));
-              setLoadProgress(pct);
+              onProgressRef.current?.(pct);
             }
           },
           () => {
@@ -1495,16 +1498,6 @@ export const Ecorche3DViewer: React.FC<Ecorche3DViewerProps> = ({
           ? `${statuses[selectedSubMuscleId].label} — ${statuses[selectedSubMuscleId].displayValue}`
           : ''}
       </span>
-
-      {/* Lightweight loading indicator while Meshopt GLB streams in */}
-      {!isModelReady && (
-        <div
-          aria-live="polite"
-          className="pointer-events-none absolute top-[max(env(safe-area-inset-top),54px)] left-4 z-20 inline-flex items-center gap-2 rounded-full bg-[#121419]/90 border border-white/15 px-3 py-1.5 text-[11px] font-medium text-[#C9CED6]"
-        >
-          <span>{loadProgress > 0 ? `Loading 3D ${loadProgress}%` : 'Loading 3D…'}</span>
-        </div>
-      )}
     </div>
   );
 };
