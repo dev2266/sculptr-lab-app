@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Trophy, Star, Zap, Award, TrendingUp, ShieldCheck, Info } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Trophy, Star, Zap, Award, TrendingUp, ShieldCheck, Info, AlertCircle, Play } from 'lucide-react';
 import { dbService, initDB } from '../lib/db';
 import { getExerciseById } from '../lib/customExercises';
 import { cn } from '../lib/utils';
@@ -34,8 +34,9 @@ interface Milestone {
   progress: number;
 }
 
-export const HallOfFame: React.FC = () => {
+export const HallOfFame: React.FC<{ onTabChange?: (tab: string) => void }> = ({ onTabChange }) => {
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [pbs, setPbs] = useState<Record<string, { weight: number; reps: number }>>({});
   const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [stats, setStats] = useState<{
@@ -60,8 +61,9 @@ export const HallOfFame: React.FC = () => {
   const [allWorkouts, setAllWorkouts] = useState<WorkoutLog[]>([]);
   const [activeSource, setActiveSource] = useState<MetricSourceData | null>(null);
 
-  useEffect(() => {
-    const loadData = async () => {
+  const loadData = useCallback(async () => {
+    try {
+      setLoadError(false);
       const workouts = await dbService.getWorkouts();
       setAllWorkouts(workouts);
       const sortedWorkouts = [...workouts].sort(
@@ -168,53 +170,60 @@ export const HallOfFame: React.FC = () => {
           progress: Math.min(100, (currentStreak / 5) * 100),
         },
       ]);
+    } catch {
+      setLoadError(true);
+    } finally {
       setIsLoading(false);
-    };
+    }
+  }, []);
+
+  useEffect(() => {
     loadData();
     const onDataChanged = () => {
       loadData();
     };
     window.addEventListener('sculptr-data-changed', onDataChanged);
     return () => window.removeEventListener('sculptr-data-changed', onDataChanged);
-  }, []);
+  }, [loadData]);
 
   if (isLoading) {
     return (
-      <div className={UI_TOKENS.pageShell}>
+      <div aria-busy="true" aria-label="Loading vault" className={UI_TOKENS.pageShell}>
         <div className="flex justify-between items-center gap-2">
-          <div className="h-3 w-40 rounded-full bg-white/[0.08] border border-white/[0.14] animate-pulse" />
-          <div className="h-[28px] w-20 rounded-full bg-white/[0.08] border border-white/[0.14] animate-pulse shrink-0" />
+          <div className="h-3 w-40 rounded-full skeleton-shimmer" />
+          <div className="h-[28px] w-20 rounded-full skeleton-shimmer shrink-0" />
         </div>
-        <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start lg:space-y-0">
+        <div className="space-y-4 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-4 lg:items-start lg:space-y-0">
           <div className={cn(UI_TOKENS.cardLite, 'divide-y divide-white/[0.12] overflow-hidden')}>
             <div className="p-3 space-y-2">
               <div className="flex items-center justify-between">
                 <div className="space-y-1.5">
-                  <div className="h-3 w-20 rounded bg-white/[0.08] animate-pulse" />
-                  <div className="h-4 w-28 rounded bg-white/[0.08] animate-pulse" />
+                  <div className="h-3 w-20 rounded skeleton-shimmer" />
+                  <div className="h-4 w-28 rounded skeleton-shimmer" />
                 </div>
-                <div className="h-6 w-16 rounded bg-white/[0.08] animate-pulse" />
+                <div className="h-6 w-16 rounded skeleton-shimmer" />
               </div>
-              <div className="h-2 w-full rounded-full bg-white/[0.08] animate-pulse" />
+              <div className="h-2 w-full rounded-full skeleton-shimmer" />
             </div>
             <div className="grid grid-cols-2 divide-x divide-white/[0.12]">
               <div className="h-[56px] px-3 flex flex-col justify-center gap-1.5">
-                <div className="h-2.5 w-16 rounded bg-white/[0.08] animate-pulse" />
-                <div className="h-4 w-12 rounded bg-white/[0.08] animate-pulse" />
+                <div className="h-2.5 w-16 rounded skeleton-shimmer" />
+                <div className="h-4 w-12 rounded skeleton-shimmer" />
               </div>
               <div className="h-[56px] px-3 flex flex-col justify-center gap-1.5">
-                <div className="h-2.5 w-16 rounded bg-white/[0.08] animate-pulse" />
-                <div className="h-4 w-12 rounded bg-white/[0.08] animate-pulse" />
+                <div className="h-2.5 w-16 rounded skeleton-shimmer" />
+                <div className="h-4 w-12 rounded skeleton-shimmer" />
               </div>
             </div>
           </div>
+          <div className={cn(UI_TOKENS.cardLite, 'h-[168px] skeleton-shimmer')} />
           <div className={cn(UI_TOKENS.cardLite, 'divide-y divide-white/[0.12] overflow-hidden')}>
-            {[1, 2, 3, 4, 5].map((idx) => (
+            {[1, 2, 3, 4].map((idx) => (
               <div key={idx} className="h-[60px] px-3 flex items-center gap-3">
-                <div className="w-[40px] h-[40px] rounded-[12px] bg-white/[0.08] animate-pulse shrink-0" />
+                <div className="w-[40px] h-[40px] rounded-[12px] skeleton-shimmer shrink-0" />
                 <div className="flex-1 space-y-1.5 min-w-0">
-                  <div className="h-3.5 w-28 rounded bg-white/[0.08] animate-pulse" />
-                  <div className="h-2.5 w-44 rounded bg-white/[0.08] animate-pulse" />
+                  <div className="h-3.5 w-28 rounded skeleton-shimmer" />
+                  <div className="h-2.5 w-44 rounded skeleton-shimmer" />
                 </div>
               </div>
             ))}
@@ -224,10 +233,33 @@ export const HallOfFame: React.FC = () => {
     );
   }
 
+  if (loadError) {
+    return (
+      <div className={UI_TOKENS.pageShell}>
+        <div role="alert" className={cn(UI_TOKENS.card, 'p-5 flex flex-col items-center text-center gap-3')}>
+          <div className="w-10 h-10 rounded-[14px] glass-lite flex items-center justify-center">
+            <AlertCircle size={18} className="text-[#E8964F]" aria-hidden="true" />
+          </div>
+          <p className="text-[14px] text-[#C9CED6]">Could not load Vault milestones and personal bests.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setIsLoading(true);
+              loadData();
+            }}
+            className={cn(UI_TOKENS.primaryBtn, 'px-5')}
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={UI_TOKENS.pageShell}>
       <div className="flex justify-between items-baseline gap-3">
-        <p className="text-[13px] font-normal text-[#AEB4BD] truncate">Achievements &amp; personal bests</p>
+        <p className="text-[13px] font-normal text-[#AEB4BD] truncate">Strength milestones, personal bests &amp; consistency</p>
         <div className="h-[32px] px-3 rounded-full glass-lite inline-flex items-center shrink-0">
           <span
             className={cn(
@@ -240,8 +272,8 @@ export const HallOfFame: React.FC = () => {
         </div>
       </div>
 
-      <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-5 lg:items-start lg:space-y-0">
-        <Reveal index={0} className={cn(UI_TOKENS.card, 'relative divide-y divide-white/[0.08] overflow-hidden')}>
+      <div className="space-y-4 lg:grid lg:grid-cols-2 xl:grid-cols-12 lg:gap-5 lg:items-start lg:space-y-0">
+        <Reveal index={0} className={cn(UI_TOKENS.card, 'relative divide-y divide-white/[0.08] overflow-hidden xl:col-span-4 xl:order-1')}>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,rgba(200,117,51,0.16),transparent_62%)]"
@@ -266,10 +298,10 @@ export const HallOfFame: React.FC = () => {
           <div className="flex items-baseline justify-between gap-2 w-full">
             <div className="min-w-0">
               <span className="text-[0.75rem] text-[#AEB4BD] inline-flex items-center gap-1">
-                Training index · Vault points
+                Training score · Volume &amp; consistency
                 <Info size={12} className="text-[#E8964F] shrink-0" aria-hidden="true" />
               </span>
-              <h4 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight">Progress score</h4>
+              <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight">Progress score</h2>
             </div>
             <div className="flex items-baseline gap-1 tabular-nums shrink-0">
               <span
@@ -330,7 +362,7 @@ export const HallOfFame: React.FC = () => {
       </Reveal>
 
       {latestPumpImage && (
-        <Reveal index={1} className={cn(UI_TOKENS.card, 'overflow-hidden relative aspect-[16/9]')}>
+        <Reveal index={1} className={cn(UI_TOKENS.card, 'overflow-hidden relative aspect-[16/9] xl:col-span-4 xl:order-6')}>
           <img
             src={latestPumpImage}
             alt="Latest check-in"
@@ -345,15 +377,37 @@ export const HallOfFame: React.FC = () => {
         </Reveal>
       )}
 
-      <Reveal index={2} className={cn(UI_TOKENS.card, 'overflow-hidden')}>
+      <Reveal index={2} className={cn(UI_TOKENS.card, 'overflow-hidden h-full xl:col-span-4 xl:order-2')}>
         <div className="px-4 pt-4 pb-2.5 flex items-baseline justify-between gap-2">
-          <span className="text-[16px] font-semibold text-[#F2F2F0]">Bench press history</span>
-          <span className="text-[12px] text-[#AEB4BD]">Last 6 sessions</span>
+          <h2 className="text-[16px] font-semibold text-[#F2F2F0]">Bench press history</h2>
+          <span className="text-[12px] text-[#AEB4BD]">
+            {evolutionData.length === 0
+              ? 'No sessions yet'
+              : evolutionData.length === 1
+              ? 'Last 1 session'
+              : `Last ${evolutionData.length} sessions`}
+          </span>
         </div>
         <div className="border-t border-white/[0.08]">
           {evolutionData.length === 0 ? (
-            <div className="px-4 py-3.5 text-[13px] text-[#AEB4BD]">
-              Log Bench Press sessions to view progression.
+            <div className="p-4 flex flex-col items-start gap-2.5">
+              <p className="text-[13px] text-[#AEB4BD] flex items-center gap-2">
+                <TrendingUp size={15} className="text-[#E8964F] shrink-0" aria-hidden="true" />
+                Log a Bench Press session to chart your top sets.
+              </p>
+              {onTabChange && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptics.medium();
+                    onTabChange('training');
+                  }}
+                  className={cn(UI_TOKENS.secondaryBtnNested, 'px-4')}
+                >
+                  <Play size={14} className="text-[#E8964F]" aria-hidden="true" />
+                  Start a workout
+                </button>
+              )}
             </div>
           ) : (
             <div className="divide-y divide-white/[0.08]">
@@ -368,9 +422,9 @@ export const HallOfFame: React.FC = () => {
         </div>
       </Reveal>
 
-      <Reveal index={3} className={cn(UI_TOKENS.card, 'overflow-hidden')}>
+      <Reveal index={3} className={cn(UI_TOKENS.card, 'overflow-hidden h-full xl:col-span-6 xl:order-4')}>
         <div className="px-4 pt-4 pb-2.5 flex items-center justify-between gap-2">
-          <span className="text-[16px] font-semibold text-[#F2F2F0]">Strength benchmarks</span>
+          <h2 className="text-[16px] font-semibold text-[#F2F2F0]">Strength benchmarks</h2>
           <ShieldCheck size={18} className="text-[#AEB4BD]" />
         </div>
         <div className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
@@ -397,15 +451,15 @@ export const HallOfFame: React.FC = () => {
               >
                 <div className="flex justify-between items-center mb-2">
                   <div>
-                    <h5 className="text-[0.9375rem] font-semibold text-[#F2F2F0] leading-tight inline-flex items-center gap-1.5">
+                    <h3 className="text-[0.9375rem] font-semibold text-[#F2F2F0] leading-tight inline-flex items-center gap-1.5">
                       {std.label}
                       <Info size={13} className="text-[#AEB4BD] shrink-0" aria-hidden="true" />
-                    </h5>
+                    </h3>
                     <span className="text-[0.75rem] text-[#AEB4BD] block">
                       {reachedTop
                         ? 'Top benchmark reached'
                         : !hasBW
-                        ? 'Log body weight on Body tab for ratio'
+                        ? 'Add body weight in Body to see ratio'
                         : 'Bodyweight ratio'}
                     </span>
                   </div>
@@ -448,15 +502,31 @@ export const HallOfFame: React.FC = () => {
         </div>
       </Reveal>
 
-      <Reveal index={4} className={cn(UI_TOKENS.card, 'overflow-hidden')}>
+      <Reveal index={4} className={cn(UI_TOKENS.card, 'overflow-hidden h-full xl:col-span-4 xl:order-3')}>
         <div className="px-4 pt-4 pb-2.5 flex items-center justify-between gap-2">
-          <span className="text-[16px] font-semibold text-[#F2F2F0]">Personal bests</span>
+          <h2 className="text-[16px] font-semibold text-[#F2F2F0]">Personal bests</h2>
           <Trophy size={18} className="text-[#AEB4BD]" />
         </div>
         <div className="border-t border-white/[0.08]">
           {Object.keys(pbs).length === 0 ? (
-            <div className="px-4 py-3.5 text-[13px] text-[#AEB4BD]">
-              Complete workouts to record personal bests.
+            <div className="p-4 flex flex-col items-start gap-2.5">
+              <p className="text-[13px] text-[#AEB4BD] flex items-center gap-2">
+                <Trophy size={15} className="text-[#E8964F] shrink-0" aria-hidden="true" />
+                Finish a workout to set your first personal best.
+              </p>
+              {onTabChange && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptics.medium();
+                    onTabChange('training');
+                  }}
+                  className={cn(UI_TOKENS.secondaryBtnNested, 'px-4')}
+                >
+                  <Play size={14} className="text-[#E8964F]" aria-hidden="true" />
+                  Start a workout
+                </button>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-2 auto-rows-fr divide-x divide-y divide-white/[0.08]">
@@ -495,9 +565,9 @@ export const HallOfFame: React.FC = () => {
         </div>
       </Reveal>
 
-      <Reveal index={5} className={cn(UI_TOKENS.card, 'overflow-hidden')}>
+      <Reveal index={5} className={cn(UI_TOKENS.card, 'overflow-hidden h-full xl:col-span-6 xl:order-5')}>
         <div className="px-4 pt-4 pb-2.5 flex items-center justify-between gap-2">
-          <span className="text-[16px] font-semibold text-[#F2F2F0]">Milestones</span>
+          <h2 className="text-[16px] font-semibold text-[#F2F2F0]">Milestones</h2>
           <Star size={18} className="text-[#AEB4BD]" />
         </div>
         <div className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
@@ -507,7 +577,7 @@ export const HallOfFame: React.FC = () => {
                 className={cn(
                   'w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0',
                   m.achieved
-                    ? 'glass-primary-cta'
+                    ? 'glass-primary-cta !text-[#0E0F10]'
                     : 'bg-white/[0.08] border border-white/[0.14] text-[#C9CED6]'
                 )}
               >

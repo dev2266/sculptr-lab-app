@@ -37,27 +37,31 @@ export const UI_TOKENS = {
   /** Secondary nested button inside a card/sheet/modal (44px mobile, 48px sm+, no nested blur). */
   secondaryBtnNested:
     'h-[44px] sm:h-[48px] glass-lite glass-press rounded-[14px] text-[14px] sm:text-[15px] font-medium text-[#F2F2F0] inline-flex items-center justify-center gap-2 cursor-pointer',
-  /** Pill chip / filter tab (34px mobile, 44px sm+ desktop). */
+  /** Bottom safe-padding tokens: nav + safe-area + 24px (+ sticky bar / FAB where present). */
+  bottomPadNav: 'pb-[var(--bottom-safe-pad)]',
+  bottomPadStickyBar: 'pb-[calc(var(--sticky-cta-h)+24px)] lg:pb-6',
+  bottomPadFab: 'pb-[calc(var(--fab-h)+24px)]',
+  /** Pill chip / filter tab (34px mobile, 44px sm+ desktop; hitY expands touch height >=44px). */
   chip:
-    'min-h-[34px] h-[34px] sm:min-h-[44px] sm:h-[44px] px-3 sm:px-3.5 rounded-full glass-chip glass-press text-[12px] sm:text-[13px] font-medium text-[#C9CED6] hover:text-[#F2F2F0] inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer',
+    "relative after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-0.5 min-h-[34px] h-[34px] sm:min-h-[44px] sm:h-[44px] px-3 sm:px-3.5 rounded-full glass-chip glass-press text-[12px] sm:text-[13px] font-medium text-[#C9CED6] hover:text-[#F2F2F0] inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer",
   /** Glass input / select / search field (44px mobile, 48px sm+, 14px radius). */
   input:
-    'h-[44px] sm:h-[48px] glass-input rounded-[14px] px-3 sm:px-3.5 text-[15px] text-[#F2F2F0] placeholder:text-[#9AA1AB] focus:outline-none',
+    'h-[44px] sm:h-[48px] glass-input rounded-[14px] px-3 sm:px-3.5 text-[15px] text-[#F2F2F0] placeholder:text-[#AEB4BD] focus:outline-none',
   /** Crisp numeric/dense input (44px mobile, 48px sm+, zero blur, 14px radius). */
   inputOpaque:
-    'h-[44px] sm:h-[48px] glass-input-opaque rounded-[14px] px-3 sm:px-3.5 text-[15px] text-[#F2F2F0] placeholder:text-[#9AA1AB] focus:outline-none',
-  /** Glass circle icon button (40px mobile, 44px sm+). */
+    'h-[44px] sm:h-[48px] glass-input-opaque rounded-[14px] px-3 sm:px-3.5 text-[15px] text-[#F2F2F0] placeholder:text-[#AEB4BD] focus:outline-none',
+  /** Glass circle icon button (40px mobile + 44px hit box, 44px sm+). */
   iconCircle:
-    'w-[40px] h-[40px] min-w-[40px] min-h-[40px] sm:w-[44px] sm:h-[44px] sm:min-w-[44px] sm:min-h-[44px] rounded-full glass glass-press text-[#F2F2F0] inline-flex items-center justify-center shrink-0 cursor-pointer',
-  /** Nested circle icon button inside a glass bar/sheet/card (40px mobile, 44px sm+, no blur). */
+    "relative after:content-[''] after:absolute after:-inset-1 w-[40px] h-[40px] min-w-[40px] min-h-[40px] sm:w-[44px] sm:h-[44px] sm:min-w-[44px] sm:min-h-[44px] rounded-full glass glass-press text-[#F2F2F0] inline-flex items-center justify-center shrink-0 cursor-pointer",
+  /** Nested circle icon button inside a glass bar/sheet/card (40px mobile + 44px hit box, 44px sm+, no blur). */
   iconCircleNested:
-    'w-[40px] h-[40px] min-w-[40px] min-h-[40px] sm:w-[44px] sm:h-[44px] sm:min-w-[44px] sm:min-h-[44px] rounded-full glass-lite glass-press text-[#F2F2F0] inline-flex items-center justify-center shrink-0 cursor-pointer',
+    "relative after:content-[''] after:absolute after:-inset-1 w-[40px] h-[40px] min-w-[40px] min-h-[40px] sm:w-[44px] sm:h-[44px] sm:min-w-[44px] sm:min-h-[44px] rounded-full glass-lite glass-press text-[#F2F2F0] inline-flex items-center justify-center shrink-0 cursor-pointer",
   /** Liquid Glass segmented pill overlay (36px mobile, 44px sm+). */
   glassSegmentBar:
     'inline-flex items-center min-h-[36px] h-[36px] sm:min-h-[44px] sm:h-[44px] p-1 gap-1 rounded-full glass',
-  /** Liquid Glass icon button overlay inside media (40px mobile, 44px sm+). */
+  /** Liquid Glass icon button overlay inside media (44x44px hit target without breaking absolute positioning). */
   glassIconBtn:
-    'w-[40px] h-[40px] min-w-[40px] min-h-[40px] sm:w-[44px] sm:h-[44px] sm:min-w-[44px] sm:min-h-[44px] rounded-full glass glass-press text-[#F2F2F0] hover:text-white inline-flex items-center justify-center cursor-pointer',
+    'w-[44px] h-[44px] min-w-[44px] min-h-[44px] rounded-full glass glass-press text-[#F2F2F0] hover:text-white inline-flex items-center justify-center cursor-pointer',
   /** Liquid Glass pill button overlay inside media (34px mobile, 44px sm+). */
   glassPillBtn:
     'min-h-[34px] h-[34px] sm:min-h-[44px] sm:h-[44px] px-3 sm:px-3.5 rounded-full glass glass-press text-[12px] sm:text-[13px] font-semibold text-[#F2F2F0] hover:text-white inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer',
@@ -67,7 +71,9 @@ export const UI_TOKENS = {
   /** Subtle drag handle centered at top of bottom sheets. */
   sheetHandle: 'w-9 h-1 rounded-full bg-white/25 mx-auto mt-2.5 mb-1 shrink-0',
   /** Invisible hit-area expander for horizontal chips/tabs -> >=44px tall. */
-  hitY: "relative after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-0.5",
+  hitY: "relative after:content-[''] after:absolute after:-inset-y-2.5 after:-inset-x-0.5",
+  /** Invisible hit-area expander without setting position: relative (safe for absolute elements). */
+  hitYAbs: "after:content-[''] after:absolute after:-inset-y-2.5 after:-inset-x-0.5",
   /** Invisible hit-area expander for 32x32 icon buttons -> 44x44px. */
   hit32: "relative after:content-[''] after:absolute after:-inset-1.5",
   /** Invisible hit-area expander for 36x36 buttons -> 44x44px. */
@@ -79,5 +85,5 @@ export const UI_TOKENS = {
     'shrink-0 px-4 pt-2.5 sm:pt-3 pb-[max(env(safe-area-inset-bottom),12px)] bg-white/[0.04] border-t border-white/[0.14]',
   /** Fixed glass thumb-reach primary CTA bar sitting above the bottom nav + active rest timer. */
   navBottomBar:
-    'fixed left-0 right-0 bottom-[calc(58px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))] sm:bottom-[calc(64px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))] z-40 px-4 py-2 sm:py-2.5 glass-strong rounded-t-[20px] rounded-b-none border-x-0 border-b-0',
+    'fixed left-0 right-0 bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))] z-40 px-4 py-2 sm:py-2.5 glass-strong rounded-t-[20px] rounded-b-none border-x-0 border-b-0 border-t border-white/[0.18] shadow-[0_-10px_28px_rgba(0,0,0,0.45)]',
 } as const;

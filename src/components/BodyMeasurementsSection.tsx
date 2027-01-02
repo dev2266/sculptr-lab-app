@@ -287,8 +287,9 @@ export const BodyMeasurementsSection: React.FC = () => {
                 aria-pressed={unit === u}
                 onClick={() => handleUnitToggle(u)}
                 className={cn(
-                  'min-h-[32px] px-3 rounded-full text-[12px] font-semibold glass-press cursor-pointer',
-                  unit === u ? 'glass-primary-cta rounded-full' : 'text-[#C9CED6] hover:text-[#F2F2F0]'
+                  'min-h-[34px] h-[34px] min-w-[44px] px-3 rounded-full text-[12px] font-semibold glass-press cursor-pointer',
+                  UI_TOKENS.hitY,
+                  unit === u ? 'glass-primary-cta rounded-full !text-[#0E0F10]' : 'text-[#C9CED6] hover:text-[#F2F2F0]'
                 )}
               >
                 {u}
@@ -332,7 +333,7 @@ export const BodyMeasurementsSection: React.FC = () => {
             value={heightInput}
             onChange={(e) => setHeightInput(e.target.value)}
             onBlur={handleHeightBlur}
-            className="w-[80px] h-[40px] px-2 rounded-[14px] glass-input-opaque focus:outline-none text-center text-[14px] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#9AA1AB]"
+            className="w-[80px] h-[44px] min-h-[44px] px-2 rounded-[14px] glass-input-opaque focus:outline-none text-center text-[14px] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#AEB4BD]"
           />
         </div>
         <div className="text-right ml-auto">
@@ -480,7 +481,7 @@ export const BodyMeasurementsSection: React.FC = () => {
                   className={cn(
                     'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-semibold glass-press inline-flex items-center justify-center snap-start',
                     active
-                      ? 'glass-primary-cta'
+                      ? 'glass-primary-cta rounded-full !text-[#0E0F10]'
                       : 'glass-chip text-[#AEB4BD] hover:text-[#F2F2F0]'
                   )}
                 >
@@ -570,9 +571,10 @@ export const BodyMeasurementsSection: React.FC = () => {
           History ({entries.length})
         </h3>
         {entries.length === 0 ? (
-          <p className="text-[0.8125rem] text-[#AEB4BD]">
-            No data — no body measurements logged yet.
-          </p>
+          <div className="flex items-center gap-2 text-[13px] text-[#AEB4BD]">
+            <Ruler size={16} className="text-[#AEB4BD] shrink-0" aria-hidden="true" />
+            <p>No measurements logged yet. Save above to track circumference trends.</p>
+          </div>
         ) : (
           <div className="divide-y divide-white/[0.10] border-t border-white/[0.10]">
             {entries.map((entry, idx) => (

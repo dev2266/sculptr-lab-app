@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Search, ChevronRight, ArrowLeft, Star, TrendingUp, Info } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Search, ChevronRight, ArrowLeft, Star, TrendingUp, Info, AlertCircle } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { analyticsService, ExerciseStats } from '../services/analyticsService';
 import { SetLog, Exercise, WorkoutLog } from '../types';
@@ -108,10 +108,12 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
   const [allWorkouts, setAllWorkouts] = useState<WorkoutLog[]>([]);
   const [activeSource, setActiveSource] = useState<MetricSourceData | null>(null);
   const [statsLoaded, setStatsLoaded] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [showAllEmpty, setShowAllEmpty] = useState(false);
 
-  useEffect(() => {
-    const loadAllStats = async () => {
+  const loadAllStats = useCallback(async () => {
+    try {
+      setLoadError(false);
       const [customList, workouts] = await Promise.all([
         dbService.getCustomExercises(),
         dbService.getWorkouts(),
@@ -122,7 +124,6 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
 
       const statsMap = await analyticsService.getAllExerciseStats();
       setAllStats(statsMap);
-      setStatsLoaded(true);
 
       if (selectedExercise) {
         const refreshed = catalog.find((e) => e.id === selectedExercise.id);
@@ -136,11 +137,18 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
         setStats(s);
         setHistory(h);
       }
-    };
+    } catch {
+      setLoadError(true);
+    } finally {
+      setStatsLoaded(true);
+    }
+  }, [selectedExercise]);
+
+  useEffect(() => {
     loadAllStats();
     window.addEventListener('sculptr-data-changed', loadAllStats);
     return () => window.removeEventListener('sculptr-data-changed', loadAllStats);
-  }, [selectedExercise]);
+  }, [loadAllStats]);
 
   const handleSelectExercise = async (exercise: Exercise) => {
     setSelectedExercise(exercise);
@@ -194,7 +202,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
 
   if (selectedExercise && stats) {
     return (
-      <div className={cn(UI_TOKENS.pageShell, 'lg:max-w-[960px] no-scrollbar')}>
+      <div className={cn(UI_TOKENS.pageShell, 'no-scrollbar')}>
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -314,7 +322,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
           </Reveal>
         ) : (
           <Reveal as="div" delay={40} className="glass-card p-4 space-y-2">
-            <div className="text-[0.8125rem] font-medium text-[#AEB4BD]">Weight progression (kg)</div>
+            <h3 className="text-[0.8125rem] font-medium text-[#AEB4BD]">Weight progression (kg)</h3>
             {dailyChartData.length < 2 ? (
               <div className="py-4 flex flex-col items-center justify-center text-center gap-1.5">
                 <TrendingUp size={18} className="text-[#E8964F]" aria-hidden="true" />
@@ -374,7 +382,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
 
         {history.length > 0 && (
         <div className="space-y-2.5">
-          <div className="text-[0.8125rem] font-medium text-[#AEB4BD]">Session history</div>
+          <h3 className="text-[0.8125rem] font-medium text-[#AEB4BD]">Session history</h3>
             <>
               <ScrollFadeStrip scrollerClassName="flex gap-2 px-0 py-1 scroll-smooth snap-x">
                 {Array.from(new Set(history.map((s) => new Date(s.timestamp).toDateString()))).map((dateStr, i) => {
@@ -484,7 +492,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
   const listToShow = search.trim() || showAllEmpty ? filteredExercises : exercisesWithData;
 
   return (
-    <div className={cn(UI_TOKENS.pageShell, 'lg:max-w-[960px] no-scrollbar')}>
+    <div className={cn(UI_TOKENS.pageShell, 'no-scrollbar')}>
       <div className="flex items-center justify-between gap-2">
         <p className="text-[12px] font-normal text-[#AEB4BD] tabular-nums">
           {search.trim()
@@ -493,11 +501,30 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
         </p>
       </div>
 
-      {statsLoaded && !hasAnyData && !search.trim() && (
+      {statsLoaded && loadError && (
+        <div role="alert" className="glass-card p-5 flex flex-col items-center text-center gap-3">
+          <div className="w-10 h-10 rounded-[14px] glass-lite flex items-center justify-center">
+            <AlertCircle size={20} className="text-[#E8964F]" aria-hidden="true" />
+          </div>
+          <p className="text-[14px] text-[#C9CED6]">Could not load exercise progress stats.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setStatsLoaded(false);
+              loadAllStats();
+            }}
+            className={cn(UI_TOKENS.primaryBtn, 'px-5')}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {statsLoaded && !loadError && !hasAnyData && !search.trim() && (
         <div className="max-h-[240px] glass-card p-4 lg:p-5 flex flex-col gap-3 overflow-hidden">
           <div className="flex items-start gap-3">
             <div className="w-9 h-9 rounded-[14px] glass-lite flex items-center justify-center shrink-0">
-              <TrendingUp size={20} className="text-[#E8964F]" />
+              <TrendingUp size={20} className="text-[#E8964F]" aria-hidden="true" />
             </div>
             <div className="space-y-0.5 min-w-0">
               <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-[#F2F2F0] leading-tight">
@@ -533,14 +560,15 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
         </div>
       )}
 
-      {(hasAnyData || showAllEmpty || search.trim()) && (
+      {!loadError && (hasAnyData || showAllEmpty || search.trim()) && (
         <div className="flex flex-col gap-3">
-          <div className="relative w-full max-w-[560px]">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#E8964F] z-10 pointer-events-none" size={16} />
+          <div className="relative w-full">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#E8964F] z-10 pointer-events-none" size={16} aria-hidden="true" />
             <input
               type="text"
+              aria-label="Search exercises"
               placeholder="Search exercises"
-              className="w-full h-[48px] rounded-[14px] glass-input text-[#F2F2F0] pl-10 pr-4 focus:outline-none text-[15px] placeholder:text-[#9AA1AB]"
+              className="w-full h-[48px] rounded-[14px] glass-input text-[#F2F2F0] pl-10 pr-4 focus:outline-none text-[15px] placeholder:text-[#AEB4BD]"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -556,7 +584,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                 className={cn(
                   'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-semibold inline-flex items-center justify-center snap-start glass-press cursor-pointer',
                   !showAllEmpty
-                    ? 'glass-primary-cta rounded-full'
+                    ? 'glass-primary-cta rounded-full !text-[#0E0F10]'
                     : 'glass-chip text-[#AEB4BD] hover:text-[#F2F2F0]'
                 )}
               >
@@ -571,7 +599,7 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
                 className={cn(
                   'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] font-semibold inline-flex items-center justify-center snap-start glass-press cursor-pointer',
                   showAllEmpty
-                    ? 'glass-primary-cta rounded-full'
+                    ? 'glass-primary-cta rounded-full !text-[#0E0F10]'
                     : 'glass-chip text-[#AEB4BD] hover:text-[#F2F2F0]'
                 )}
               >
@@ -583,37 +611,50 @@ export const ProgressTab: React.FC<ProgressTabProps> = ({ onTabChange }) => {
       )}
 
       {!statsLoaded ? (
-        <div className="flex flex-col gap-3">
-          <div className="h-[48px] glass-input animate-pulse" />
+        <div aria-busy="true" aria-label="Loading exercise progress" className="flex flex-col gap-3">
+          <div className="h-[48px] glass-input skeleton-shimmer" />
           <div className="flex items-center gap-2">
-            <div className="h-[44px] w-24 rounded-full glass-chip animate-pulse" />
-            <div className="h-[44px] w-20 rounded-full glass-chip animate-pulse" />
+            <div className="h-[44px] w-24 rounded-full glass-chip skeleton-shimmer" />
+            <div className="h-[44px] w-20 rounded-full glass-chip skeleton-shimmer" />
           </div>
-          <div className="glass-lite divide-y divide-white/[0.12] overflow-hidden lg:grid lg:grid-cols-2 lg:divide-y-0 lg:gap-3 lg:bg-transparent lg:bg-none lg:border-0 lg:shadow-none lg:overflow-visible">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {[1, 2, 3, 4, 5, 6].map((idx) => (
-              <div key={idx} className="min-h-[60px] sm:min-h-[76px] px-3.5 sm:px-4 py-2 sm:py-2.5 flex items-center gap-3 rounded-[20px] lg:glass-lite">
-                <div className="w-[44px] h-[44px] sm:w-[56px] sm:h-[56px] rounded-[12px] bg-white/10 animate-pulse shrink-0" />
-                <div className="flex-1 space-y-1.5 min-w-0">
-                  <div className="h-3.5 w-32 rounded bg-white/10 animate-pulse" />
-                  <div className="h-3 w-20 rounded bg-white/10 animate-pulse" />
+              <div key={idx} className="min-h-[124px] p-4 flex flex-col justify-between gap-3 rounded-[20px] glass-lite">
+                <div className="flex items-center gap-3">
+                  <div className="w-[44px] h-[44px] sm:w-[56px] sm:h-[56px] rounded-[12px] skeleton-shimmer shrink-0" />
+                  <div className="flex-1 space-y-1.5 min-w-0">
+                    <div className="h-3.5 w-32 rounded skeleton-shimmer" />
+                    <div className="h-3 w-20 rounded skeleton-shimmer" />
+                  </div>
                 </div>
-                <div className="space-y-1.5 shrink-0 flex flex-col items-end">
-                  <div className="h-3.5 w-14 rounded bg-white/10 animate-pulse" />
-                  <div className="h-2.5 w-16 rounded bg-white/10 animate-pulse" />
-                </div>
+                <div className="h-6 w-full rounded skeleton-shimmer" />
               </div>
             ))}
           </div>
         </div>
-      ) : listToShow.length === 0 ? (
+      ) : loadError ? null : listToShow.length === 0 ? (
         search.trim() ? (
-          <div className="glass-card p-4 text-center space-y-1">
-            <p className="text-[0.9375rem] font-medium text-[#F2F2F0]">No exercises found</p>
-            <p className="text-[0.75rem] text-[#AEB4BD]">Try a different name or muscle group.</p>
+          <div className="glass-card p-5 flex flex-col items-center text-center gap-3">
+            <div className="w-10 h-10 rounded-[14px] glass-lite flex items-center justify-center">
+              <Search size={18} className="text-[#AEB4BD]" aria-hidden="true" />
+            </div>
+            <p className="text-[14px] text-[#C9CED6]">
+              No exercises match &ldquo;{search.trim()}&rdquo;.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                haptics.light();
+                setSearch('');
+              }}
+              className={cn(UI_TOKENS.secondaryBtnNested, 'px-4')}
+            >
+              Clear search
+            </button>
           </div>
         ) : null
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
           {listToShow.map((exercise, idx) => {
             const exStats = allStats[exercise.id];
             const mediaBadge = getExerciseMediaBadge(exercise.id);

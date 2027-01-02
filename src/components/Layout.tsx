@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { Home, Dumbbell, Library, TrendingUp, Calendar, Trophy, Settings, Activity } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { UI_TOKENS } from '../lib/uiTokens';
 import { lazyWithRetry } from '../lib/lazyWithRetry';
 import { ErrorBoundary } from './ErrorBoundary';
 import { usePrefersReducedMotion } from './Reveal';
@@ -140,24 +141,27 @@ export const Layout: React.FC<LayoutProps> = ({
       {!isHome && (() => {
         const activeTabMeta = TABS.find((t) => t.id === activeTab);
         return (
-          <header className="sticky top-0 z-40 pt-[env(safe-area-inset-top)] glass rounded-none border-x-0 border-t-0 will-change-transform shrink-0">
+          <header
+            aria-hidden={showSettings || undefined}
+            className="sticky top-0 z-40 pt-[env(safe-area-inset-top)] glass rounded-none border-x-0 border-t-0 will-change-transform shrink-0"
+          >
             <div className="h-[52px] sm:h-[56px] px-4 md:px-6 max-w-2xl md:max-w-3xl lg:max-w-[1180px] box-border mx-auto flex items-center justify-between gap-3">
               <div className="min-w-0 flex flex-col justify-center">
                 <span className="text-[11px] sm:text-[12px] font-semibold tracking-[0.16em] uppercase text-[#AEB4BD] leading-none whitespace-nowrap">
                   SCULPTR LAB
                 </span>
-                <span className="text-[15px] sm:text-[17px] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight truncate mt-0.5">
+                <h1 className="text-[15px] sm:text-[17px] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight truncate mt-0.5">
                   {activeTabMeta?.label || 'Sculptr Lab'}
-                </span>
+                </h1>
               </div>
 
               <button
                 type="button"
                 onClick={openSettings}
                 aria-label="Open settings"
-                className="w-[40px] h-[40px] min-w-[40px] min-h-[40px] sm:w-[44px] sm:h-[44px] sm:min-w-[44px] sm:min-h-[44px] rounded-full glass glass-press flex items-center justify-center text-[#F2F2F0] shrink-0 cursor-pointer"
+                className={UI_TOKENS.iconCircle}
               >
-                <Settings size={20} strokeWidth={1.75} />
+                <Settings size={20} strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
           </header>
@@ -165,7 +169,8 @@ export const Layout: React.FC<LayoutProps> = ({
       })()}
 
       <main
-        className="relative w-full pb-[calc(78px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))] sm:pb-[calc(88px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))]"
+        aria-hidden={showSettings || undefined}
+        className={cn('relative w-full', UI_TOKENS.bottomPadNav)}
       >
         <LayoutActionsContext.Provider
           value={{ openSettings, scrollContainerRef }}
@@ -181,6 +186,7 @@ export const Layout: React.FC<LayoutProps> = ({
 
       <nav
         aria-label="Primary navigation"
+        aria-hidden={showSettings || undefined}
         className="fixed bottom-0 left-0 right-0 h-[calc(58px+env(safe-area-inset-bottom))] sm:h-[calc(64px+env(safe-area-inset-bottom))] bg-[#0C0D11]/75 bg-[linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.08))] backdrop-blur-[20px] backdrop-saturate-[165%] border-t border-white/[0.16] rounded-t-[20px] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_-8px_32px_rgba(0,0,0,0.35)] px-1 sm:px-1.5 md:px-6 pb-[env(safe-area-inset-bottom)] z-50 will-change-transform"
       >
         <div className="flex items-center justify-between gap-0.5 sm:gap-1 h-[58px] sm:h-[64px] max-w-2xl md:max-w-3xl lg:max-w-[1180px] box-border mx-auto">
@@ -221,13 +227,13 @@ export const Layout: React.FC<LayoutProps> = ({
                 >
                   <div className="h-[56px] px-4 md:px-6 border-b border-white/[0.14]">
                     <div className="h-full max-w-2xl md:max-w-3xl lg:max-w-[1180px] box-border mx-auto flex items-center justify-between">
-                      <div className="h-4 w-24 rounded bg-white/10 animate-pulse" />
-                      <div className="w-10 h-10 rounded-full glass-lite animate-pulse" />
+                      <div className="h-4 w-24 rounded skeleton-shimmer" />
+                      <div className="w-10 h-10 rounded-full glass-lite skeleton-shimmer" />
                     </div>
                   </div>
                   <div className="p-4 md:px-6 space-y-3 max-w-2xl md:max-w-3xl lg:max-w-[1180px] box-border w-full mx-auto">
-                    <div className="h-[112px] glass-card animate-pulse" />
-                    <div className="h-[168px] glass-card animate-pulse" />
+                    <div className="h-[112px] glass-card skeleton-shimmer" />
+                    <div className="h-[168px] glass-card skeleton-shimmer" />
                   </div>
                 </div>
               }

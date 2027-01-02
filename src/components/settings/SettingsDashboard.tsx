@@ -282,7 +282,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
 
   return (
     <div className="flex-1 overflow-y-auto no-scrollbar">
-      <div className="px-4 md:px-6 pt-3 pb-8 max-w-2xl md:max-w-3xl lg:max-w-[1180px] box-border w-full mx-auto space-y-3 lg:grid lg:grid-cols-2 lg:gap-5 lg:items-start lg:space-y-0">
+      <div className="px-4 md:px-6 pt-3 pb-[max(calc(env(safe-area-inset-bottom)+32px),32px)] max-w-2xl md:max-w-3xl lg:max-w-[1180px] box-border w-full mx-auto space-y-3 lg:grid lg:grid-cols-2 lg:gap-5 lg:items-start lg:space-y-0">
       <FirstSaveExportReminder
         onExportClick={handleExport}
         actionLabel="Export JSON now"
@@ -296,13 +296,13 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
       <div className="space-y-3 min-w-0">
       {/* Account */}
       <Reveal as="section" index={0} className="space-y-1.5">
-        <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Account</div>
+        <h2 className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Account</h2>
         <div className={cn(UI_TOKENS.card, 'overflow-hidden')}>
           {isGuest ? (
             <button
               type="button"
               onClick={signIn}
-              className="w-full flex items-center px-4 py-2 min-h-[56px] max-h-[64px] hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
+              className="w-full flex items-center px-4 py-2.5 min-h-[56px] hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
             >
               <div className="w-10 h-10 rounded-full bg-white/[0.06] border border-white/[0.14] flex items-center justify-center mr-3 shrink-0">
                 <User size={18} className="text-[#AEB4BD]" />
@@ -320,7 +320,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('profile')}
-              className="w-full flex items-center px-4 py-2 min-h-[56px] max-h-[64px] hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
+              className="w-full flex items-center px-4 py-2.5 min-h-[56px] hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
             >
               <div className="w-10 h-10 rounded-full bg-white/[0.06] border border-white/[0.14] flex items-center justify-center mr-3 overflow-hidden shrink-0">
                 {user?.photoURL ? (
@@ -354,7 +354,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
 
       {/* Training Preferences */}
       <Reveal as="section" index={1} className="space-y-1.5">
-        <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Training preferences</div>
+        <h2 className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Training preferences</h2>
         <div className={cn(UI_TOKENS.card, 'divide-y divide-white/[0.08] overflow-hidden')}>
           <SettingsRow
             icon={Smartphone}
@@ -424,7 +424,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
           className="text-[16px] hidden"
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Data &amp; storage</div>
+          <h2 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Data &amp; storage</h2>
           <LastExportedBadge />
         </div>
         <div className={cn(UI_TOKENS.card, 'divide-y divide-white/[0.08] overflow-hidden')}>
@@ -499,7 +499,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
 
       {/* Integrations */}
       <Reveal as="section" index={3} className="space-y-1.5">
-        <div className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Integrations</div>
+        <h2 className="text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Integrations</h2>
         <div className={cn(UI_TOKENS.card, 'overflow-hidden')}>
           <div className="w-full flex items-center px-4 py-2 min-h-[60px] text-left gap-3">
             <div className="w-9 h-9 rounded-[12px] flex items-center justify-center bg-white/[0.06] border border-white/[0.14] text-[#E8964F] shrink-0">
@@ -529,7 +529,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
 
       {/* App & Help */}
       <Reveal as="section" index={4} className="space-y-1.5">
-        <div className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Appearance, legal &amp; support</div>
+        <h2 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#AEB4BD]">Appearance, legal &amp; support</h2>
         <div className={cn(UI_TOKENS.card, 'divide-y divide-white/[0.08] overflow-hidden')}>
           <SettingsRow
             icon={Sun}

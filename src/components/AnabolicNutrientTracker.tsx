@@ -761,9 +761,9 @@ export const AnabolicNutrientTracker: React.FC<{
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0 flex-1">
-              <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-[#F2F2F0] leading-tight">
+              <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-[#F2F2F0] leading-tight">
                 Daily nutrition
-              </h3>
+              </h2>
               <p className="text-[12px] text-[#AEB4BD] leading-tight truncate mt-0.5">
                 {entries.length > 0
                   ? `${entries.length} logged · ${Math.round(totalCalories)} kcal`
@@ -917,7 +917,7 @@ export const AnabolicNutrientTracker: React.FC<{
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <h3 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">Food tracking</h3>
+              <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">Food tracking</h2>
               <p className="text-[0.75rem] text-[#AEB4BD] truncate">
                 {bodyWeightSource.isDefault
                   ? 'No body weight logged · default protein target'
@@ -1555,7 +1555,7 @@ export const AnabolicNutrientTracker: React.FC<{
                             aria-label="Search food"
                             value={searchQuery}
                             onChange={(e) => handleSearchChange(e.target.value)}
-                            className="w-full h-full bg-transparent border-0 outline-none text-[15px] text-[#F2F2F0] placeholder:text-[#9AA1AB] focus:outline-none"
+                            className="w-full h-full bg-transparent border-0 outline-none text-[15px] text-[#F2F2F0] placeholder:text-[#AEB4BD] focus:outline-none"
                           />
                           {searchQuery && (
                             <button
@@ -1665,7 +1665,7 @@ export const AnabolicNutrientTracker: React.FC<{
                                 setFormError(null);
                                 setNewFood({ ...newFood, name: e.target.value });
                               }}
-                              className="flex-1 min-w-[110px] h-[48px] text-right bg-transparent border-0 outline-none text-[15px] text-[#F2F2F0] placeholder:text-[#9AA1AB] focus:outline-none"
+                              className="flex-1 min-w-[110px] h-[48px] text-right bg-transparent border-0 outline-none text-[15px] text-[#F2F2F0] placeholder:text-[#AEB4BD] focus:outline-none"
                             />
                           </div>
 
@@ -1715,7 +1715,7 @@ export const AnabolicNutrientTracker: React.FC<{
                                       : ' ';
                                   handleQtyChange(nextAmt.trim() ? `${nextAmt}${sep}${amountParts.unit}` : '');
                                 }}
-                                className="w-[110px] h-[48px] text-right bg-transparent border-0 outline-none text-[15px] tabular-nums text-[#F2F2F0] placeholder:text-[#9AA1AB] focus:outline-none"
+                                className="w-[110px] h-[48px] text-right bg-transparent border-0 outline-none text-[15px] tabular-nums text-[#F2F2F0] placeholder:text-[#AEB4BD] focus:outline-none"
                               />
                               <div className="relative inline-flex items-center gap-1 min-h-[44px] shrink-0">
                                 <span className="text-[15px] text-[#C9CED6] pointer-events-none">{amountParts.unit}</span>
@@ -1805,7 +1805,7 @@ export const AnabolicNutrientTracker: React.FC<{
                                     setFormError(null);
                                     row.onChange(e.target.value);
                                   }}
-                                  className="w-[110px] h-[48px] text-right bg-transparent border-0 outline-none text-[15px] tabular-nums text-[#F2F2F0] placeholder:text-[#9AA1AB] focus:outline-none"
+                                  className="w-[110px] h-[48px] text-right bg-transparent border-0 outline-none text-[15px] tabular-nums text-[#F2F2F0] placeholder:text-[#AEB4BD] focus:outline-none"
                                 />
                               </div>
                             ))}

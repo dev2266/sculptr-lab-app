@@ -60,9 +60,9 @@ export const LocalOnlyNotice: React.FC<LocalOnlyNoticeProps> = ({
         </div>
         <div className="min-w-0 flex-1 flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-4">
           <div className="min-w-0">
-            <h3 className="text-[14px] font-semibold text-[#F2F2F0] leading-tight">
+            <p className="text-[14px] font-semibold text-[#F2F2F0] leading-tight">
               Stored locally on this device
-            </h3>
+            </p>
             <p className="text-[13px] text-[#C9CED6] leading-[1.45] mt-0.5">
               Your workouts, meals, measurements, and custom exercises stay inside this browser on this device. Clearing browser data removes them unless you export a JSON backup.
             </p>
@@ -124,10 +124,10 @@ export const FirstSaveExportReminder: React.FC<FirstSaveExportReminderProps> = (
         </div>
         <div className="min-w-0 flex-1 space-y-2">
           <div>
-            <h3 className="text-[0.9375rem] font-semibold text-[#F2F2F0] leading-tight">
+            <p className="text-[0.9375rem] font-semibold text-[#F2F2F0] leading-tight">
               First entry saved locally
-            </h3>
-            <p className="text-[0.75rem] text-[#AEB4BD] leading-relaxed mt-1">
+            </p>
+            <p className="text-[13px] text-[#AEB4BD] leading-relaxed mt-1">
               Keep a copy safe — export a JSON backup anytime from Settings or your Vault so browser cleanups never erase your logbook.
             </p>
           </div>

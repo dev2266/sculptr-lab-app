@@ -402,6 +402,7 @@ export const TrainingTab: React.FC = () => {
     }
   }, [activePlan, activeDay]);
   const isReduced = usePrefersReducedMotion();
+  const [recoveryExpanded, setRecoveryExpanded] = useState(false);
   const [detailExerciseId, setDetailExerciseId] = useState<string | null>(null);
   const [expandedExerciseIds, setExpandedExerciseIds] = useState<Record<string, boolean>>({});
   const [animatingExerciseIds, setAnimatingExerciseIds] = useState<Record<string, boolean>>({});
@@ -2189,13 +2190,17 @@ export const TrainingTab: React.FC = () => {
     return `${muscles.slice(0, 3).join(', ')} +${muscles.length - 3}`;
   }, [dayExercises]);
 
+  const dayContextPrefix = isViewingRestDay
+    ? ''
+    : `${formatSplitDayChipLabel(activeDay)} · Week ${activeVariant} variation · `;
+
   const workoutSubtitle = isViewingRestDay
     ? todayRestLogged
       ? 'Logged for today · streak preserved'
       : 'Active recovery & sleep'
     : hasActiveSession
-    ? `${totalSets > 0 ? `${totalSets} sets · ` : ''}${formatElapsed(workoutElapsedTime)}${workoutMusclesText ? ` · ${workoutMusclesText}` : ` · ${dayExercises.length} ${dayExercises.length === 1 ? 'exercise' : 'exercises'}`}`
-    : `${totalSets > 0 ? `${totalSets} sets · ` : ''}${estimatedMinutes} min${workoutMusclesText ? ` · ${workoutMusclesText}` : ` · ${dayExercises.length} ${dayExercises.length === 1 ? 'exercise' : 'exercises'}`}`;
+    ? `${dayContextPrefix}${totalSets > 0 ? `${totalSets} sets · ` : ''}${formatElapsed(workoutElapsedTime)}${workoutMusclesText ? ` · ${workoutMusclesText}` : ` · ${dayExercises.length} ${dayExercises.length === 1 ? 'exercise' : 'exercises'}`}`
+    : `${dayContextPrefix}${totalSets > 0 ? `${totalSets} sets · ` : ''}${estimatedMinutes} min${workoutMusclesText ? ` · ${workoutMusclesText}` : ` · ${dayExercises.length} ${dayExercises.length === 1 ? 'exercise' : 'exercises'}`}`;
 
   useEffect(() => {
     return () => {
@@ -2234,48 +2239,80 @@ export const TrainingTab: React.FC = () => {
     }));
   };
 
+  const hasAnyRecoveryData = muscleRecoveryChips.some((c) => c.recoveryPercent !== null);
+
   return (
-    <div className="relative w-full max-w-2xl md:max-w-3xl lg:max-w-[1180px] box-border mx-auto min-h-[calc(100dvh-52px-env(safe-area-inset-top))] px-4 md:px-6 pt-3 pb-4 scroll-pt-[128px]">
-      {/* 2. TOP ROW: muscle recovery % chips with scroll-reactive fades */}
-      <ScrollFadeStrip
-        ariaLabel="Muscle recovery"
-        scrollerClassName="flex items-center gap-2 py-0.5 flex-nowrap scroll-smooth snap-x"
-      >
-        {muscleRecoveryChips.map((chip) => (
-          <div
-            key={chip.id}
-            data-recovery-status={chip.status}
-            aria-label={`${chip.label}: ${chip.displayValue} ${chip.statusLabel}`}
-            className="shrink-0 h-[36px] min-h-[36px] px-3 rounded-full glass-chip inline-flex items-center gap-1.5 whitespace-nowrap snap-start"
+    <div className="relative w-full max-w-2xl md:max-w-3xl lg:max-w-[1180px] box-border mx-auto min-h-[calc(100dvh-52px-env(safe-area-inset-top))] px-4 md:px-6 pt-3 pb-6 scroll-pt-[128px]">
+      {/* 2. TOP ROW: muscle recovery % chips (collapsed to 1 pill when all No data) */}
+      {!hasAnyRecoveryData && !recoveryExpanded ? (
+        <div className="flex items-center">
+          <button
+            type="button"
+            onClick={() => {
+              haptics.light();
+              setRecoveryExpanded(true);
+            }}
+            aria-expanded={false}
+            className={cn(UI_TOKENS.chip, 'text-[#C9CED6] hover:text-[#F2F2F0]')}
           >
-            <span className="text-[12px] font-medium text-[#C9CED6] leading-none">
-              {chip.label}
-            </span>
-            {chip.recoveryPercent === null ? (
-              <span className="text-[12px] font-medium text-[#AEB4BD] leading-none tabular-nums">
-                {chip.displayValue} {chip.statusLabel}
-              </span>
-            ) : (
-              <span
-                className={cn(
-                  'text-[12px] font-semibold tabular-nums leading-none',
-                  chip.status === 'rested' ? 'text-[#F2F2F0]' : 'text-[#E8964F]'
-                )}
+            <span>Muscle recovery: No data yet</span>
+            <ChevronDown size={14} className="text-[#AEB4BD]" aria-hidden="true" />
+          </button>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 min-w-0">
+          <ScrollFadeStrip
+            ariaLabel="Muscle recovery"
+            className="flex-1 min-w-0"
+            scrollerClassName="flex items-center gap-2 py-0.5 flex-nowrap scroll-smooth snap-x"
+          >
+            {muscleRecoveryChips.map((chip) => (
+              <div
+                key={chip.id}
+                data-recovery-status={chip.status}
+                aria-label={`${chip.label}: ${chip.displayValue} ${chip.statusLabel}`}
+                className="shrink-0 h-[34px] min-h-[34px] px-3 rounded-full glass-chip inline-flex items-center gap-1.5 whitespace-nowrap snap-start"
               >
-                {chip.displayValue}
-              </span>
-            )}
-          </div>
-        ))}
-      </ScrollFadeStrip>
+                <span className="text-[12px] font-medium text-[#C9CED6] leading-none">
+                  {chip.label}
+                </span>
+                {chip.recoveryPercent === null ? (
+                  <span className="text-[12px] font-medium text-[#AEB4BD] leading-none tabular-nums">
+                    {chip.displayValue} {chip.statusLabel}
+                  </span>
+                ) : (
+                  <span
+                    className={cn(
+                      'text-[12px] font-semibold tabular-nums leading-none',
+                      chip.status === 'rested' ? 'text-[#F2F2F0]' : 'text-[#E8964F]'
+                    )}
+                  >
+                    {chip.displayValue}
+                  </span>
+                )}
+              </div>
+            ))}
+          </ScrollFadeStrip>
+          {!hasAnyRecoveryData && (
+            <button
+              type="button"
+              onClick={() => setRecoveryExpanded(false)}
+              aria-label="Collapse muscle recovery chips"
+              className={cn(UI_TOKENS.chip, 'shrink-0 px-2.5 text-[#AEB4BD]')}
+            >
+              Hide
+            </button>
+          )}
+        </div>
+      )}
 
       {/* 3. Title + Subtitle + Check-in / History quick icons */}
-      <div className="mt-3 flex items-start justify-between gap-3">
+      <div className="mt-2.5 flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="text-[20px] font-bold text-[#F2F2F0] leading-tight tracking-[-0.02em] text-left break-words whitespace-normal">
+          <h2 className="text-[20px] font-bold text-[#F2F2F0] leading-tight tracking-[-0.02em] text-left break-words whitespace-normal">
             {workoutTitle}
-          </h1>
-          <p className="mt-1 text-[13px] text-[#C9CED6] tabular-nums break-words whitespace-normal leading-snug">
+          </h2>
+          <p className="mt-0.5 text-[13px] text-[#C9CED6] tabular-nums break-words whitespace-normal leading-snug">
             {workoutSubtitle}
           </p>
         </div>
@@ -2290,7 +2327,7 @@ export const TrainingTab: React.FC = () => {
             aria-label="Open check-in camera"
             className={cn(UI_TOKENS.iconCircle, 'text-[#C9CED6] hover:text-[#F2F2F0]')}
           >
-            <Camera size={20} />
+            <Camera size={20} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -2301,14 +2338,14 @@ export const TrainingTab: React.FC = () => {
             aria-label="Open workout history"
             className={cn(UI_TOKENS.iconCircle, 'text-[#C9CED6] hover:text-[#F2F2F0]')}
           >
-            <Calendar size={20} />
+            <Calendar size={20} aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {/* 4. Programme / Day / Week compact selector chips */}
-      <div className="mt-3 flex flex-col gap-2">
-        <ScrollFadeStrip scrollerClassName="flex gap-2 py-0.5 scroll-smooth snap-x">
+      <div className="mt-2.5 flex flex-col gap-1.5">
+        <ScrollFadeStrip scrollerClassName="flex gap-1.5 py-0.5 scroll-smooth snap-x">
           {PLANS.map((plan) => (
             <button
               key={plan}
@@ -2320,10 +2357,11 @@ export const TrainingTab: React.FC = () => {
                 setExpandedExerciseIds({});
               }}
               className={cn(
-                'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] flex items-center justify-center snap-start glass-press cursor-pointer',
+                UI_TOKENS.chip,
+                'shrink-0 snap-start',
                 activePlan === plan
-                  ? 'glass-primary-cta rounded-full font-semibold'
-                  : 'glass-chip text-[#C9CED6] hover:text-[#F2F2F0] font-medium'
+                  ? '!bg-none glass-primary-cta rounded-full !border-transparent !text-[#0E0F10] font-semibold'
+                  : 'text-[#C9CED6] hover:text-[#F2F2F0] font-medium'
               )}
             >
               {PLAN_LABELS[plan]}
@@ -2331,11 +2369,14 @@ export const TrainingTab: React.FC = () => {
           ))}
         </ScrollFadeStrip>
 
-        <ScrollFadeStrip scrollerClassName="flex gap-2 py-0.5 scroll-smooth snap-x">
+        <ScrollFadeStrip scrollerClassName="flex gap-1.5 py-0.5 scroll-smooth snap-x">
           {SPLIT_DAYS.map((day) => {
             const chipLabel = formatSplitDayChipLabel(day);
             const isTodayDay = day === todaySplitDay;
             const isSelected = activeDay === day;
+            const dayFocus = isPlanRestDay(activePlan, day)
+              ? 'Rest'
+              : toTitleCaseFocus(getPlanDayFocusLabel(activePlan, day));
             return (
               <button
                 key={day}
@@ -2345,14 +2386,16 @@ export const TrainingTab: React.FC = () => {
                   setActiveDay(day);
                   setExpandedExerciseIds({});
                 }}
-                aria-label={`${chipLabel}${isTodayDay ? ' (Today)' : ''}`}
+                title={`${day} · ${dayFocus}`}
+                aria-label={`${day} (${dayFocus})${isTodayDay ? ' · Today' : ''}`}
                 className={cn(
-                  'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] tabular-nums inline-flex items-center justify-center gap-1.5 snap-start glass-press cursor-pointer',
+                  UI_TOKENS.chip,
+                  'shrink-0 tabular-nums snap-start',
                   isSelected
-                    ? 'glass-primary-cta rounded-full font-semibold'
+                    ? '!bg-none glass-primary-cta rounded-full !border-transparent !text-[#0E0F10] font-semibold'
                     : isTodayDay
-                    ? 'glass-chip !border-[1.5px] !border-[#E8964F] text-[#F2F2F0] font-medium'
-                    : 'glass-chip text-[#C9CED6] hover:text-[#F2F2F0] font-medium'
+                    ? '!border-[1.5px] !border-[#E8964F] text-[#F2F2F0] font-medium'
+                    : 'text-[#C9CED6] hover:text-[#F2F2F0] font-medium'
                 )}
               >
                 {isTodayDay && !isSelected && (
@@ -2375,7 +2418,7 @@ export const TrainingTab: React.FC = () => {
         </ScrollFadeStrip>
 
         {!isViewingRestDay && (
-          <ScrollFadeStrip scrollerClassName="flex gap-2 py-0 sm:py-0.5 scroll-smooth">
+          <ScrollFadeStrip scrollerClassName="flex gap-1.5 py-0.5 scroll-smooth">
             {[1, 2, 3].map((v) => (
               <button
                 key={v}
@@ -2384,12 +2427,13 @@ export const TrainingTab: React.FC = () => {
                   haptics.light();
                   setActiveVariant(v as 1 | 2 | 3);
                 }}
-                aria-label={`Week ${v} variation`}
+                aria-label={`Week ${v} exercise variation`}
                 className={cn(
-                  'shrink-0 whitespace-nowrap min-h-[44px] h-[44px] px-3.5 rounded-full text-[13px] tabular-nums flex items-center justify-center glass-press',
+                  UI_TOKENS.chip,
+                  'shrink-0 tabular-nums',
                   activeVariant === v
-                    ? 'glass-primary-cta font-semibold'
-                    : 'glass-chip text-[#AEB4BD] hover:text-[#F2F2F0] font-medium'
+                    ? '!bg-none glass-primary-cta rounded-full !border-transparent !text-[#0E0F10] font-semibold'
+                    : 'text-[#AEB4BD] hover:text-[#F2F2F0] font-medium'
                 )}
               >
                 Week {v}
@@ -2401,7 +2445,7 @@ export const TrainingTab: React.FC = () => {
 
       {/* Main Content — 12-column desktop grid (7 cols exercises/protocol + 5 cols summary/sidebar) */}
       {isViewingRestDay ? (
-        <div className="mt-3 flex flex-col gap-3 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start pb-2 sm:pb-6">
+        <div className="mt-3 flex flex-col gap-3 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start pb-6">
           <div className="space-y-3 lg:col-span-7 min-w-0">
             <div className="rounded-[20px] glass-card p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -2491,7 +2535,7 @@ export const TrainingTab: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="mt-3 pb-2 sm:pb-6 flex flex-col gap-3 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
+        <div className="mt-3 pb-6 flex flex-col gap-3 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
           <div className="lg:col-span-7 min-w-0">
           {dayExercises.length === 0 && (
             <div className="rounded-[20px] glass-card p-4 mb-3 flex flex-col gap-3">
@@ -2841,7 +2885,10 @@ export const TrainingTab: React.FC = () => {
                                     });
                                     setSetRows((prev) => ({ ...prev, [exercise.id]: nextRows }));
                                   }}
-                                  className="min-h-[32px] px-2.5 rounded-[12px] glass-dense glass-press text-[#E8964F] font-medium shrink-0"
+                                  className={cn(
+                                    'min-h-[34px] px-2.5 rounded-[12px] glass-dense glass-press text-[#E8964F] font-medium shrink-0',
+                                    UI_TOKENS.hitY
+                                  )}
                                 >
                                   Apply ramp est.
                                 </button>
@@ -3115,7 +3162,7 @@ export const TrainingTab: React.FC = () => {
                                             aria-pressed={active}
                                             onClick={() => handleSetRpe(exercise.id, rIdx, val)}
                                             className={cn(
-                                              'min-h-[40px] min-w-[40px] px-2.5 rounded-[16px] text-[0.8125rem] font-semibold tabular-nums glass-press inline-flex items-center justify-center',
+                                              'min-h-[44px] min-w-[44px] px-2.5 rounded-[16px] text-[0.8125rem] font-semibold tabular-nums glass-press inline-flex items-center justify-center',
                                               active
                                                 ? 'glass-primary-cta'
                                                 : 'glass-dense text-[#AEB4BD] hover:text-[#F2F2F0]'
@@ -3132,26 +3179,26 @@ export const TrainingTab: React.FC = () => {
                                     <button
                                       type="button"
                                       onClick={() => handleToggleWarmup(exercise.id, rIdx)}
-                                      className="min-h-[40px] px-3 rounded-[16px] glass-dense glass-press text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1"
+                                      className="min-h-[44px] px-3 rounded-[16px] glass-dense glass-press text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1"
                                     >
-                                      <Flame size={14} className="text-[#E8964F]" />
+                                      <Flame size={14} className="text-[#E8964F]" aria-hidden="true" />
                                       {row.isWarmup ? 'Working set' : 'Warm-up'}
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => handleDuplicateSet(exercise.id, rIdx)}
-                                      className="min-h-[40px] px-3 rounded-[16px] glass-dense glass-press text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1"
+                                      className="min-h-[44px] px-3 rounded-[16px] glass-dense glass-press text-[0.8125rem] font-medium text-[#F2F2F0] inline-flex items-center gap-1"
                                     >
-                                      <Copy size={14} />
+                                      <Copy size={14} aria-hidden="true" />
                                       Duplicate
                                     </button>
                                     {rows.length > 1 && (
                                       <button
                                         type="button"
                                         onClick={() => handleRemoveSet(exercise.id, rIdx)}
-                                        className="min-h-[40px] px-3 rounded-[16px] glass-dense glass-press text-[0.8125rem] font-medium text-[#E8964F] inline-flex items-center gap-1"
+                                        className="min-h-[44px] px-3 rounded-[16px] glass-dense glass-press text-[0.8125rem] font-medium text-[#E8964F] inline-flex items-center gap-1"
                                       >
-                                        <Trash2 size={14} />
+                                        <Trash2 size={14} aria-hidden="true" />
                                         Remove
                                       </button>
                                     )}
@@ -3695,7 +3742,7 @@ export const TrainingTab: React.FC = () => {
 
       {/* 8. Mobile sticky bottom CTA (above bottom nav / safe-area) */}
       {(!isViewingRestDay || hasActiveSession) && (
-        <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))] z-30 glass-strong rounded-[20px] p-2.5 space-y-2 lg:hidden">
+        <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px))] z-30 glass-strong rounded-[20px] border-t border-white/[0.18] shadow-[0_-10px_28px_rgba(0,0,0,0.45)] p-2.5 space-y-2 lg:hidden">
           {!hasActiveSession && lastFinishedSummary && (
             <button
               type="button"
@@ -3791,7 +3838,7 @@ export const TrainingTab: React.FC = () => {
         {showAddModal && (
           <motion.div
             {...BACKDROP_MOTION_PROPS}
-            className="fixed inset-0 z-[300] bg-black/65 flex flex-col justify-end"
+            className="fixed inset-0 z-[460] bg-black/65 flex flex-col justify-end"
           >
             <motion.div
               {...SHEET_MOTION_PROPS}
@@ -3917,7 +3964,7 @@ export const TrainingTab: React.FC = () => {
         {showFinishConfirm && (
           <motion.div
             {...BACKDROP_MOTION_PROPS}
-            className="fixed inset-0 z-[400] bg-black/65 flex items-center justify-center p-4"
+            className="fixed inset-0 z-[460] bg-black/65 flex items-center justify-center p-4"
           >
             <motion.div
               {...SHEET_MOTION_PROPS}
@@ -3966,7 +4013,7 @@ export const TrainingTab: React.FC = () => {
         {exerciseToDelete && (
           <motion.div
             {...BACKDROP_MOTION_PROPS}
-            className="fixed inset-0 z-[400] bg-black/65 flex items-center justify-center p-4"
+            className="fixed inset-0 z-[460] bg-black/65 flex items-center justify-center p-4"
           >
             <motion.div
               {...SHEET_MOTION_PROPS}

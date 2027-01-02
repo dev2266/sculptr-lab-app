@@ -24,7 +24,6 @@ import { MuscleDetailSheet } from './MuscleDetailSheet';
 import { UnifiedExerciseDetailModal } from './ExerciseDetailView';
 import { deriveSubMuscleStatuses, SubMuscleId } from '../lib/subMuscles';
 import {
-  FirstSaveExportReminder,
   LastExportedBadge,
   LocalOnlyNotice,
 } from './BackupTrustNotices';
@@ -83,6 +82,7 @@ export const FoundationTab: React.FC = () => {
   const [localProtein, setLocalProtein] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [saveState, setSaveState] = useState<'saved' | 'saving' | 'unsaved' | 'error'>('saved');
   const [lastSavedTime, setLastSavedTime] = useState<string | null>(null);
   const [vaultItems, setVaultItems] = useState(['backup', 'import', 'report', 'reset']);
@@ -111,65 +111,71 @@ export const FoundationTab: React.FC = () => {
   };
 
   const loadData = async () => {
-    const today = toLocalDateKey(new Date());
-    const data = await dbService.getRecovery(today);
+    try {
+      setLoadError(false);
+      const today = toLocalDateKey(new Date());
+      const data = await dbService.getRecovery(today);
 
-    const entries = await dbService.getNutrientEntries();
-    const todayEntries = entries.filter((e) => {
-      const entryDate = e.date || toLocalDateKey(new Date(e.timestamp));
-      return entryDate === today;
-    });
-    const totalNutrientProtein = todayEntries.reduce((sum, e) => sum + e.protein, 0);
+      const entries = await dbService.getNutrientEntries();
+      const todayEntries = entries.filter((e) => {
+        const entryDate = e.date || toLocalDateKey(new Date(e.timestamp));
+        return entryDate === today;
+      });
+      const totalNutrientProtein = todayEntries.reduce((sum, e) => sum + e.protein, 0);
 
-    const realWeight =
-      data && Number.isFinite(data.bodyWeightKg) && data.bodyWeightKg > 0 ? data.bodyWeightKg : null;
-    const realSleep =
-      data && Number.isFinite(data.sleepHours) && data.sleepHours > 0 ? data.sleepHours : null;
-    const rawProtein =
-      totalNutrientProtein > 0
-        ? totalNutrientProtein
-        : data && Number.isFinite(data.proteinGrams) && data.proteinGrams > 0
-        ? data.proteinGrams
-        : null;
+      const realWeight =
+        data && Number.isFinite(data.bodyWeightKg) && data.bodyWeightKg > 0 ? data.bodyWeightKg : null;
+      const realSleep =
+        data && Number.isFinite(data.sleepHours) && data.sleepHours > 0 ? data.sleepHours : null;
+      const rawProtein =
+        totalNutrientProtein > 0
+          ? totalNutrientProtein
+          : data && Number.isFinite(data.proteinGrams) && data.proteinGrams > 0
+          ? data.proteinGrams
+          : null;
 
-    setRecoveryData({
-      weight: realWeight,
-      sleepHours: realSleep,
-      proteinGrams: rawProtein,
-      date: data?.date || today,
-    });
-
-    const [allWorkouts, customList, assets] = await Promise.all([
-      dbService.getWorkouts(),
-      dbService.getCustomExercises(),
-      dbService.getAllCustomAssets(),
-    ]);
-    const sortedWorkouts = [...allWorkouts].sort(
-      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-    );
-    const hoursSince =
-      sortedWorkouts.length > 0
-        ? Math.max(0, (Date.now() - new Date(sortedWorkouts[0].date).getTime()) / (1000 * 60 * 60))
-        : null;
-    setWorkouts(sortedWorkouts);
-    setAllExercises(getAllExercises(customList));
-    setCustomAssets(assets);
-    setLatestWorkout(sortedWorkouts[0] || null);
-    setHoursSinceLastWorkout(hoursSince);
-
-    const loggedSignalsCount = [realWeight, realSleep, rawProtein].filter((v) => v !== null).length;
-
-    setRecoveryScore(
-      computeBodyRecoveryScore({
+      setRecoveryData({
+        weight: realWeight,
         sleepHours: realSleep,
         proteinGrams: rawProtein,
-        bodyWeightKg: realWeight,
-        proteinPerKg: settings?.targetProteinPerKg,
-        hoursSinceLastWorkout: hoursSince,
-        loggedSignalsCount,
-      })
-    );
-    setIsLoading(false);
+        date: data?.date || today,
+      });
+
+      const [allWorkouts, customList, assets] = await Promise.all([
+        dbService.getWorkouts(),
+        dbService.getCustomExercises(),
+        dbService.getAllCustomAssets(),
+      ]);
+      const sortedWorkouts = [...allWorkouts].sort(
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+      );
+      const hoursSince =
+        sortedWorkouts.length > 0
+          ? Math.max(0, (Date.now() - new Date(sortedWorkouts[0].date).getTime()) / (1000 * 60 * 60))
+          : null;
+      setWorkouts(sortedWorkouts);
+      setAllExercises(getAllExercises(customList));
+      setCustomAssets(assets);
+      setLatestWorkout(sortedWorkouts[0] || null);
+      setHoursSinceLastWorkout(hoursSince);
+
+      const loggedSignalsCount = [realWeight, realSleep, rawProtein].filter((v) => v !== null).length;
+
+      setRecoveryScore(
+        computeBodyRecoveryScore({
+          sleepHours: realSleep,
+          proteinGrams: rawProtein,
+          bodyWeightKg: realWeight,
+          proteinPerKg: settings?.targetProteinPerKg,
+          hoursSinceLastWorkout: hoursSince,
+          loggedSignalsCount,
+        })
+      );
+    } catch {
+      setLoadError(true);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const subMuscleStatuses = useMemo(
@@ -482,17 +488,26 @@ export const FoundationTab: React.FC = () => {
         </span>
       </div>
 
-      <FirstSaveExportReminder
-        onExportClick={() => setActiveOverlay('vault')}
-        actionLabel="Backup & export"
-      />
-      <LocalOnlyNotice
-        onAction={() => setActiveOverlay('vault')}
-        actionLabel="Backup & export"
-      />
+      <button
+        type="button"
+        onClick={() => {
+          haptics.light();
+          setActiveOverlay('vault');
+        }}
+        className="w-full min-h-[44px] px-3.5 py-2 rounded-[14px] glass-lite glass-press flex items-center justify-between gap-2 text-left cursor-pointer"
+      >
+        <span className="flex items-center gap-2 text-[13px] text-[#C9CED6] min-w-0 truncate">
+          <Shield size={15} className="text-[#E8964F] shrink-0" aria-hidden="true" />
+          <span className="truncate">Data stored on this device</span>
+        </span>
+        <span className="text-[13px] font-semibold text-[#E8964F] inline-flex items-center gap-1 shrink-0">
+          Back up
+          <ChevronRight size={15} aria-hidden="true" />
+        </span>
+      </button>
 
       <div className="w-full space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:items-start lg:space-y-0">
-        <div className="lg:col-span-5 lg:sticky lg:top-4">
+        <div className="lg:col-span-5 lg:sticky lg:top-[72px]">
           <BodyMuscleMap
             variant="body"
             statuses={subMuscleStatuses}
@@ -511,12 +526,26 @@ export const FoundationTab: React.FC = () => {
               <div className="p-4 lg:p-5 flex flex-col gap-2" aria-busy="true" aria-label="Loading recovery score">
                 <div className="flex items-baseline justify-between gap-3">
                   <div className="space-y-1.5">
-                    <div className="h-3 w-24 rounded bg-white/[0.08] animate-pulse" />
-                    <div className="h-5 w-28 rounded bg-white/[0.08] animate-pulse" />
+                    <div className="h-3 w-24 rounded skeleton-shimmer" />
+                    <div className="h-5 w-28 rounded skeleton-shimmer" />
                   </div>
-                  <div className="h-6 w-12 rounded bg-white/[0.08] animate-pulse" />
+                  <div className="h-6 w-12 rounded skeleton-shimmer" />
                 </div>
-                <div className="h-3.5 w-4/5 rounded bg-white/[0.08] animate-pulse" />
+                <div className="h-3.5 w-4/5 rounded skeleton-shimmer" />
+              </div>
+            ) : loadError ? (
+              <div role="alert" className="p-4 lg:p-5 flex items-center justify-between gap-3">
+                <p className="text-[13px] text-[#C9CED6]">Could not load recovery check-in.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsLoading(true);
+                    loadData();
+                  }}
+                  className={cn(UI_TOKENS.secondaryBtnNested, 'px-4 shrink-0')}
+                >
+                  Retry
+                </button>
               </div>
             ) : (
               <button
@@ -589,6 +618,7 @@ export const FoundationTab: React.FC = () => {
                 <input
                   type="number"
                   inputMode="decimal"
+                  aria-label="Body weight in kg"
                   min={30}
                   max={300}
                   step="0.5"
@@ -600,7 +630,7 @@ export const FoundationTab: React.FC = () => {
                     setSaveState('unsaved');
                   }}
                   onBlur={handleWeightSubmit}
-                  className="w-full h-[48px] px-2.5 glass-input-opaque rounded-[14px] focus:outline-none text-center text-[15px] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#9AA1AB]"
+                  className="w-full h-[48px] px-2.5 glass-input-opaque rounded-[14px] focus:outline-none text-center text-[15px] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#AEB4BD]"
                 />
               </div>
 
@@ -612,6 +642,7 @@ export const FoundationTab: React.FC = () => {
                 <input
                   type="number"
                   inputMode="decimal"
+                  aria-label="Sleep hours"
                   min={0}
                   max={16}
                   step="0.5"
@@ -623,7 +654,7 @@ export const FoundationTab: React.FC = () => {
                     setSaveState('unsaved');
                   }}
                   onBlur={handleSleepSubmit}
-                  className="w-full h-[48px] px-2.5 glass-input-opaque rounded-[14px] focus:outline-none text-center text-[15px] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#9AA1AB]"
+                  className="w-full h-[48px] px-2.5 glass-input-opaque rounded-[14px] focus:outline-none text-center text-[15px] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#AEB4BD]"
                 />
               </div>
 
@@ -635,6 +666,7 @@ export const FoundationTab: React.FC = () => {
                 <input
                   type="number"
                   inputMode="decimal"
+                  aria-label="Protein in grams"
                   min={0}
                   max={500}
                   placeholder="— g"
@@ -645,7 +677,7 @@ export const FoundationTab: React.FC = () => {
                     setSaveState('unsaved');
                   }}
                   onBlur={handleProteinSubmit}
-                  className="w-full h-[48px] px-2.5 glass-input-opaque rounded-[14px] focus:outline-none text-center text-[15px] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#9AA1AB]"
+                  className="w-full h-[48px] px-2.5 glass-input-opaque rounded-[14px] focus:outline-none text-center text-[15px] font-semibold tabular-nums text-[#F2F2F0] placeholder:text-[#AEB4BD]"
                 />
               </div>
             </div>
@@ -694,7 +726,7 @@ export const FoundationTab: React.FC = () => {
             <div className="flex justify-between items-center px-4 md:px-6 h-[56px] pt-[env(safe-area-inset-top)] glass-strong rounded-none border-x-0 border-t-0">
               <div>
                 <p className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-[#AEB4BD] leading-none">Local data</p>
-                <h3 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight mt-0.5">Backup &amp; export</h3>
+                <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0] leading-tight mt-0.5">Backup &amp; export</h2>
               </div>
               <button
                 type="button"
@@ -706,7 +738,7 @@ export const FoundationTab: React.FC = () => {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto space-y-3 no-scrollbar p-4 md:px-6 pb-[max(env(safe-area-inset-bottom),16px)]">
+            <div className="flex-1 overflow-y-auto space-y-3 no-scrollbar p-4 md:px-6 pb-[max(calc(env(safe-area-inset-bottom)+24px),24px)]">
               <input
                 ref={importFileRef}
                 type="file"

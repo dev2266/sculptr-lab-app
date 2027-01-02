@@ -166,7 +166,10 @@ export const WorkoutSummaryPopup: React.FC<WorkoutSummaryPopupProps> = ({
   return (
     <motion.div
       {...BACKDROP_MOTION_PROPS}
-      className="fixed inset-0 z-[300] bg-black/75 flex items-end sm:items-center justify-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={readOnly ? 'Last session summary' : 'Workout summary'}
+      className="fixed inset-0 z-[460] bg-black/75 flex items-end sm:items-center justify-center sm:p-4"
     >
       <motion.div
         {...SHEET_MOTION_PROPS}
@@ -191,7 +194,7 @@ export const WorkoutSummaryPopup: React.FC<WorkoutSummaryPopupProps> = ({
           </button>
         </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 space-y-3 pb-[max(env(safe-area-inset-bottom),16px)]">
+        <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 space-y-3 pb-[max(calc(env(safe-area-inset-bottom)+24px),24px)]">
           {/* Key stats: Volume, Sets (completed/total), Duration */}
           <div className="grid grid-cols-3 divide-x divide-white/[0.12] border-b border-white/[0.12] pb-3">
             <div className="pr-2">

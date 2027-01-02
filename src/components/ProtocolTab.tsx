@@ -474,6 +474,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
 
   return (
     <div className="w-full lg:max-w-[1180px] lg:mx-auto lg:px-6 lg:box-border lg:pb-6 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start flex flex-col">
+      <h1 className="sr-only">Sculptr Lab Home</h1>
       {/* 1) Sticky 100dvh 3D Figure Hero inside tall scroll track (420px reveal distance) */}
       <div
         ref={heroTrackRef}
@@ -512,7 +513,7 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
         ref={mobileStackRef}
         data-hero-glass-stack="true"
         className={cn(
-          'relative z-20 w-full max-w-2xl md:max-w-3xl lg:max-w-none mx-auto px-3.5 sm:px-4 md:px-6 lg:px-0 pt-3.5 lg:pt-4 pb-4 lg:pb-0 lg:col-span-7 flex flex-col gap-3.5 sm:gap-4 min-w-0 rounded-t-[24px] lg:rounded-none bg-[#0B0C0E]/74 lg:bg-transparent backdrop-blur-[18px] lg:backdrop-blur-none backdrop-saturate-[140%] lg:backdrop-saturate-100 border-t border-white/[0.16] lg:border-t-0 shadow-[0_-12px_36px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.14)] lg:shadow-none',
+          'relative z-20 w-full max-w-2xl md:max-w-3xl lg:max-w-none mx-auto px-3.5 sm:px-4 md:px-6 lg:px-0 pt-3.5 lg:pt-4 pb-6 lg:pb-0 lg:col-span-7 flex flex-col gap-3.5 sm:gap-4 min-w-0 rounded-t-[24px] lg:rounded-none bg-[#0B0C0E]/74 lg:bg-transparent backdrop-blur-[18px] lg:backdrop-blur-none backdrop-saturate-[140%] lg:backdrop-saturate-100 border-t border-white/[0.16] lg:border-t-0 shadow-[0_-12px_36px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.14)] lg:shadow-none',
           prefersReducedMotion
             ? 'mt-0'
             : 'mt-[calc(-33dvh-420px)] lg:mt-0 will-change-transform lg:will-change-auto'
@@ -535,36 +536,206 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
           actionLabel="Export backup"
         />
 
-        {!isLoading && workouts.length === 0 && (
-          <Reveal as="section" delay={0} className="glass-card p-4 lg:p-5 flex flex-col gap-3">
-            <div className="space-y-0.5 min-w-0">
-              <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-[#F2F2F0] leading-tight">
-                Ready to train?
+        {/* Today's schedule & workout first on mobile and desktop */}
+        <Reveal as="section" delay={0} className="glass-card p-4 lg:p-5 flex flex-col gap-3">
+          {/* Row 1: Selected day label + plan title + contextual action */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-baseline gap-1.5 min-w-0 flex-1">
+              <span className="text-[12px] font-semibold text-[#E8964F] uppercase tracking-[0.04em] shrink-0">
+                {activeDay === todaySplitDay
+                  ? hasLoggedSetsInSession
+                    ? 'Active'
+                    : isWorkoutTimerActive
+                    ? 'Timer'
+                    : 'Scheduled'
+                  : isRest
+                  ? 'Rest'
+                  : formatSplitDayChipLabel(activeDay)}
+              </span>
+              <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-[#F2F2F0] leading-tight truncate">
+                {SPLIT_PLAN_LABELS[activePlan]} · {focusLabel}
               </h2>
-              <p className="text-[13px] text-[#C9CED6] leading-snug truncate">
-                {SPLIT_PLAN_LABELS[activePlan]} · {todayIsRest ? formatSplitDayChipLabel('Day 1') : todayFocusLabel}
+            </div>
+
+            {isRest ? (
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !todayRestLogged;
+                  setLoggedRestDay(todayDateKey, next);
+                  setLoggedRestDays(getLoggedRestDays());
+                  haptics.success();
+                }}
+                className={cn(
+                  'min-h-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 glass-press cursor-pointer',
+                  todayRestLogged
+                    ? 'glass-chip border-[#C87533] text-[#F0A35E]'
+                    : 'glass-primary-cta rounded-full'
+                )}
+              >
+                <Check size={13} aria-hidden="true" />
+                {todayRestLogged ? 'Logged' : 'Log rest'}
+              </button>
+            ) : activeDay !== todaySplitDay ? (
+              <button
+                type="button"
+                onClick={handleStartOrContinue}
+                className="min-h-[44px] h-[44px] px-3.5 rounded-full glass-chip glass-press text-[#F2F2F0] text-[0.8125rem] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 hover:border-[#C87533] cursor-pointer"
+              >
+                <Play size={12} fill="currentColor" className="text-[#E8964F]" aria-hidden="true" />
+                {`Open ${formatSplitDayChipLabel(activeDay)}`}
+              </button>
+            ) : null}
+          </div>
+
+          {/* Row 2: single-line meta + readiness (or rest free-session link) */}
+          {!isRest && sessionExercises.length > 0 ? (
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <p className="text-[0.8125rem] text-[#AEB4BD] leading-tight truncate tabular-nums">
+                {sessionExercises.length} exercises ·{' '}
+                {sessionExercises.reduce((acc, ex) => acc + (ex.category === 'Warmup' ? 2 : 3), 0)} sets
+                {targetMuscles.length > 0 ? ` · ${targetMuscles.join(', ')}` : ''}
+              </p>
+              <p
+                className={cn(
+                  'text-[0.75rem] leading-tight truncate tabular-nums',
+                  targetMuscleReadiness.status === 'ready' || targetMuscleReadiness.status === 'recovering'
+                    ? 'text-[#E8964F]'
+                    : 'text-[#AEB4BD]'
+                )}
+              >
+                {targetMuscleReadiness.label}
+                {targetMuscleReadiness.detail ? ` · ${targetMuscleReadiness.detail}` : ''}
               </p>
             </div>
+          ) : (
+            <div className="flex items-center justify-between gap-2 min-w-0">
+              <p className="text-[0.8125rem] text-[#AEB4BD] leading-tight truncate">
+                {todayRestLogged
+                  ? 'Rest day logged · streak intact'
+                  : 'Scheduled recovery day'}
+              </p>
+              <button
+                type="button"
+                onClick={handleStartOrContinue}
+                className={cn(
+                  'min-h-[36px] text-[0.8125rem] font-medium text-[#E8964F] whitespace-nowrap shrink-0 inline-flex items-center gap-1 bg-transparent cursor-pointer',
+                  UI_TOKENS.hitY
+                )}
+              >
+                <Play size={12} fill="currentColor" aria-hidden="true" />
+                Free session
+              </button>
+            </div>
+          )}
+
+          {/* Prominent Start CTA when starting first workout or ready to start today */}
+          {!isLoading && (workouts.length === 0 || (!isRest && activeDay === todaySplitDay)) && (
             <button
               type="button"
-              onClick={handleStartFirstWorkout}
+              onClick={workouts.length === 0 ? handleStartFirstWorkout : handleStartOrContinue}
               className="w-full h-[48px] glass-primary-cta glass-press text-[15px] font-semibold flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Play size={16} fill="currentColor" />
-              <span>Start first workout</span>
+              <Play size={16} fill="currentColor" aria-hidden="true" />
+              <span>
+                {workouts.length === 0
+                  ? 'Start first workout'
+                  : hasLoggedSetsInSession
+                  ? `Resume workout (${inProgressSetCount} sets)`
+                  : isWorkoutTimerActive
+                  ? 'Continue active workout'
+                  : `Start ${focusLabel.toLowerCase()} workout`}
+              </span>
             </button>
-          </Reveal>
-        )}
+          )}
+
+          {/* Row 3: D1-D6 / Rest selector (uniform 44px height) */}
+          <ScrollFadeStrip scrollerClassName="flex items-center gap-1.5 px-0 py-1 scroll-smooth snap-x">
+            {SPLIT_DAYS.map((day) => {
+              const selected = day === activeDay;
+              const isTodayDay = day === todaySplitDay;
+              const dayRest = isEffectiveRestDay(activePlan, day);
+              const chipLabel = formatSplitDayChipLabel(day);
+              const isCompactCircle = !isTodayDay && chipLabel !== 'Rest';
+              const dayFocus = dayRest ? 'Rest' : getPlanDayFocusLabel(activePlan, day);
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  onClick={() => handleSelectDay(day)}
+                  title={`${day} · ${dayFocus}`}
+                  aria-label={`${day} (${dayFocus})${isTodayDay ? ' · Today' : ''}`}
+                  className={cn(
+                    'shrink-0 whitespace-nowrap h-[44px] min-h-[44px] rounded-full text-[13px] font-medium inline-flex items-center justify-center gap-1 snap-start glass-press cursor-pointer',
+                    isCompactCircle ? 'w-[44px] px-0' : 'min-w-[44px] px-2.5 sm:px-3.5',
+                    selected
+                      ? 'glass-primary-cta rounded-full font-semibold !text-[#0E0F10]'
+                      : isTodayDay
+                      ? 'glass-chip border-[1.5px] border-[#E8964F] text-[#F2F2F0]'
+                      : dayRest
+                      ? 'glass-chip text-[#AEB4BD]'
+                      : 'glass-chip text-[#C9CED6] hover:text-[#F2F2F0]'
+                  )}
+                >
+                  <span>{chipLabel}</span>
+                  {isTodayDay && (
+                    <span
+                      className={cn(
+                        'text-[12px] font-semibold leading-none',
+                        selected ? 'text-[#0E0F10]/90' : 'text-[#E8964F]'
+                      )}
+                    >
+                      Today
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </ScrollFadeStrip>
+
+          {/* Row 4: Week strip Mon-Sun 7 equal mini cells */}
+          <div className="grid grid-cols-7 gap-1.5 pt-2.5 border-t border-white/[0.14]">
+            {weekDays.map((day) => (
+              <div
+                key={day.key}
+                className={cn(
+                  'h-[48px] flex flex-col items-center justify-center rounded-[12px] transition-colors',
+                  day.isToday
+                    ? 'border-[1.5px] border-[#C87533] bg-[#C87533]/12'
+                    : 'border border-transparent bg-white/[0.04]'
+                )}
+              >
+                <span className={cn('text-[12px] font-medium leading-none', day.isToday ? 'text-[#E8964F]' : 'text-[#AEB4BD]')}>
+                  {day.label[0]}
+                </span>
+                <span className="text-[12px] font-semibold text-[#F2F2F0] tabular-nums leading-tight mt-0.5">
+                  {day.dateNum}
+                </span>
+                <span className="h-[14px] flex items-center justify-center">
+                  {day.hasWorkout ? (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#C87533]" aria-label="Completed" />
+                  ) : day.isLoggedRest ? (
+                    <span className="text-[11px] font-semibold text-[#E8964F] leading-none">R</span>
+                  ) : day.isPlannedRest ? (
+                    <span className="text-[11px] font-medium text-[#AEB4BD] leading-none">R</span>
+                  ) : (
+                    <span className="w-1 h-1 rounded-full bg-white/25" aria-hidden="true" />
+                  )}
+                </span>
+              </div>
+            ))}
+          </div>
+        </Reveal>
 
         <div className="flex flex-col gap-4 min-w-0">
-        <Reveal as="section" delay={0} className="glass-card p-4 lg:p-5">
+        <Reveal as="section" delay={20} className="glass-card p-4 lg:p-5">
           <AnabolicNutrientTracker velocityTrend={lastFatigue} lastWorkout={lastWorkout} compact={true} />
         </Reveal>
 
-        <Reveal as="section" delay={20} className="glass-card p-4 lg:p-5 space-y-3">
+        <Reveal as="section" delay={40} className="glass-card p-4 lg:p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <TrendingUp size={16} className="text-[#E8964F] shrink-0" />
+              <TrendingUp size={16} className="text-[#E8964F] shrink-0" aria-hidden="true" />
               <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-[#F2F2F0] truncate">
                 Weekly insight
               </h2>
@@ -577,11 +748,21 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
           </div>
 
           {!weeklyInsight.hasData ? (
-            <div className="space-y-1">
-              <p className="text-[14px] font-medium text-[#C9CED6]">No data yet</p>
-              <p className="text-[13px] text-[#AEB4BD]">
-                Log workouts across two weeks to compare lift progress and spot missed muscles.
-              </p>
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <div className="space-y-0.5 min-w-0">
+                <p className="text-[14px] font-medium text-[#F2F2F0]">No trend comparison yet</p>
+                <p className="text-[13px] text-[#AEB4BD]">
+                  Log workouts across two weeks to track strength deltas and missed muscles.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleStartFirstWorkout}
+                className={cn(UI_TOKENS.chip, 'shrink-0 text-[#E8964F] hover:text-[#F0A35E]')}
+              >
+                <Play size={12} fill="currentColor" aria-hidden="true" />
+                <span>Train</span>
+              </button>
             </div>
           ) : (
             <div className="space-y-3">
@@ -632,174 +813,6 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
         </div>
 
         <div className="flex flex-col gap-4 min-w-0">
-        <Reveal as="section" delay={40} className="glass-card p-4 lg:p-5 flex flex-col gap-3">
-          {/* Row 1: Selected day label + plan title + contextual action */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-baseline gap-1.5 min-w-0 flex-1">
-              <span className="text-[0.75rem] font-semibold text-[#E8964F] uppercase tracking-[0.02em] shrink-0">
-                {activeDay === todaySplitDay
-                  ? hasLoggedSetsInSession
-                    ? 'Active'
-                    : isWorkoutTimerActive
-                    ? 'Timer'
-                    : 'Today'
-                  : isRest
-                  ? 'Rest'
-                  : formatSplitDayChipLabel(activeDay)}
-              </span>
-              <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-[#F2F2F0] leading-tight truncate">
-                {SPLIT_PLAN_LABELS[activePlan]} · {focusLabel}
-              </h2>
-            </div>
-
-            {isRest ? (
-              <button
-                type="button"
-                onClick={() => {
-                  const next = !todayRestLogged;
-                  setLoggedRestDay(todayDateKey, next);
-                  setLoggedRestDays(getLoggedRestDays());
-                  haptics.success();
-                }}
-                className={cn(
-                  'min-h-[44px] h-[44px] px-3.5 rounded-full text-[0.8125rem] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 glass-press cursor-pointer',
-                  todayRestLogged
-                    ? 'glass-chip border-[#C87533] text-[#F0A35E]'
-                    : 'glass-primary-cta rounded-full'
-                )}
-              >
-                <Check size={13} />
-                {todayRestLogged ? 'Logged' : 'Log rest'}
-              </button>
-            ) : activeDay !== todaySplitDay ? (
-              <button
-                type="button"
-                onClick={handleStartOrContinue}
-                className="min-h-[44px] h-[44px] px-3.5 rounded-full glass-chip glass-press text-[#F2F2F0] text-[0.8125rem] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 hover:border-[#C87533] cursor-pointer"
-              >
-                <Play size={12} fill="currentColor" className="text-[#E8964F]" />
-                {`Open ${formatSplitDayChipLabel(activeDay)}`}
-              </button>
-            ) : null}
-          </div>
-
-          {/* Row 2: single-line meta + readiness (or rest free-session link) */}
-          {!isRest && sessionExercises.length > 0 ? (
-            <div className="flex flex-col gap-0.5 min-w-0">
-              <p className="text-[0.8125rem] text-[#AEB4BD] leading-tight truncate tabular-nums">
-                {sessionExercises.length} exercises ·{' '}
-                {sessionExercises.reduce((acc, ex) => acc + (ex.category === 'Warmup' ? 2 : 3), 0)} sets
-                {targetMuscles.length > 0 ? ` · ${targetMuscles.join(', ')}` : ''}
-              </p>
-              <p
-                className={cn(
-                  'text-[0.75rem] leading-tight truncate tabular-nums',
-                  targetMuscleReadiness.status === 'ready' || targetMuscleReadiness.status === 'recovering'
-                    ? 'text-[#E8964F]'
-                    : 'text-[#AEB4BD]'
-                )}
-              >
-                {targetMuscleReadiness.label}
-                {targetMuscleReadiness.detail ? ` · ${targetMuscleReadiness.detail}` : ''}
-              </p>
-            </div>
-          ) : (
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              <p className="text-[0.8125rem] text-[#AEB4BD] leading-tight truncate">
-                {todayRestLogged
-                  ? 'Rest day logged · streak intact'
-                  : 'Scheduled recovery day'}
-              </p>
-              <button
-                type="button"
-                onClick={handleStartOrContinue}
-                className={cn(
-                  'text-[0.8125rem] font-medium text-[#E8964F] whitespace-nowrap shrink-0 inline-flex items-center gap-1 bg-transparent',
-                  UI_TOKENS.hitY
-                )}
-              >
-                <Play size={12} fill="currentColor" />
-                Free session
-              </button>
-            </div>
-          )}
-
-          {/* Row 3: D1-D6 / Rest selector (uniform 44px height) */}
-          <ScrollFadeStrip scrollerClassName="flex items-center gap-2 px-0 py-1 scroll-smooth snap-x">
-            {SPLIT_DAYS.map((day) => {
-              const selected = day === activeDay;
-              const isTodayDay = day === todaySplitDay;
-              const dayRest = isEffectiveRestDay(activePlan, day);
-              const chipLabel = formatSplitDayChipLabel(day);
-              const isCompactCircle = !isTodayDay && chipLabel !== 'Rest';
-              return (
-                <button
-                  key={day}
-                  type="button"
-                  onClick={() => handleSelectDay(day)}
-                  aria-label={`${chipLabel}${isTodayDay ? ' (Today)' : ''}${dayRest && chipLabel !== 'Rest' ? ' (Rest)' : ''}`}
-                  className={cn(
-                    'shrink-0 whitespace-nowrap h-[44px] min-h-[44px] rounded-full text-[13px] font-medium inline-flex items-center justify-center gap-1.5 snap-start glass-press cursor-pointer',
-                    isCompactCircle ? 'w-[44px] px-0' : 'min-w-[44px] px-3.5',
-                    selected
-                      ? 'glass-primary-cta rounded-full font-semibold'
-                      : isTodayDay
-                      ? 'glass-chip border-[1.5px] border-[#E8964F] text-[#F2F2F0]'
-                      : dayRest
-                      ? 'glass-chip text-[#AEB4BD]'
-                      : 'glass-chip text-[#C9CED6] hover:text-[#F2F2F0]'
-                  )}
-                >
-                  <span>{chipLabel}</span>
-                  {isTodayDay && (
-                    <span
-                      className={cn(
-                        'text-[12px] font-semibold leading-none',
-                        selected ? 'text-[#0E0F10]/90' : 'text-[#E8964F]'
-                      )}
-                    >
-                      Today
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </ScrollFadeStrip>
-
-          {/* Row 4: Week strip Mon-Sun 7 equal mini cells */}
-          <div className="grid grid-cols-7 gap-1.5 pt-2.5 border-t border-white/[0.14]">
-            {weekDays.map((day) => (
-              <div
-                key={day.key}
-                className={cn(
-                  'h-[48px] flex flex-col items-center justify-center rounded-[12px] transition-colors',
-                  day.isToday
-                    ? 'border-[1.5px] border-[#C87533] bg-[#C87533]/12'
-                    : 'border border-transparent bg-white/[0.04]'
-                )}
-              >
-                <span className={cn('text-[12px] font-medium leading-none', day.isToday ? 'text-[#E8964F]' : 'text-[#AEB4BD]')}>
-                  {day.label[0]}
-                </span>
-                <span className="text-[12px] font-semibold text-[#F2F2F0] tabular-nums leading-tight mt-0.5">
-                  {day.dateNum}
-                </span>
-                <span className="h-[12px] flex items-center justify-center">
-                  {day.hasWorkout ? (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#C87533]" aria-label="Completed" />
-                  ) : day.isLoggedRest ? (
-                    <span className="text-[10px] font-semibold text-[#E8964F] leading-none">R</span>
-                  ) : day.isPlannedRest ? (
-                    <span className="text-[10px] font-medium text-[#AEB4BD] leading-none">R</span>
-                  ) : (
-                    <span className="w-1 h-1 rounded-full bg-white/25" aria-hidden="true" />
-                  )}
-                </span>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-
       {isLoading ? (
         <section
           aria-busy="true"
@@ -807,16 +820,16 @@ export const ProtocolTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({
           className="glass-card overflow-hidden"
         >
           <div className="px-4 py-3 flex items-center justify-between border-b border-white/[0.14]">
-            <div className="h-4 w-32 rounded bg-white/10 animate-pulse" />
-            <div className="h-3.5 w-14 rounded bg-white/10 animate-pulse" />
+            <div className="h-4 w-32 rounded skeleton-shimmer" />
+            <div className="h-3.5 w-14 rounded skeleton-shimmer" />
           </div>
           <div className="divide-y divide-white/[0.12]">
             {[1, 2].map((idx) => (
               <div key={idx} className="min-h-[60px] sm:min-h-[76px] px-3.5 sm:px-4 py-2 sm:py-2.5 flex items-center gap-3">
-                <div className="w-[44px] h-[44px] sm:w-[56px] sm:h-[56px] rounded-[12px] bg-white/10 animate-pulse shrink-0" />
+                <div className="w-[44px] h-[44px] sm:w-[56px] sm:h-[56px] rounded-[12px] skeleton-shimmer shrink-0" />
                 <div className="flex-1 space-y-1.5 min-w-0">
-                  <div className="h-3.5 w-2/5 rounded bg-white/10 animate-pulse" />
-                  <div className="h-3 w-3/5 rounded bg-white/10 animate-pulse" />
+                  <div className="h-3.5 w-2/5 rounded skeleton-shimmer" />
+                  <div className="h-3 w-3/5 rounded skeleton-shimmer" />
                 </div>
               </div>
             ))}

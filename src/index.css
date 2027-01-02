@@ -40,6 +40,18 @@
     --glass-tint-strong: rgba(13, 14, 18, 0.74);
     --glass-gradient: linear-gradient(155deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.09));
     --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+    /* Shared bottom safe-padding tokens */
+    --nav-h: 58px;
+    --sticky-cta-h: 72px;
+    --fab-h: 68px;
+    --bottom-safe-pad: calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px + var(--rest-bar-offset, 0px));
+  }
+
+  @media (min-width: 640px) {
+    :root {
+      --nav-h: 64px;
+    }
   }
 
   html,
@@ -395,6 +407,23 @@ input[type="number"] {
   animation: tabSwitchEnter 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@keyframes skeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-shimmer {
+  background-color: rgba(255, 255, 255, 0.07);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.13) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+}
+
 /* Subtle 1.4s skeleton shimmer */
 .animate-pulse {
   animation: pulse 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -447,7 +476,8 @@ input[type="number"] {
   .animate-backdrop-fade,
   .animate-sheet-slide-up,
   .animate-tab-enter,
-  .animate-pulse {
+  .animate-pulse,
+  .skeleton-shimmer {
     animation: none !important;
     transform: none !important;
     opacity: 1 !important;

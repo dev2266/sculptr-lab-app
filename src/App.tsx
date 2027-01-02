@@ -71,24 +71,24 @@ const TabLoadingFallback = () => (
   <div
     aria-busy="true"
     aria-label="Loading view"
-    className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto px-4 md:px-6 pt-3 pb-4 flex flex-col gap-3"
+    className="w-full max-w-2xl md:max-w-3xl lg:max-w-[1180px] box-border mx-auto px-4 md:px-6 pt-3 pb-4 flex flex-col gap-3"
   >
     <div className="flex items-center justify-between gap-2">
-      <div className="h-3.5 w-32 rounded-full glass-lite animate-pulse" />
-      <div className="h-7 w-20 rounded-full glass-lite animate-pulse" />
+      <div className="h-3.5 w-32 rounded-full glass-lite skeleton-shimmer" />
+      <div className="h-7 w-20 rounded-full glass-lite skeleton-shimmer" />
     </div>
-    <div className="h-[116px] glass-card animate-pulse" />
+    <div className="h-[116px] glass-card skeleton-shimmer" />
     <div className="grid grid-cols-2 gap-3">
-      <div className="h-[76px] glass-card animate-pulse" />
-      <div className="h-[76px] glass-card animate-pulse" />
+      <div className="h-[76px] glass-card skeleton-shimmer" />
+      <div className="h-[76px] glass-card skeleton-shimmer" />
     </div>
     <div className="glass-card divide-y divide-white/[0.12] overflow-hidden">
       {[1, 2, 3].map((idx) => (
         <div key={idx} className="h-[60px] px-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[12px] bg-white/10 animate-pulse shrink-0" />
+          <div className="w-10 h-10 rounded-[12px] skeleton-shimmer shrink-0" />
           <div className="flex-1 space-y-1.5">
-            <div className="h-3.5 w-2/5 rounded bg-white/10 animate-pulse" />
-            <div className="h-3 w-3/5 rounded bg-white/10 animate-pulse" />
+            <div className="h-3.5 w-2/5 rounded skeleton-shimmer" />
+            <div className="h-3 w-3/5 rounded skeleton-shimmer" />
           </div>
         </div>
       ))}
@@ -343,16 +343,16 @@ const AppContent = () => {
       >
         <div aria-hidden="true" className="app-ambient-backdrop" />
         <div className="relative z-10 h-[56px] px-4 glass rounded-none border-x-0 border-t-0 flex items-center justify-between">
-          <div className="h-4 w-28 rounded bg-white/10 animate-pulse" />
-          <div className="w-10 h-10 rounded-full glass-lite animate-pulse" />
+          <div className="h-4 w-28 rounded skeleton-shimmer" />
+          <div className="w-10 h-10 rounded-full glass-lite skeleton-shimmer" />
         </div>
-        <div className="relative z-10 flex-1 w-full max-w-2xl md:max-w-3xl lg:max-w-[1240px] box-border mx-auto px-4 md:px-6 pt-3 pb-6 flex flex-col gap-3">
-          <div className="h-[116px] glass-card animate-pulse" />
+        <div className="relative z-10 flex-1 w-full max-w-2xl md:max-w-3xl lg:max-w-[1180px] box-border mx-auto px-4 md:px-6 pt-3 pb-6 flex flex-col gap-3">
+          <div className="h-[116px] glass-card skeleton-shimmer" />
           <div className="grid grid-cols-2 gap-3">
-            <div className="h-[76px] glass-card animate-pulse" />
-            <div className="h-[76px] glass-card animate-pulse" />
+            <div className="h-[76px] glass-card skeleton-shimmer" />
+            <div className="h-[76px] glass-card skeleton-shimmer" />
           </div>
-          <div className="h-[168px] glass-card animate-pulse" />
+          <div className="h-[168px] glass-card skeleton-shimmer" />
         </div>
       </div>
     );
@@ -370,10 +370,10 @@ const AppContent = () => {
             >
               <div aria-hidden="true" className="app-ambient-backdrop" />
               <div className="relative z-10 w-full max-w-sm glass-card p-6 space-y-4">
-                <div className="h-6 w-36 rounded bg-white/10 animate-pulse mx-auto" />
-                <div className="h-4 w-52 rounded bg-white/10 animate-pulse mx-auto" />
-                <div className="h-[48px] w-full rounded-[16px] bg-white/10 animate-pulse" />
-                <div className="h-[48px] w-full rounded-[16px] bg-white/10 animate-pulse" />
+                <div className="h-6 w-36 rounded skeleton-shimmer mx-auto" />
+                <div className="h-4 w-52 rounded skeleton-shimmer mx-auto" />
+                <div className="h-[48px] w-full rounded-[16px] skeleton-shimmer" />
+                <div className="h-[48px] w-full rounded-[16px] skeleton-shimmer" />
               </div>
             </div>
           }
@@ -389,7 +389,7 @@ const AppContent = () => {
       case 'protocol': return <ProtocolTab onTabChange={navigateToTab} />;
       case 'training': return <TrainingTab />;
       case 'progress': return <ProgressTab onTabChange={navigateToTab} />;
-      case 'hall-of-fame': return <HallOfFame />;
+      case 'hall-of-fame': return <HallOfFame onTabChange={navigateToTab} />;
       case 'library': return <LibraryTab selectedExerciseId={selectedExerciseId} onSelectExerciseId={handleSelectExerciseId} />;
       case 'foundation': return <FoundationTab />;
       case 'history': return <JournalTab onTabChange={navigateToTab} />;

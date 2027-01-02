@@ -1,7 +1,8 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { SubMuscleId, SubMuscleStatus } from '../lib/subMuscles';
 import { cn } from '../lib/utils';
-import { Loader2, Play, RotateCcw, Settings } from 'lucide-react';
+import { Loader2, Play, RotateCcw, Settings, X } from 'lucide-react';
+import { UI_TOKENS } from '../lib/uiTokens';
 import { usePrefersReducedMotion } from './Reveal';
 
 const LazyEcorche3DViewer = React.lazy(() =>
@@ -147,7 +148,10 @@ export const TodayActionBar: React.FC<{
             onStartToday();
           }}
           aria-label={startAriaLabel || 'Start workout'}
-          className="min-h-[36px] h-[36px] sm:min-h-[44px] sm:h-[44px] px-3.5 sm:px-4 rounded-full glass-primary-cta glass-press text-[13px] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+          className={cn(
+            'min-h-[36px] h-[36px] sm:min-h-[44px] sm:h-[44px] px-3.5 sm:px-4 rounded-full glass-primary-cta glass-press text-[13px] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer',
+            UI_TOKENS.hitY
+          )}
         >
           <Play size={13} fill="currentColor" aria-hidden="true" />
           <span>{startLabel || 'Start'}</span>
@@ -181,6 +185,22 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
   const [retryKey, setRetryKey] = useState(0);
   const [resetSignal, setResetSignal] = useState(0);
   const [viewSnapSignal, setViewSnapSignal] = useState(0);
+  const [hintDismissed, setHintDismissed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('sculptr_home_hint_dismissed') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const dismissHint = () => {
+    setHintDismissed(true);
+    try {
+      localStorage.setItem('sculptr_home_hint_dismissed', '1');
+    } catch {
+      // ignore storage failures
+    }
+  };
 
   const sectionRef = useRef<HTMLElement>(null);
   const frontTabRef = useRef<HTMLButtonElement>(null);
@@ -308,11 +328,28 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
           />
         )}
 
-        {/* 1. Top-left eyebrow */}
-        <div className="pointer-events-none absolute top-[max(env(safe-area-inset-top),14px)] left-4 sm:top-5 sm:left-5 z-20 flex items-center select-none">
+        {/* 1. Top-left eyebrow & first-visit hint */}
+        <div className="pointer-events-none absolute top-[max(env(safe-area-inset-top),14px)] left-4 sm:top-5 sm:left-5 z-20 flex flex-col items-start gap-2 select-none">
           <span className="text-[11px] sm:text-[12px] font-semibold tracking-[0.2em] uppercase text-white/95 leading-none">
             {variant === 'home' ? 'SCULPTR LAB' : showing3D ? '3D ANATOMY' : 'ANATOMY'}
           </span>
+          {variant === 'home' && heroReveal && !hintDismissed && (
+            <div className="pointer-events-auto inline-flex items-center gap-1.5 pl-3 pr-1 h-[32px] rounded-full glass border-white/[0.18] text-[12px] font-medium text-[#F2F2F0] shadow-[0_6px_20px_rgba(0,0,0,0.35)]">
+              <span>Tap a muscle · Scroll for today</span>
+              <button
+                type="button"
+                data-hero-control="true"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  dismissHint();
+                }}
+                aria-label="Dismiss hint"
+                className="relative after:content-[''] after:absolute after:-inset-2.5 w-6 h-6 rounded-full inline-flex items-center justify-center text-[#AEB4BD] hover:text-white cursor-pointer"
+              >
+                <X size={13} aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
 
         {/* 2 & 3. Top-right: settings/reset row and Front/Back toggle pill */}
@@ -329,9 +366,9 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                   }}
                   aria-label="Reset 3D camera"
                   title="Reset 3D view"
-                  className="w-[40px] h-[40px] min-w-[40px] min-h-[40px] sm:w-[44px] sm:h-[44px] sm:min-w-[44px] sm:min-h-[44px] rounded-full glass glass-press flex items-center justify-center text-white/90 hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533] cursor-pointer"
+                  className={cn(UI_TOKENS.iconCircle, 'text-white/90 hover:text-white')}
                 >
-                  <RotateCcw size={16} />
+                  <RotateCcw size={16} aria-hidden="true" />
                 </button>
               )}
               <button
@@ -342,9 +379,9 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                   onOpenSettings();
                 }}
                 aria-label="Open settings"
-                className="w-[40px] h-[40px] min-w-[40px] min-h-[40px] sm:w-[44px] sm:h-[44px] sm:min-w-[44px] sm:min-h-[44px] rounded-full glass glass-press flex items-center justify-center text-white/95 hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533] cursor-pointer"
+                className={cn(UI_TOKENS.iconCircle, 'text-white/95 hover:text-white')}
               >
-                <Settings size={18} strokeWidth={1.8} />
+                <Settings size={18} strokeWidth={1.8} aria-hidden="true" />
               </button>
             </div>
           )}
@@ -360,9 +397,9 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                 }}
                 aria-label="Reset 3D camera"
                 title="Reset 3D view"
-                className="w-[40px] h-[40px] min-w-[40px] min-h-[40px] sm:w-[44px] sm:h-[44px] sm:min-w-[44px] sm:min-h-[44px] rounded-full glass glass-press flex items-center justify-center text-white/90 hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533] cursor-pointer"
+                className={cn(UI_TOKENS.iconCircle, 'text-white/90 hover:text-white')}
               >
-                <RotateCcw size={16} />
+                <RotateCcw size={16} aria-hidden="true" />
               </button>
             )}
 
@@ -388,6 +425,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                 onClick={() => handleViewChange('front')}
                 className={cn(
                   'h-full min-w-[44px] px-2.5 sm:px-3 rounded-full text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533]',
+                  UI_TOKENS.hitY,
                   view === 'front'
                     ? 'glass-primary-cta rounded-full border-transparent'
                     : 'bg-transparent text-white/85 hover:text-white'
@@ -405,6 +443,7 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                 onClick={() => handleViewChange('back')}
                 className={cn(
                   'h-full min-w-[44px] px-2.5 sm:px-3 rounded-full text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C87533]',
+                  UI_TOKENS.hitY,
                   view === 'back'
                     ? 'glass-primary-cta rounded-full border-transparent'
                     : 'bg-transparent text-white/85 hover:text-white'
@@ -444,9 +483,9 @@ export const BodyMuscleMap: React.FC<BodyMuscleMapProps> = ({
                 onClick={handleRetry3D}
                 aria-label="Retry loading 3D figure"
                 title="Retry 3D"
-                className="w-8 h-8 rounded-full glass glass-press flex items-center justify-center text-[#E8964F] hover:text-white cursor-pointer"
+                className={cn('w-8 h-8 rounded-full glass glass-press flex items-center justify-center text-[#E8964F] hover:text-white cursor-pointer', UI_TOKENS.hit32)}
               >
-                <RotateCcw size={14} />
+                <RotateCcw size={14} aria-hidden="true" />
               </button>
             ) : null}
           </div>

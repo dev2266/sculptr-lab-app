@@ -211,7 +211,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
       : 0;
 
   return (
-    <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-[880px] box-border mx-auto px-4 md:px-6 pt-3 pb-[calc(152px+env(safe-area-inset-bottom))] flex flex-col gap-3 no-scrollbar">
+    <div className={cn(UI_TOKENS.pageShell, UI_TOKENS.bottomPadFab, 'no-scrollbar')}>
       <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="text-[16px] hidden" />
 
       <div className="space-y-3">
@@ -234,7 +234,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
               const sanitized = e.target.value.replace(/[<>"{}$]/g, '').substring(0, 100);
               setSearch(sanitized);
             }}
-            className="w-full h-[48px] min-h-[48px] rounded-[14px] glass-input pl-10 pr-4 focus:outline-none text-[15px] text-[#F2F2F0] placeholder:text-[#9AA1AB]"
+            className="w-full h-[48px] min-h-[48px] rounded-[14px] glass-input pl-10 pr-4 focus:outline-none text-[15px] text-[#F2F2F0] placeholder:text-[#AEB4BD]"
           />
         </div>
 
@@ -243,10 +243,10 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
             type="button"
             onClick={() => { haptics.light(); setActiveCategory(null); }}
             className={cn(
-              'shrink-0 whitespace-nowrap h-[36px] min-h-[36px] px-4 rounded-full text-[13px] font-medium inline-flex items-center justify-center snap-start glass-press cursor-pointer',
+              'shrink-0 whitespace-nowrap h-[36px] min-h-[36px] sm:h-[44px] sm:min-h-[44px] px-4 rounded-full text-[13px] font-medium inline-flex items-center justify-center snap-start glass-press cursor-pointer',
               UI_TOKENS.hitY,
               !activeCategory
-                ? 'glass-primary-cta rounded-full font-semibold'
+                ? 'glass-primary-cta rounded-full font-semibold !text-[#0E0F10]'
                 : 'glass-chip text-[#C9CED6] hover:text-[#F2F2F0]'
             )}
           >
@@ -256,10 +256,10 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
             type="button"
             onClick={() => { haptics.light(); setActiveCategory('__custom__'); }}
             className={cn(
-              'shrink-0 whitespace-nowrap h-[36px] min-h-[36px] px-3.5 rounded-full text-[13px] font-medium inline-flex items-center justify-center snap-start glass-press cursor-pointer',
+              'shrink-0 whitespace-nowrap h-[36px] min-h-[36px] sm:h-[44px] sm:min-h-[44px] px-3.5 rounded-full text-[13px] font-medium inline-flex items-center justify-center snap-start glass-press cursor-pointer',
               UI_TOKENS.hitY,
               activeCategory === '__custom__'
-                ? 'glass-primary-cta rounded-full font-semibold'
+                ? 'glass-primary-cta rounded-full font-semibold !text-[#0E0F10]'
                 : 'glass-chip text-[#C9CED6] hover:text-[#F2F2F0]'
             )}
           >
@@ -271,10 +271,10 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
               type="button"
               onClick={() => { haptics.light(); setActiveCategory(cat); }}
               className={cn(
-                'shrink-0 whitespace-nowrap h-[36px] min-h-[36px] px-3.5 rounded-full text-[13px] font-medium inline-flex items-center justify-center snap-start glass-press cursor-pointer',
+                'shrink-0 whitespace-nowrap h-[36px] min-h-[36px] sm:h-[44px] sm:min-h-[44px] px-3.5 rounded-full text-[13px] font-medium inline-flex items-center justify-center snap-start glass-press cursor-pointer',
                 UI_TOKENS.hitY,
                 activeCategory === cat
-                  ? 'glass-primary-cta rounded-full font-semibold'
+                  ? 'glass-primary-cta rounded-full font-semibold !text-[#0E0F10]'
                   : 'glass-chip text-[#C9CED6] hover:text-[#F2F2F0]'
               )}
             >
@@ -342,20 +342,20 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
       )}
 
       {filtered.length === 0 ? (
-        <div className="glass-card p-4 text-center space-y-2.5">
-          <div className="space-y-1">
-            <p className="text-[0.9375rem] font-medium text-[#F2F2F0]">
-              {activeCategory === '__custom__' && customCount === 0
-                ? 'No custom exercises yet'
-                : 'No exercises match your search'}
-            </p>
-            <p className="text-[0.8125rem] text-[#AEB4BD]">
-              {activeCategory === '__custom__' && customCount === 0
-                ? 'Create your own movements with custom muscle targets and equipment.'
-                : 'Try clearing your search or switching category.'}
-            </p>
+        <div className={cn(UI_TOKENS.card, 'p-5 flex flex-col items-center text-center gap-3')}>
+          <div className="w-10 h-10 rounded-[14px] glass-lite flex items-center justify-center">
+            {activeCategory === '__custom__' && customCount === 0 ? (
+              <Plus size={18} className="text-[#E8964F]" aria-hidden="true" />
+            ) : (
+              <Search size={18} className="text-[#AEB4BD]" aria-hidden="true" />
+            )}
           </div>
-          {activeCategory === '__custom__' && customCount === 0 && (
+          <p className="text-[14px] text-[#C9CED6] max-w-xs">
+            {activeCategory === '__custom__' && customCount === 0
+              ? 'No custom exercises yet. Create your own movements with custom targets.'
+              : 'No exercises match your current search or category filter.'}
+          </p>
+          {activeCategory === '__custom__' && customCount === 0 ? (
             <button
               type="button"
               onClick={() => {
@@ -363,14 +363,26 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
                 setEditingCustom(null);
                 setShowCustomModal(true);
               }}
-              className="w-full h-[48px] glass-primary-cta glass-press text-[0.9375rem] font-semibold cursor-pointer"
+              className={cn(UI_TOKENS.primaryBtn, 'px-5')}
             >
               Create custom exercise
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                haptics.light();
+                setSearch('');
+                setActiveCategory(null);
+              }}
+              className={cn(UI_TOKENS.secondaryBtnNested, 'px-5')}
+            >
+              Clear filters
             </button>
           )}
         </div>
       ) : (
-        <div className="glass-card rounded-[20px] overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 items-stretch">
           {filtered.map((exercise, idx) => {
             const thumbSrc = exercise.customAnatomyImage || EXERCISE_MEDIA[exercise.id]?.muscleImage;
             const mediaBadge = getExerciseMediaBadge(exercise.id);
@@ -378,8 +390,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
               ? exercise.primaryMuscles?.[0] || exercise.category
               : exercise.muscleHeads?.[0] || exercise.category;
             return (
-              <Reveal key={exercise.id} index={idx}>
-                {idx > 0 && <div className="mx-4 h-px bg-white/[0.08]" aria-hidden="true" />}
+              <Reveal key={exercise.id} index={idx} className="h-full">
                 <button
                   type="button"
                   onClick={() => {
@@ -387,13 +398,16 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
                     setSelectedExercise(exercise);
                     onSelectExerciseId?.(exercise.id);
                   }}
-                  className="w-full min-h-[72px] py-2.5 px-4 flex items-center justify-between gap-3 text-left hover:bg-white/[0.04] transition-colors cursor-pointer"
+                  className={cn(
+                    UI_TOKENS.cardLite,
+                    'w-full h-full min-h-[76px] p-3.5 sm:p-4 flex items-center justify-between gap-3 text-left hover:bg-white/[0.04] glass-press transition-colors cursor-pointer'
+                  )}
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <ExerciseThumbnail exercise={exercise} src={thumbSrc} />
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="text-[15px] font-semibold text-[#F2F2F0] leading-snug break-words">
+                        <span className="text-[15px] font-semibold text-[#F2F2F0] leading-snug line-clamp-2">
                           {exercise.name}
                         </span>
                         {exercise.isCustom && (
@@ -402,24 +416,24 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
                           </span>
                         )}
                       </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="inline-flex items-center h-[24px] px-2 rounded-full bg-white/[0.06] border border-white/[0.12] text-[11px] font-medium text-[#C9CED6] whitespace-nowrap">
+                          {muscleTag}
+                        </span>
+                        <span
+                          className={cn(
+                            'h-[24px] px-2 rounded-full border text-[11px] font-semibold inline-flex items-center shrink-0',
+                            mediaBadge === 'Video'
+                              ? 'bg-[#C87533]/18 border-[#C87533]/50 text-[#E8964F]'
+                              : 'bg-white/[0.06] border-white/[0.14] text-[#AEB4BD]'
+                          )}
+                        >
+                          {mediaBadge}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="hidden sm:inline-flex items-center h-[28px] px-2.5 rounded-full bg-white/[0.06] border border-white/[0.12] text-[12px] font-medium text-[#C9CED6] whitespace-nowrap">
-                      {muscleTag}
-                    </span>
-                    <span
-                      className={cn(
-                        'h-[32px] px-3 rounded-full border text-[12px] font-semibold inline-flex items-center shrink-0',
-                        mediaBadge === 'Video'
-                          ? 'bg-[#C87533]/18 border-[#C87533]/50 text-[#E8964F]'
-                          : 'bg-white/[0.06] border-white/[0.14] text-[#AEB4BD]'
-                      )}
-                    >
-                      {mediaBadge}
-                    </span>
-                    <ChevronRight className="text-[#AEB4BD] shrink-0" size={18} aria-hidden="true" />
-                  </div>
+                  <ChevronRight className="text-[#AEB4BD] shrink-0" size={18} aria-hidden="true" />
                 </button>
               </Reveal>
             );
@@ -559,7 +573,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
         </div>
       )}
       {!selectedExercise && !showCustomModal && !deleteTarget && (
-        <div className="fixed right-4 md:right-6 lg:right-[max(24px,calc((100vw-880px)/2+24px))] bottom-[calc(64px+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px)+16px)] z-40 pointer-events-none">
+        <div className="fixed right-4 md:right-6 lg:right-[max(24px,calc((100vw-1180px)/2+24px))] bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom)+var(--rest-bar-offset,0px)+14px)] z-40 pointer-events-none">
           <button
             type="button"
             onClick={() => {

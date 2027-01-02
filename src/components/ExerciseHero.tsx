@@ -337,6 +337,7 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
             onClick={() => handleModeChange('movement')}
             className={cn(
               'h-full min-w-[44px] px-3.5 rounded-full text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center justify-center',
+              UI_TOKENS.hitY,
               FOCUS_RING,
               mode === 'movement'
                 ? 'glass-primary-cta'
@@ -356,6 +357,7 @@ export const ExerciseHero: React.FC<ExerciseHeroProps> = ({
             onClick={() => handleModeChange('muscles')}
             className={cn(
               'h-full min-w-[44px] px-3.5 rounded-full text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center justify-center',
+              UI_TOKENS.hitY,
               FOCUS_RING,
               mode === 'muscles'
                 ? 'glass-primary-cta'

@@ -14,6 +14,7 @@ import {
   Trash2,
   Dumbbell,
   Play,
+  AlertCircle,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { resolveExerciseName } from '../lib/customExercises';
@@ -92,6 +93,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
   const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [loggedRestDays, setLoggedRestDays] = useState<string[]>(getLoggedRestDays);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const monthStart = startOfMonth(viewDate);
@@ -129,7 +131,10 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
     let mounted = true;
     const init = async () => {
       try {
+        setLoadError(false);
         await loadAllWorkouts();
+      } catch {
+        if (mounted) setLoadError(true);
       } finally {
         if (mounted) setIsLoading(false);
       }
@@ -259,9 +264,9 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                   </>
                 )}
               </div>
-              <h4 className="text-[0.9375rem] font-semibold tracking-[-0.01em] text-[#F2F2F0] break-words leading-tight mt-0.5">
+              <h3 className="text-[0.9375rem] font-semibold tracking-[-0.01em] text-[#F2F2F0] break-words leading-tight mt-0.5">
                 {workout.name || workout.type || 'Workout'}
-              </h4>
+              </h3>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <div className="text-right tabular-nums">
@@ -497,7 +502,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
   };
 
   return (
-    <div className={cn(UI_TOKENS.pageShell, 'lg:max-w-[960px] no-scrollbar')}>
+    <div className={cn(UI_TOKENS.pageShell, 'no-scrollbar')}>
       <div className="flex items-center justify-between gap-2">
         <p className="text-[0.75rem] font-normal text-[#AEB4BD] tabular-nums">
           {workouts.length} {workouts.length === 1 ? 'workout' : 'workouts'} saved
@@ -517,9 +522,10 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
               setViewMode('day');
             }}
             className={cn(
-              'min-h-[36px] min-w-[50px] px-3.5 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap inline-flex items-center justify-center cursor-pointer glass-press',
+              'min-h-[36px] h-[36px] sm:min-h-[44px] sm:h-[44px] min-w-[50px] px-3.5 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap inline-flex items-center justify-center cursor-pointer glass-press',
+              UI_TOKENS.hitY,
               viewMode === 'day'
-                ? 'glass-primary-cta'
+                ? 'glass-primary-cta rounded-full !text-[#0E0F10]'
                 : 'bg-transparent text-[#AEB4BD] hover:text-[#F2F2F0]'
             )}
           >
@@ -534,9 +540,10 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
               setViewMode('all');
             }}
             className={cn(
-              'min-h-[36px] min-w-[50px] px-3.5 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap inline-flex items-center justify-center cursor-pointer glass-press',
+              'min-h-[36px] h-[36px] sm:min-h-[44px] sm:h-[44px] min-w-[50px] px-3.5 rounded-full text-[0.75rem] font-semibold transition-colors whitespace-nowrap inline-flex items-center justify-center cursor-pointer glass-press',
+              UI_TOKENS.hitY,
               viewMode === 'all'
-                ? 'glass-primary-cta'
+                ? 'glass-primary-cta rounded-full !text-[#0E0F10]'
                 : 'bg-transparent text-[#AEB4BD] hover:text-[#F2F2F0]'
             )}
           >
@@ -576,18 +583,42 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
 
           <div className={cn('space-y-3 min-w-0', !isLoading && groupedWorkouts.length > 0 ? 'lg:col-span-8' : 'lg:col-span-12')}>
             {isLoading ? (
-              <div className="space-y-3">
-                <div className={cn(UI_TOKENS.cardLite, 'h-[72px] animate-pulse')} />
-                <div className={cn(UI_TOKENS.cardLite, 'h-[72px] animate-pulse')} />
+              <div aria-busy="true" aria-label="Loading workout logs" className="space-y-3">
+                <div className={cn(UI_TOKENS.cardLite, 'h-[72px] skeleton-shimmer')} />
+                <div className={cn(UI_TOKENS.cardLite, 'h-[72px] skeleton-shimmer')} />
+              </div>
+            ) : loadError ? (
+              <div role="alert" className={cn(UI_TOKENS.card, 'p-5 flex flex-col items-center text-center gap-3')}>
+                <div className="w-10 h-10 rounded-[14px] glass-lite flex items-center justify-center">
+                  <AlertCircle size={18} className="text-[#E8964F]" aria-hidden="true" />
+                </div>
+                <p className="text-[14px] text-[#C9CED6]">Could not load workout logs.</p>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setIsLoading(true);
+                    try {
+                      setLoadError(false);
+                      await loadAllWorkouts();
+                    } catch {
+                      setLoadError(true);
+                    } finally {
+                      setIsLoading(false);
+                    }
+                  }}
+                  className={cn(UI_TOKENS.primaryBtn, 'px-5')}
+                >
+                  Retry
+                </button>
               </div>
             ) : groupedWorkouts.length === 0 ? (
-              <div className={cn(UI_TOKENS.card, 'p-4 flex flex-col items-center text-center gap-3')}>
+              <div className={cn(UI_TOKENS.card, 'p-5 flex flex-col items-center text-center gap-3')}>
                 <div className="w-11 h-11 rounded-[14px] bg-white/[0.06] border border-white/[0.14] flex items-center justify-center">
-                  <Dumbbell size={18} className="text-[#AEB4BD]" />
+                  <Dumbbell size={18} className="text-[#AEB4BD]" aria-hidden="true" />
                 </div>
                 <div className="space-y-1">
                   <h2 className="text-[0.9375rem] font-semibold text-[#F2F2F0]">No workouts yet</h2>
-                  <p className="text-[0.75rem] text-[#AEB4BD]">
+                  <p className="text-[13px] text-[#AEB4BD]">
                     Finish a session to see your history, volume, and notes here.
                   </p>
                 </div>
@@ -600,7 +631,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                     }}
                     className={cn(UI_TOKENS.primaryBtn, 'px-5')}
                   >
-                    <Play size={14} fill="currentColor" />
+                    <Play size={14} fill="currentColor" aria-hidden="true" />
                     Start a workout
                   </button>
                 )}
@@ -609,9 +640,9 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
               groupedWorkouts.map((group, gIdx) => (
                 <Reveal key={group.key} index={gIdx} className="space-y-2">
                   <div className="flex items-center justify-between px-0.5">
-                    <span className="text-[0.75rem] font-semibold text-[#AEB4BD] uppercase tracking-[0.04em]">
+                    <h2 className="text-[0.75rem] font-semibold text-[#AEB4BD] uppercase tracking-[0.04em]">
                       {group.label}
-                    </span>
+                    </h2>
                     <span className="text-[0.75rem] text-[#AEB4BD] tabular-nums">
                       {group.items.length} {group.items.length === 1 ? 'session' : 'sessions'}
                     </span>
@@ -626,9 +657,9 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
         <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-5 lg:items-start lg:space-y-0">
           <Reveal delay={0} className={cn(UI_TOKENS.card, 'p-4 lg:p-5 space-y-2.5')}>
             <div className="flex items-center justify-between px-0">
-              <div className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">
+              <h2 className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#F2F2F0]">
                 {format(viewDate, 'MMMM yyyy')}
-              </div>
+              </h2>
               <div className="flex gap-1.5">
                 <button
                   type="button"
@@ -690,7 +721,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                     className={cn(
                       'aspect-square min-w-[44px] min-h-[44px] w-full flex flex-col items-center justify-center gap-1 transition-colors rounded-[12px]',
                       isSelected
-                        ? 'glass-primary-cta font-semibold text-[#0E0F10]'
+                        ? 'glass-primary-cta font-semibold !text-[#0E0F10]'
                         : isFuture
                         ? 'glass-disabled-readable bg-transparent text-[#8A9099] cursor-not-allowed'
                         : 'bg-transparent text-[#C9CED6] hover:bg-white/[0.08] hover:text-[#F2F2F0] cursor-pointer',
@@ -716,9 +747,9 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
 
           <div className="space-y-3">
             <div className="flex items-center justify-between px-0.5">
-              <span className="text-[0.8125rem] font-semibold text-[#F2F2F0]">
+              <h2 className="text-[0.8125rem] font-semibold text-[#F2F2F0]">
                 {formatDateGroupLabel(selectedDate)}
-              </span>
+              </h2>
               {!isToday(selectedDate) && (
                 <button
                   type="button"
@@ -736,7 +767,7 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
             </div>
 
             {isLoading ? (
-              <div className={cn(UI_TOKENS.cardLite, 'h-[72px] animate-pulse')} />
+              <div aria-busy="true" aria-label="Loading selected day" className={cn(UI_TOKENS.cardLite, 'h-[72px] skeleton-shimmer')} />
             ) : (() => {
               const selectedKey = toLocalDateKey(selectedDate);
               const isRestLogged = loggedRestDays.includes(selectedKey);
@@ -748,9 +779,9 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                         <Check size={16} className="text-[#E8964F]" />
                       </div>
                       <div className="min-w-0">
-                        <span className="text-[0.9375rem] font-medium text-[#F2F2F0] block leading-tight">
+                        <h3 className="text-[0.9375rem] font-medium text-[#F2F2F0] block leading-tight">
                           Rest day
-                        </span>
+                        </h3>
                         <span className="text-[0.75rem] text-[#AEB4BD] block">
                           Recovery logged · streak preserved
                         </span>
@@ -780,9 +811,9 @@ export const JournalTab: React.FC<{ onTabChange?: (tab: string) => void }> = ({ 
                         <Clock size={18} className="text-[#C9CED6]" />
                       </div>
                       <div className="min-w-0">
-                        <span className="text-[15px] font-semibold text-[#F2F2F0] block leading-tight">
+                        <h3 className="text-[15px] font-semibold text-[#F2F2F0] block leading-tight">
                           No entries logged
-                        </span>
+                        </h3>
                         <span className="text-[13px] text-[#AEB4BD] block mt-0.5">
                           Log a workout or mark recovery
                         </span>
